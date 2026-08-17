@@ -466,40 +466,19 @@ const Periodontograma = () => {
     };
 
     try {
-      let response;
-      
-      // Siempre intentar actualizar primero, si no existe, crear uno nuevo
-      if (periodontogramaId) {
-        response = await axios.put(buildApiUrl(`periodontograma/${periodontogramaId}`), periodontogramaData);
-      } else {
-        // Intentar buscar si ya existe un periodontograma para este paciente
-        try {
-          const existingResponse = await axios.get(buildApiUrl(`periodontograma/paciente/${paciente.id}/reciente`));
-          if (existingResponse.data && existingResponse.data.id) {
-            response = await axios.put(buildApiUrl(`periodontograma/${existingResponse.data.id}`), periodontogramaData);
-            // Actualizar el ID del periodontograma
-            setPeriodontogramaId(existingResponse.data.id);
-          } else {
-            response = await axios.post(buildApiUrl('periodontograma'), periodontogramaData);
-            // Actualizar el ID del periodontograma después de crear uno nuevo
-            if (response.data && response.data.id) {
-              setPeriodontogramaId(response.data.id);
-            }
-          }
-        } catch (error) {
-          response = await axios.post(buildApiUrl('periodontograma'), periodontogramaData);
-          // Actualizar el ID del periodontograma después de crear uno nuevo
-          if (response.data && response.data.id) {
-            setPeriodontogramaId(response.data.id);
-          }
-        }
-      }
-      
+      // El backend resuelve el upsert: actualiza el periodontograma vigente del
+      // paciente si ya existe, o crea uno nuevo si es el primero.
+      const response = await axios.post(buildApiUrl('periodontograma'), periodontogramaData);
+      const guardado = response.data?.data;
+
       showNotification('success', '¡Periodontograma guardado con éxito!');
-      if (response.data.fechaModificacion) {
-        setFechaUltimaActualizacion(response.data.fechaModificacion);
-      } else if (response.data.fechaCreacion) {
-        setFechaUltimaActualizacion(response.data.fechaCreacion);
+      if (guardado?.id) {
+        setPeriodontogramaId(guardado.id);
+      }
+      if (guardado?.fechaModificacion) {
+        setFechaUltimaActualizacion(guardado.fechaModificacion);
+      } else if (guardado?.fechaCreacion) {
+        setFechaUltimaActualizacion(guardado.fechaCreacion);
       }
       
       // Recargar los datos del periodontograma para asegurar que se muestren correctamente

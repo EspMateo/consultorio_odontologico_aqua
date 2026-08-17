@@ -64,16 +64,7 @@ const Odontograma = () => {
       const odontograma = response.data;
 
       setObservaciones(odontograma?.observaciones || '');
-
-      if (odontograma?.datosDientes) {
-        try {
-          initialStatusRef.current = JSON.parse(odontograma.datosDientes);
-        } catch (parseError) {
-          initialStatusRef.current = null;
-        }
-      } else {
-        initialStatusRef.current = null;
-      }
+      initialStatusRef.current = odontograma?.datosDientes || null;
     } catch (error) {
       // Sin odontograma guardado todavía: no es un error, se parte en blanco.
       initialStatusRef.current = null;
@@ -82,10 +73,35 @@ const Odontograma = () => {
   };
 
   // Hidratar el editor con los datos guardados una vez que ya está montado.
+  // OdontogramShell construye la grilla de dientes (#toothGrid) de forma
+  // asíncrona (carga SVGs por diente); si llamamos a importStatus() antes de
+  // que esos tiles existan en el DOM, la hidratación se pierde en silencio.
+  // Por eso esperamos a que #toothGrid tenga hijos antes de importar.
   useEffect(() => {
     if (loading || hydratedRef.current || !initialStatusRef.current) return;
-    hydratedRef.current = true;
-    importStatus(initialStatusRef.current);
+
+    const hydrateIfReady = () => {
+      if (hydratedRef.current) return false;
+      const grid = document.getElementById('toothGrid');
+      if (grid && grid.children.length > 0) {
+        hydratedRef.current = true;
+        importStatus(initialStatusRef.current);
+        return true;
+      }
+      return false;
+    };
+
+    if (hydrateIfReady()) return;
+
+    const grid = document.getElementById('toothGrid');
+    if (!grid) return;
+
+    const observer = new MutationObserver(() => {
+      if (hydrateIfReady()) observer.disconnect();
+    });
+    observer.observe(grid, { childList: true });
+
+    return () => observer.disconnect();
   }, [loading]);
 
   const handleSaveChanges = async () => {

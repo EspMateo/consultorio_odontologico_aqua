@@ -28,7 +28,10 @@ public class Odontograma {
     
     @Column(name = "observaciones")
     private String observaciones;
-    
+
+    @Column(name = "fecha_modificacion")
+    private LocalDateTime fechaModificacion;
+
     // Constructors
     public Odontograma() {}
     
@@ -87,5 +90,13 @@ public class Odontograma {
     
     public void setObservaciones(String observaciones) {
         this.observaciones = observaciones;
+    }
+
+    public LocalDateTime getFechaModificacion() {
+        return fechaModificacion;
+    }
+
+    public void setFechaModificacion(LocalDateTime fechaModificacion) {
+        this.fechaModificacion = fechaModificacion;
     }
 } 
