@@ -4,11 +4,11 @@
 
 /* ── Page wrapper ────────────────────────── */
 .periodontograma-page {
-  max-width: 1400px;
+  max-width: 1800px;
   margin: 0 auto;
   padding: 1.25rem 1.5rem;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  background: #f0f9ff;
+  font-family: var(--font-ui);
+  background: #dbeafe;
   min-height: 100%;
   box-sizing: border-box;
 }
@@ -17,12 +17,10 @@
 .periodontograma-page-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 0.75rem;
-  margin-bottom: 1.1rem;
+  margin-bottom: 1rem;
   padding-bottom: 0.85rem;
   border-bottom: 2px solid #e0f2fe;
-  flex-wrap: wrap;
 }
 
 .periodontograma-page-header h1 {
@@ -45,174 +43,74 @@
   flex-shrink: 0;
 }
 
-.fecha-badge {
-  font-size: 0.72rem;
-  color: #64748b;
-  font-style: italic;
-  white-space: nowrap;
+/* ── Loading ─────────────────────────────── */
+.periodontograma-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 300px;
+  font-size: 0.95rem;
+  color: #0891b2;
+  gap: 1rem;
 }
 
-/* ── Main content card ───────────────────── */
-.periodontograma-page-content {
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid #e0f2fe;
+  border-top: 3px solid #06b6d4;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  0%   { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* ── react-advanced-odontogram (PerioChart) wrapper ── */
+.periodontograma-shell-wrapper {
   background: white;
   border-radius: 12px;
-  padding: 1.25rem 1.5rem;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.07);
   border: 1px solid #e2e8f0;
+  overflow: hidden;
+  margin-bottom: 0.85rem;
+  min-height: 640px;
 }
 
-/* ── Controls bar ────────────────────────── */
-.controls-bar {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  flex-wrap: wrap;
-  margin-bottom: 1rem;
-  padding: 0.75rem 1rem;
-  background: #fafbfc;
-  border: 1px solid #e2e8f0;
+/* ── Section cards ───────────────────────── */
+.periodontograma-section {
+  background: white;
   border-radius: 10px;
-}
-
-.paciente-cedula-badge {
-  font-size: 0.82rem;
-  font-weight: 700;
-  color: #0891b2;
-  background: #f0f9ff;
-  border: 1.5px solid #bae6fd;
-  border-radius: 8px;
-  padding: 0.35rem 0.75rem;
-  white-space: nowrap;
-}
-
-/* ── Vista toggle ────────────────────────── */
-.vista-toggle-container {
-  display: flex;
-  gap: 0.5rem;
-}
-
-.vista-toggle-btn {
-  padding: 0.45rem 1rem;
-  border: 1.5px solid #06b6d4;
-  background: white;
-  color: #0891b2;
-  border-radius: 8px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 0.2s;
-  font-size: 0.82rem;
-  font-family: inherit;
-}
-
-.vista-toggle-btn:hover {
-  background: #f0f9ff;
-  transform: translateY(-1px);
-}
-
-.vista-toggle-btn.active {
-  background: linear-gradient(135deg, #06b6d4, #0891b2);
-  color: white;
-  border-color: #06b6d4;
-  box-shadow: 0 2px 8px rgba(6, 182, 212, 0.35);
-}
-
-/* ── Cuadrante selector ──────────────────── */
-.cuadrante-selector-container {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-left: auto;
-}
-
-.cuadrante-label {
-  font-weight: 700;
-  color: #475569;
-  font-size: 0.8rem;
-  white-space: nowrap;
-}
-
-.cuadrante-select {
-  padding: 0.4rem 0.75rem;
-  border: 1.5px solid #e2e8f0;
-  border-radius: 8px;
-  font-size: 0.82rem;
-  background: white;
-  color: #374151;
-  cursor: pointer;
-  transition: all 0.2s;
-  min-width: 200px;
-  font-family: inherit;
-}
-
-.cuadrante-select:focus {
-  outline: none;
-  border-color: #06b6d4;
-  box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.15);
-}
-
-.cuadrante-select:hover { border-color: #06b6d4; }
-
-/* ── Legend ──────────────────────────────── */
-.periodontograma-legend {
-  display: flex;
-  justify-content: center;
-  gap: 1.25rem;
-  margin-bottom: 1rem;
-  padding: 0.65rem 1rem;
-  background: #fafbfc;
-  border-radius: 8px;
+  padding: 0.85rem 1.25rem;
+  margin-bottom: 0.75rem;
   border: 1px solid #e2e8f0;
-  flex-wrap: wrap;
+  box-shadow: 0 1px 6px rgba(0,0,0,0.05);
 }
 
-.legend-item {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-size: 0.8rem;
-  color: #475569;
-  font-weight: 600;
+/* ── Observations panel ──────────────────── */
+.observaciones-panel {
+  flex: 1;
+  min-width: 280px;
 }
 
-.legend-color {
-  width: 16px;
-  height: 16px;
-  border-radius: 3px;
-  border: 1px solid rgba(0,0,0,0.1);
-  flex-shrink: 0;
-}
-
-.legend-color.verde   { background-color: #4CAF50; }
-.legend-color.rojo    { background-color: #F44336; }
-.legend-color.amarillo{ background-color: #FF9800; }
-
-/* ── Teeth sections ──────────────────────── */
-.periodontograma-dientes { margin-bottom: 1.25rem; }
-
-.dientes-superiores,
-.dientes-inferiores { margin-bottom: 1.5rem; }
-
-.dientes-superiores h3,
-.dientes-inferiores h3,
-.dientes-cuadrante h3 {
+.observaciones-panel h3 {
   color: #0891b2;
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: 800;
-  margin: 0 0 0.85rem 0;
-  padding: 0.55rem 0.85rem;
-  background: #f0f9ff;
-  border: 1px solid #e0f2fe;
-  border-radius: 8px;
+  margin: 0 0 0.6rem 0;
   text-transform: uppercase;
   letter-spacing: 0.6px;
   display: flex;
   align-items: center;
   gap: 0.35rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid #e0f2fe;
 }
 
-.dientes-superiores h3::before,
-.dientes-inferiores h3::before,
-.dientes-cuadrante h3::before {
+.observaciones-panel h3::before {
   content: '';
   width: 3px;
   height: 12px;
@@ -220,447 +118,101 @@
   border-radius: 2px;
 }
 
-.dientes-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 0.75rem;
-  justify-content: center;
-}
-
-.dientes-cuadrante { margin-bottom: 1.5rem; }
-
-/* ── Individual tooth card ───────────────── */
-.diente {
-  border: 1.5px solid #e2e8f0;
-  border-radius: 10px;
-  padding: 10px;
-  background-color: #fff;
-  transition: all 0.2s;
-  position: relative;
-  min-height: 280px;
-  width: 230px;
-  flex-shrink: 0;
-  overflow: hidden;
-  animation: fadeInCard 0.25s ease;
-}
-
-@keyframes fadeInCard {
-  from { opacity: 0; transform: translateY(6px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-.diente:hover {
-  border-color: #67e8f9;
-  box-shadow: 0 4px 12px rgba(6, 182, 212, 0.12);
-}
-
-.diente.ausente {
-  opacity: 0.5;
-  background-color: #f8fafc;
-}
-
-.diente.ausente .diente-pronostico,
-.diente.ausente .diente-condicion,
-.diente.ausente .diente-movilidad,
-.diente.ausente .diente-furca,
-.diente.ausente .diente-profundidad,
-.diente.ausente .diente-migracion,
-.diente.ausente .diente-nota { display: none; }
-
-.diente-ausente-label {
-  text-align: center;
-  margin-top: 12px;
-  padding: 6px;
-  background: #fef2f2;
-  color: #991b1b;
-  border-radius: 6px;
-  font-weight: 700;
-  font-size: 0.75rem;
-  border: 1px solid #fecaca;
-}
-
-/* ── Tooth number badge ──────────────────── */
-.diente-numero {
-  text-align: center;
-  font-size: 0.9rem;
-  font-weight: 800;
-  color: #0891b2;
-  margin-bottom: 8px;
-  padding: 3px 6px;
-  background: #f0f9ff;
-  border: 1px solid #bae6fd;
-  border-radius: 6px;
-}
-
-/* ── Field sections inside tooth ─────────── */
-.diente-pronostico,
-.diente-condicion,
-.diente-movilidad,
-.diente-furca,
-.diente-sangrado,
-.diente-profundidad,
-.diente-migracion,
-.diente-nota { margin-bottom: 5px; }
-
-.campo-container {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  width: 100%;
-  margin-bottom: 6px;
-}
-
-.campo-label {
-  font-size: 0.68rem;
-  font-weight: 700;
-  color: #64748b;
-  text-transform: uppercase;
-  letter-spacing: 0.2px;
-  text-align: center;
-}
-
-.campo-select {
-  width: 90%;
-  padding: 3px 4px;
-  border: 1.5px solid #e2e8f0;
-  border-radius: 6px;
-  font-size: 0.72rem;
-  background-color: #fff;
-  text-align: center;
-  margin: 0 auto;
-  display: block;
-  transition: border-color 0.2s;
-  font-family: inherit;
-}
-
-.campo-select:focus {
-  outline: none;
-  border-color: #06b6d4;
-  box-shadow: 0 0 0 2px rgba(6, 182, 212, 0.15);
-}
-
-/* ── Profundidad / migración combos ──────── */
-.combo-boxes-container {
-  display: flex;
-  gap: 3px;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-}
-
-.combo-box {
-  width: 46px;
-  padding: 3px;
-  border: 1.5px solid #e2e8f0;
-  border-radius: 5px;
-  font-size: 0.68rem;
-  background-color: #fff;
-  text-align: center;
-  font-family: inherit;
-  transition: border-color 0.2s;
-}
-
-.combo-box:focus {
-  outline: none;
-  border-color: #06b6d4;
-}
-
-/* ── Sangrado button ─────────────────────── */
-.sangrado-button {
-  transition: all 0.2s;
-  margin: 0 auto;
-  display: block;
-}
-
-.sangrado-button:hover {
-  transform: scale(1.12);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
-}
-
-/* ── Absent toggle button ────────────────── */
-.btn-ausente {
-  position: absolute;
-  top: 4px;
-  right: 4px;
-  padding: 2px 6px;
-  font-size: 0.58rem;
-  background: #fef2f2;
-  color: #dc2626;
-  border: 1px solid #fecaca;
-  border-radius: 5px;
-  cursor: pointer;
-  transition: all 0.2s;
-  font-family: inherit;
-  font-weight: 700;
-}
-
-.btn-ausente:hover {
-  background: #fee2e2;
-  border-color: #dc2626;
-}
-
-/* ── Nota textarea ───────────────────────── */
-.nota-textarea {
-  width: 90%;
-  padding: 4px 6px;
-  border: 1.5px solid #e2e8f0;
-  border-radius: 6px;
-  font-size: 0.72rem;
-  resize: vertical;
-  min-height: 36px;
-  font-family: inherit;
-  margin: 0 auto;
-  display: block;
-  transition: border-color 0.2s;
-}
-
-.nota-textarea:focus {
-  outline: none;
-  border-color: #06b6d4;
-  box-shadow: 0 0 0 2px rgba(6, 182, 212, 0.15);
-}
-
-/* ── Rayitas visualization ───────────────── */
-.rayitas-container {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin-bottom: 6px;
-}
-
-.rayitas-label {
-  font-size: 0.65rem;
-  font-weight: 700;
-  color: #64748b;
-  text-align: center;
-  text-transform: uppercase;
-  letter-spacing: 0.2px;
-}
-
-.rayitas-rectangulo {
-  width: 62%;
-  height: 180px;
-  border: 1.5px solid #e2e8f0;
-  border-radius: 4px;
-  background-color: #fafbfc;
-  position: relative;
-  display: flex;
-  justify-content: space-between;
-  padding: 4px;
-  box-shadow: inset 0 1px 3px rgba(0,0,0,0.06);
-  margin: 0 auto;
-}
-
-.rayitas-columna {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  border-right: 1px solid #e2e8f0;
-  padding: 0 2px;
-}
-
-.rayitas-columna:last-child { border-right: none; }
-
-.rayitas-columna-label {
-  font-size: 0.58rem;
-  font-weight: 700;
-  color: #64748b;
-  text-align: center;
-  margin-bottom: 2px;
-  padding: 1px 2px;
-  background: #f0f9ff;
-  border-radius: 2px;
-}
-
-.rayitas-columna-content {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  flex: 1;
-  gap: 1px;
-}
-
-.rayitas-linea {
-  height: 2px;
-  background-color: #e2e8f0;
-  border-radius: 1px;
-  margin: 0 1px;
-}
-
-/* Visualization colors — semantic, keep as-is */
-.rayitas-linea.activa          { background-color: #4CAF50; }
-.rayitas-linea.activa-verde    { background-color: #4CAF50; }
-.rayitas-linea.activa-roja     { background-color: #F44336; }
-.rayitas-linea.activa-migracion{ background-color: #2196F3; }
-.rayitas-linea.activa-migracion-negativa { background-color: #FF9800; }
-
-.rayitas-divisoria {
-  height: 2px;
-  background-color: #475569;
-  margin: 2px 0;
-  border-radius: 1px;
-  opacity: 0.6;
-}
-
-.rayitas-leyenda {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin-top: 3px;
-  font-size: 0.58rem;
-}
-
-.leyenda-item {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  color: #64748b;
-}
-
-.leyenda-color {
-  width: 7px;
-  height: 7px;
-  border-radius: 1px;
-  display: inline-block;
-}
-
-.leyenda-color.verde  { background-color: #4CAF50; }
-.leyenda-color.rojo   { background-color: #F44336; }
-.leyenda-color.azul   { background-color: #2196F3; }
-.leyenda-color.naranja{ background-color: #FF9800; }
-
-/* ── Observations ────────────────────────── */
-.periodontograma-observaciones { margin-top: 1rem; }
-
-.periodontograma-observaciones label {
-  display: block;
-  font-weight: 800;
-  color: #0891b2;
-  font-size: 0.72rem;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  margin-bottom: 0.5rem;
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-}
-
-.periodontograma-observaciones label::before {
-  content: '';
-  width: 3px;
-  height: 12px;
-  background: linear-gradient(135deg, #06b6d4, #0891b2);
-  border-radius: 2px;
-}
-
-.periodontograma-observaciones textarea {
+.observaciones-textarea {
   width: 100%;
   padding: 0.55rem 0.75rem;
   border: 1.5px solid #e2e8f0;
   border-radius: 8px;
+  font-family: inherit;
   font-size: 0.85rem;
   resize: vertical;
-  min-height: 80px;
   transition: all 0.2s;
-  font-family: inherit;
   color: #1e293b;
   box-sizing: border-box;
 }
 
-.periodontograma-observaciones textarea:focus {
+.observaciones-textarea:focus {
   outline: none;
   border-color: #06b6d4;
   box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.15);
   background: #f0f9ff;
 }
 
-/* ── Actions ─────────────────────────────── */
-.periodontograma-actions {
+.observaciones-textarea::placeholder { color: #b0bec5; font-style: italic; }
+
+/* ── Actions panel ───────────────────────── */
+.acciones-panel {
   display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.acciones-panel h3 {
+  color: #0891b2;
+  font-size: 0.72rem;
+  font-weight: 800;
+  margin: 0 0 0.75rem 0;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid #e0f2fe;
+  width: 100%;
   justify-content: center;
-  gap: 0.75rem;
-  margin-top: 1.1rem;
-  padding-top: 1rem;
-  border-top: 2px solid #e0f2fe;
+}
+
+.acciones-panel h3::before {
+  content: '';
+  width: 3px;
+  height: 12px;
+  background: linear-gradient(135deg, #06b6d4, #0891b2);
+  border-radius: 2px;
+}
+
+.acciones-buttons {
+  display: flex;
+  flex-direction: row;
+  gap: 0.65rem;
+  align-items: center;
+  justify-content: center;
   flex-wrap: wrap;
 }
 
-.periodontograma-button {
-  padding: 0.6rem 1.75rem;
-  font-size: 0.85rem;
-  font-weight: 700;
-  border: none;
-  border-radius: 9px;
-  cursor: pointer;
-  transition: all 0.2s;
-  min-width: 150px;
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
-  font-family: inherit;
-}
-
-.periodontograma-button-primary {
-  background: linear-gradient(135deg, #06b6d4, #0891b2);
-  color: white;
-  box-shadow: 0 3px 12px rgba(6, 182, 212, 0.4);
-}
-
-.periodontograma-button-primary:hover:not(:disabled) {
-  background: linear-gradient(135deg, #22d3ee, #06b6d4);
-  transform: translateY(-2px);
-  box-shadow: 0 5px 18px rgba(6, 182, 212, 0.55);
-}
-
-.periodontograma-button-primary:disabled {
-  background: #cbd5e1;
-  cursor: not-allowed;
-  transform: none;
-  box-shadow: none;
-}
-
-.periodontograma-button-secondary {
-  background: #f1f5f9;
-  color: #475569;
-  border: 1.5px solid #e2e8f0;
-}
-
-.periodontograma-button-secondary:hover:not(:disabled) {
-  background: #e2e8f0;
-  color: #1e293b;
-  transform: translateY(-1px);
-}
-
-.periodontograma-button-secondary:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-  transform: none;
-}
-
-/* ── Notification ────────────────────────── */
-.notification {
+/* ── Message ─────────────────────────────── */
+.message {
   padding: 0.65rem 1rem;
   border-radius: 8px;
   margin-bottom: 0.85rem;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 0.85rem;
   display: flex;
   align-items: center;
   gap: 0.5rem;
   border-left: 4px solid transparent;
   animation: msgIn 0.3s ease;
+  max-width: 420px;
+  width: 100%;
 }
 
-.notification.success {
+.message.success {
   background: #ecfdf5;
   color: #065f46;
   border-left-color: #10b981;
 }
 
-.notification.error {
+.message.success::before { content: '✔'; color: #10b981; }
+
+.message.error {
   background: #fef2f2;
   color: #991b1b;
   border-left-color: #ef4444;
+}
+
+.acciones-panel .message {
+  order: -1;
+  position: static !important;
 }
 
 @keyframes msgIn {
@@ -668,69 +220,72 @@
   to   { opacity: 1; transform: translateY(0); }
 }
 
-/* ── Confirm modal ───────────────────────── */
-.modal-confirm {
-  position: fixed;
-  inset: 0;
-  background: rgba(15, 23, 42, 0.55);
-  backdrop-filter: blur(4px);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 1000;
+/* ── Buttons ─────────────────────────────── */
+.acciones-panel button {
+  padding: 0.55rem 1.25rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  min-width: 120px;
+  font-family: inherit;
 }
 
-.modal-confirm-content {
-  background: white;
-  border-radius: 14px;
-  max-width: 400px;
-  width: 90%;
-  overflow: hidden;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+.acciones-panel button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none !important;
 }
 
-.modal-confirm-title {
-  font-size: 1rem;
-  font-weight: 800;
+.btn-guardar {
+  background: linear-gradient(135deg, #06b6d4, #0891b2);
   color: white;
-  margin: 0;
-  padding: 1rem 1.25rem;
-  background: linear-gradient(135deg, #0f172a, #1e3a5f);
-  border-bottom: 3px solid #06b6d4;
+  box-shadow: 0 3px 10px rgba(6, 182, 212, 0.35);
 }
 
-.modal-confirm-message {
+.btn-guardar:hover:not(:disabled) {
+  background: linear-gradient(135deg, #22d3ee, #06b6d4);
+  transform: translateY(-2px);
+  box-shadow: 0 5px 16px rgba(6, 182, 212, 0.5);
+}
+
+.btn-guardar:disabled {
+  background: #cbd5e1;
+  box-shadow: none;
+}
+
+.btn-icon-text {
+  background: #f0f9ff;
+  color: #0891b2;
+  border: 1.5px solid #bae6fd;
+}
+
+.btn-icon-text:hover:not(:disabled) {
+  background: #e0f2fe;
+  transform: translateY(-1px);
+}
+
+.btn-volver {
+  background: #f1f5f9;
   color: #475569;
-  margin: 0;
-  padding: 1rem 1.25rem;
-  line-height: 1.6;
-  font-size: 0.9rem;
+  border: 1.5px solid #e2e8f0;
 }
 
-.modal-confirm-actions {
-  display: flex;
-  justify-content: center;
-  gap: 0.75rem;
-  padding: 0 1.25rem 1.25rem;
+.btn-volver:hover:not(:disabled) {
+  background: #e2e8f0;
+  color: #1e293b;
+  transform: translateY(-1px);
 }
 
 /* ── Responsive ──────────────────────────── */
 @media (max-width: 768px) {
   .periodontograma-page { padding: 0.75rem; }
-  .periodontograma-page-content { padding: 1rem; }
-  .controls-bar { flex-direction: column; align-items: flex-start; gap: 0.65rem; }
-  .cuadrante-selector-container { margin-left: 0; }
-  .cuadrante-select { min-width: 180px; }
-  .dientes-grid { gap: 6px; }
-  .diente { padding: 8px; min-height: 250px; width: 200px; }
-  .periodontograma-actions { flex-direction: column; align-items: center; }
-  .periodontograma-button { width: 100%; max-width: 220px; }
-  .rayitas-rectangulo { height: 140px; width: 70%; }
-  .vista-toggle-container { flex-wrap: wrap; }
+  .acciones-buttons { justify-content: center; }
 }
 
 @media (max-width: 480px) {
-  .diente { width: 160px; min-height: 200px; padding: 6px; }
-  .rayitas-rectangulo { height: 120px; width: 80%; }
-  .cuadrante-select { min-width: 160px; }
+  .acciones-buttons { flex-direction: column; align-items: center; }
+  .acciones-panel button { width: 100%; max-width: 220px; }
 }

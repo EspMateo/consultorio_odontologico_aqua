@@ -206,7 +206,7 @@ const Odontograma = () => {
               onClick={handleRecargarOdontograma}
               type="button"
             >
-              ⟳ Recargar
+              Recargar
             </button>
             <button
               className="btn-volver"

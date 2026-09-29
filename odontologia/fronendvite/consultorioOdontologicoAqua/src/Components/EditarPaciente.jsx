@@ -198,7 +198,7 @@ const EditarPaciente = () => {
           
           {error && (
             <div className="form-message error">
-              ❌ {error}
+              {error}
             </div>
           )}
           

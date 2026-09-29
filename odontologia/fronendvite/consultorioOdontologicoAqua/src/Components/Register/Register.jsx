@@ -149,7 +149,7 @@ function Register() {
     
     // Verificar si el email ya existe antes de enviar
     if (emailExists) {
-      setPasswordError('⚠️ Este email ya está registrado. Por favor, utiliza otro email o inicia sesión.');
+      setPasswordError('Este email ya está registrado. Por favor, utiliza otro email o inicia sesión.');
       setButtonMessage('Registrarse');
       setLoading(false);
       return;
@@ -188,10 +188,10 @@ function Register() {
         
         // Manejar errores específicos
         if (errorMessage.includes('email ya está registrado')) {
-          setPasswordError('⚠️ Este email ya está registrado. Por favor, utiliza otro email o inicia sesión.');
+          setPasswordError('Este email ya está registrado. Por favor, utiliza otro email o inicia sesión.');
           setEmailExists(true); // Actualizar el estado local
         } else if (errorMessage.includes('obligatorio')) {
-          setPasswordError(`⚠️ ${errorMessage}`);
+          setPasswordError(`${errorMessage}`);
                  } else {
            setPasswordError(`Error: ${errorMessage || 'No se pudo registrar el usuario'}`);
          }
@@ -269,7 +269,7 @@ function Register() {
               )}
               {emailExists && form.email && !emailError && (
                 <div className="email-error">
-                  ⚠️ Este email ya está registrado
+                  Este email ya está registrado
                 </div>
               )}
             </div>

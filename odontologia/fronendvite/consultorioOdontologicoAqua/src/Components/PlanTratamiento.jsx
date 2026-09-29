@@ -271,14 +271,14 @@ const PlanTratamiento = ({ paciente, onClose }) => {
                           }}
                           disabled={loading}
                         >
-                          ✏️ Editar
+                          Editar
                         </button>
-                        <button 
+                        <button
                           className="btn-completar-tratamiento"
                           onClick={() => handleCompletarTratamiento(tratamiento)}
                           disabled={loading}
                         >
-                          ✅ Completar
+                          Completar
                         </button>
                       </div>
                     </div>
@@ -325,7 +325,7 @@ const PlanTratamiento = ({ paciente, onClose }) => {
                       <p><strong>Duración:</strong> {tratamiento.duracion}</p>
                       <p><strong>Período:</strong> {formatDate(tratamiento.fechaInicio)} - {formatDate(tratamiento.fechaFin)}</p>
                       <div className="tratamiento-item-hint">
-                        <small>💡 Haz clic para ver detalles completos</small>
+                        <small>Haz clic para ver detalles completos</small>
                       </div>
                     </div>
                   ))}
@@ -545,7 +545,7 @@ const PlanTratamiento = ({ paciente, onClose }) => {
                 <div className="form-section">
                   <div className="detalles-tratamiento-content">
                     <div className="detalle-item">
-                      <h4>📋 Información General</h4>
+                      <h4>Información General</h4>
                       <div className="detalle-info">
                         <p><strong>Nombre del Tratamiento:</strong> {tratamientoSeleccionado.nombre}</p>
                         <p><strong>Estado:</strong> 
@@ -557,14 +557,14 @@ const PlanTratamiento = ({ paciente, onClose }) => {
                     </div>
 
                     <div className="detalle-item">
-                      <h4>📝 Descripción</h4>
+                      <h4>Descripción</h4>
                       <div className="detalle-info">
                         <p>{tratamientoSeleccionado.descripcion}</p>
                       </div>
                     </div>
 
                     <div className="detalle-item">
-                      <h4>⏱️ Duración y Seguimiento</h4>
+                      <h4>Duración y Seguimiento</h4>
                       <div className="detalle-info">
                         <p><strong>Duración:</strong> {tratamientoSeleccionado.duracion || 'No especificada'}</p>
                         <p><strong>Seguimiento:</strong> {tratamientoSeleccionado.seguimiento || 'No especificado'}</p>
@@ -572,7 +572,7 @@ const PlanTratamiento = ({ paciente, onClose }) => {
                     </div>
 
                     <div className="detalle-item">
-                      <h4>📅 Fechas del Tratamiento</h4>
+                      <h4>Fechas del Tratamiento</h4>
                       <div className="detalle-info">
                         <p><strong>Fecha de Inicio:</strong> {formatDate(tratamientoSeleccionado.fechaInicio) || 'No especificada'}</p>
                         <p><strong>Fecha de Fin:</strong> {formatDate(tratamientoSeleccionado.fechaFin) || 'No especificada'}</p>
@@ -581,7 +581,7 @@ const PlanTratamiento = ({ paciente, onClose }) => {
 
                     {tratamientoSeleccionado.createdAt && (
                       <div className="detalle-item">
-                        <h4>📊 Información del Sistema</h4>
+                        <h4>Información del Sistema</h4>
                         <div className="detalle-info">
                           <p><strong>Fecha de Creación:</strong> {formatDate(tratamientoSeleccionado.createdAt)}</p>
                           {tratamientoSeleccionado.updatedAt && (
@@ -613,9 +613,9 @@ const PlanTratamiento = ({ paciente, onClose }) => {
               <div className="message-modal-content">
                 <div className="message-modal-header">
                   <h3>
-                    {messageType === 'success' ? '✅ Éxito' : 
-                     messageType === 'error' ? '❌ Error' : 
-                     'ℹ️ Información'}
+                    {messageType === 'success' ? 'Éxito' :
+                     messageType === 'error' ? 'Error' :
+                     'Información'}
                   </h3>
                   <button className="btn-cerrar" onClick={closeMessage}>
                     ×

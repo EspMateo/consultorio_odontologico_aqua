@@ -705,14 +705,14 @@ const PatientRegistration = () => {
                       onClick={() => handleEditCita(cita)}
                       title="Editar cita"
                     >
-                      ✏️
+                      Editar
                     </button>
-                    <button 
+                    <button
                       className="delete-cita-btn"
                       onClick={() => handleDeleteCita(cita)}
                       title="Eliminar cita"
                     >
-                      🗑️
+                      Eliminar
                     </button>
                   </div>
                 </div>
@@ -734,7 +734,6 @@ const PatientRegistration = () => {
           {/* Mostrar mensajes de éxito y error en la sección del formulario */}
           {message && (
             <div className={`form-message ${messageType}`}>
-              {messageType === 'success' ? '✅ ' : '❌ '}
               {message}
             </div>
           )}
@@ -744,7 +743,7 @@ const PatientRegistration = () => {
           {/* Eliminar el mensaje de validación rojo de arriba */}
           {/* {cedulaDuplicada && (
             <div className="form-validation-alert">
-              ⚠️ <strong>No se puede registrar:</strong> Ya existe un paciente con la cédula {formData.cedula}
+              <strong>No se puede registrar:</strong> Ya existe un paciente con la cédula {formData.cedula}
             </div>
           )} */}
           
@@ -774,7 +773,7 @@ const PatientRegistration = () => {
                   />
                   {cedulaDuplicada && pacienteExistente && (
                     <div className="cedula-warning">
-                      ⚠️ Ya existe un paciente con la cédula {formData.cedula}: <strong>{pacienteExistente.name} {pacienteExistente.lastname}</strong>
+                      Ya existe un paciente con la cédula {formData.cedula}: <strong>{pacienteExistente.name} {pacienteExistente.lastname}</strong>
                     </div>
                   )}
                 </div>
@@ -1122,19 +1121,19 @@ const PatientRegistration = () => {
                       <p><strong>Doctor:</strong> Dr. {cita.usuarioName || 'Usuario'}</p>
                     </div>
                     <div className="cita-item-actions">
-                      <button 
+                      <button
                         className="edit-cita-btn"
                         onClick={() => handleEditCita(cita)}
                         title="Editar cita"
                       >
-                        ✏️
+                        Editar
                       </button>
-                      <button 
+                      <button
                         className="delete-cita-btn"
                         onClick={() => handleDeleteCita(cita)}
                         title="Eliminar cita"
                       >
-                        🗑️
+                        Eliminar
                       </button>
                     </div>
                   </div>

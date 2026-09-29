@@ -4,11 +4,11 @@
 
 /* ── Page wrapper ────────────────────────── */
 .periodoncia-container {
-  max-width: 1100px;
+  max-width: 1800px;
   margin: 0 auto;
   padding: 1.25rem 1.5rem;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  background: #f0f9ff;
+  font-family: var(--font-ui);
+  background: #dbeafe;
   min-height: 100%;
   box-sizing: border-box;
 }
@@ -242,11 +242,13 @@
 .odontograma-permanente,
 .odontograma-sarro {
   margin: 0 auto;
-  padding: 1rem;
+  /* Espacio extra abajo para el número de cada diente (posición absoluta) */
+  padding: 1.5rem 1rem 2.5rem;
   background: white;
   border-radius: 8px;
   border: 1px solid #e2e8f0;
   overflow-x: auto;
+  overflow-y: hidden;
 }
 
 .fila-dientes-superior,
@@ -259,7 +261,7 @@
 }
 
 .fila-dientes-superior {
-  margin-bottom: 1.5rem;
+  margin-bottom: 2.25rem;
 }
 
 /* ── Plaque cube (4-quadrant) ────────────── */
@@ -276,32 +278,18 @@
   flex-shrink: 0;
 }
 
-.diente-cubo:hover {
-  transform: scale(1.08);
-}
-
-.diente-cubo-grid {
+.diente-cubo-svg {
   width: 100%;
   height: 100%;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  grid-template-rows: 1fr 1fr;
-  border: 1.5px solid #334155;
-  border-radius: 2px;
-  background: #fff;
-  position: relative;
-  overflow: hidden;
+  display: block;
+  overflow: visible;
 }
 
-/* X cross lines */
-.diente-cubo-grid::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(45deg,  transparent 45%, #334155 45%, #334155 55%, transparent 55%),
-    linear-gradient(-45deg, transparent 45%, #334155 45%, #334155 55%, transparent 55%);
-  z-index: 1;
+/* Borde exterior; no intercepta clics */
+.diente-cubo-borde {
+  fill: none;
+  stroke: #334155;
+  stroke-width: 1.5;
   pointer-events: none;
 }
 
@@ -321,43 +309,27 @@
   white-space: nowrap;
 }
 
+/* Cada cara es un triángulo; sus lados forman la X */
 .cubo-cara {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  fill: #fff;
+  stroke: #334155;
+  stroke-width: 1;
+  stroke-linejoin: round;
   cursor: pointer;
-  border: none;
-  transition: background 0.15s;
-  z-index: 2;
-  user-select: none;
-  background: transparent;
-  width: 100%;
-  height: 100%;
+  transition: fill 0.15s;
+  outline: none;
 }
 
 .cubo-cara:hover {
-  background: rgba(6, 182, 212, 0.25);
+  fill: rgba(6, 182, 212, 0.25);
+}
+
+.cubo-cara:focus-visible {
+  fill: rgba(6, 182, 212, 0.35);
 }
 
 .cubo-cara.selected {
-  background: rgba(6, 182, 212, 0.7);
-}
-
-.cubo-superior-izquierdo {
-  grid-column: 1; grid-row: 1;
-  border-right: 1px solid #334155;
-  border-bottom: 1px solid #334155;
-}
-.cubo-superior-derecho {
-  grid-column: 2; grid-row: 1;
-  border-bottom: 1px solid #334155;
-}
-.cubo-inferior-izquierdo {
-  grid-column: 1; grid-row: 2;
-  border-right: 1px solid #334155;
-}
-.cubo-inferior-derecho {
-  grid-column: 2; grid-row: 2;
+  fill: rgba(6, 182, 212, 0.75);
 }
 
 /* ── Tartar cube (2-zone) ────────────────── */
@@ -372,10 +344,6 @@
   flex-direction: column;
   align-items: center;
   flex-shrink: 0;
-}
-
-.diente-sarro-cubo:hover {
-  transform: scale(1.08);
 }
 
 .diente-sarro-cubo .diente-numero {
@@ -670,6 +638,37 @@
 .btn-guardar { @extend .btn-nuevo-guardar; }
 
 /* ── Responsive ──────────────────────────── */
+/* ── Diente ausente (según odontograma) ──── */
+.diente-cubo.ausente,
+.diente-sarro-cubo.ausente {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.diente-cubo.ausente .cubo-cara,
+.diente-sarro-cubo.ausente .sarro-cara {
+  pointer-events: none;
+  fill: #e2e8f0;
+  background: #e2e8f0;
+}
+
+.diente-cubo.ausente .diente-numero-placa,
+.diente-sarro-cubo.ausente .diente-numero {
+  text-decoration: line-through;
+}
+
+.dientes-ausentes-nota {
+  margin: -0.35rem 0 0.65rem;
+  font-size: 0.78rem;
+  color: #64748b;
+}
+
+/* Pantallas anchas: dientes más grandes para aprovechar el ancho completo */
+@media (min-width: 1400px) {
+  .diente-cubo,
+  .diente-sarro-cubo { width: 54px; height: 54px; margin: 4px; }
+}
+
 @media (max-width: 768px) {
   .periodoncia-container { padding: 0.75rem; }
   .periodoncia-content   { padding: 1rem; }

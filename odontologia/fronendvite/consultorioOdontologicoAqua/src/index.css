@@ -1,3 +1,11 @@
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/montserrat';
+
+:root {
+  --font-ui: 'Inter Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Montserrat Variable', 'Inter Variable', 'Segoe UI', sans-serif;
+}
+
 html, body {
   margin: 0;
   padding: 0;
@@ -7,15 +15,28 @@ html, body {
 }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
+  font-family: var(--font-ui);
+  font-feature-settings: 'cv11', 'ss01';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
   /* Agregar background del body */
   background: linear-gradient(135deg, #e3f2fd 0%, #6d90f1 100%);
   min-height: 100vh;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+/* Cifras alineadas en tablas, montos y fechas */
+table, input, .fecha-valor {
+  font-variant-numeric: tabular-nums;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
 }
 
 code {

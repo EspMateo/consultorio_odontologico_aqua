@@ -5,7 +5,7 @@
   background: #f7fafd;
   border-radius: 16px;
   box-shadow: 0 4px 24px rgba(0,0,0,0.08);
-  font-family: 'Segoe UI', Arial, sans-serif;
+  font-family: var(--font-ui);
   height: fit-content;
   min-height: 500px;
   display: flex;

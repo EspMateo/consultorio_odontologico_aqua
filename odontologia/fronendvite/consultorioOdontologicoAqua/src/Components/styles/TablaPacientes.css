@@ -9,7 +9,7 @@
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  background: #f0f9ff;
+  background: #dbeafe;
   min-height: 100%;
 }
 
@@ -132,7 +132,7 @@
 }
 
 .tabla-pacientes tbody td:nth-child(3) {
-  font-family: 'Courier New', monospace;
+  font-variant-numeric: tabular-nums;
   font-size: 0.82rem;
   color: #475569;
   background: #f8fafc;
@@ -197,59 +197,25 @@
   border: 1.5px solid;
 }
 
-.btn-historia {
-  color: #059669;
-  border-color: #6ee7b7;
+.btn-historia,
+.btn-odontograma,
+.btn-periodoncia,
+.btn-presupuesto,
+.btn-editar,
+.btn-pdf {
+  color: #1e3a5f;
+  border-color: #94a3b8;
 }
-.btn-historia:hover {
-  background: #059669;
-  border-color: #059669;
+.btn-historia:hover,
+.btn-odontograma:hover,
+.btn-periodoncia:hover,
+.btn-presupuesto:hover,
+.btn-editar:hover,
+.btn-pdf:hover {
+  background: #0f172a;
+  border-color: #0f172a;
   color: white;
-  box-shadow: 0 2px 8px rgba(5, 150, 105, 0.35);
-}
-
-.btn-odontograma {
-  color: #7c3aed;
-  border-color: #c4b5fd;
-}
-.btn-odontograma:hover {
-  background: #7c3aed;
-  border-color: #7c3aed;
-  color: white;
-  box-shadow: 0 2px 8px rgba(124, 58, 237, 0.35);
-}
-
-.btn-periodoncia {
-  color: #d97706;
-  border-color: #fcd34d;
-}
-.btn-periodoncia:hover {
-  background: #d97706;
-  border-color: #d97706;
-  color: white;
-  box-shadow: 0 2px 8px rgba(217, 119, 6, 0.35);
-}
-
-.btn-presupuesto {
-  color: #0891b2;
-  border-color: #67e8f9;
-}
-.btn-presupuesto:hover {
-  background: #0891b2;
-  border-color: #0891b2;
-  color: white;
-  box-shadow: 0 2px 8px rgba(8, 145, 178, 0.35);
-}
-
-.btn-editar {
-  color: #2563eb;
-  border-color: #93c5fd;
-}
-.btn-editar:hover {
-  background: #2563eb;
-  border-color: #2563eb;
-  color: white;
-  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.35);
 }
 
 .btn-eliminar {
@@ -271,16 +237,6 @@
   box-shadow: none;
 }
 
-.btn-pdf {
-  color: #0891b2;
-  border-color: #67e8f9;
-}
-.btn-pdf:hover {
-  background: #0891b2;
-  border-color: #0891b2;
-  color: white;
-  box-shadow: 0 2px 8px rgba(8, 145, 178, 0.35);
-}
 .btn-pdf:disabled {
   color: #94a3b8;
   border-color: #e2e8f0;

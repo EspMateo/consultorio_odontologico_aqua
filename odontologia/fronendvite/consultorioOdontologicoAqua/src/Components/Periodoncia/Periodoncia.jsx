@@ -24,6 +24,8 @@ const Periodoncia = () => {
   const [message, setMessage] = useState(null);
   const [periodonciaActual, setPeriodonciaActual] = useState(null);
   const [isModifying, setIsModifying] = useState(false);
+  // Dientes marcados ausentes ("none") en el odontograma más reciente del paciente
+  const [dientesAusentes, setDientesAusentes] = useState(new Set());
 
   // Números de dientes permanentes
   const dientesSuperiores = [18, 17, 16, 15, 14, 13, 12, 11, 21, 22, 23, 24, 25, 26, 27, 28];
@@ -56,6 +58,36 @@ const Periodoncia = () => {
       setFechaSeleccionada('');
     }
   }, [selectedPaciente]);
+
+  // El odontograma es la fuente de verdad de qué dientes están presentes
+  // (igual que en Periodontograma): un diente con toothSelection "none"
+  // no se puede marcar y no cuenta para los porcentajes.
+  useEffect(() => {
+    if (!selectedPaciente) {
+      setDientesAusentes(new Set());
+      return;
+    }
+    let cancelado = false;
+    const cargarAusentes = async () => {
+      try {
+        const response = await axios.get(buildApiUrl(`odontogramas/paciente/${selectedPaciente}/reciente`));
+        let chart = response.data?.datosDientes;
+        if (typeof chart === 'string') chart = JSON.parse(chart);
+        const ausentes = Object.entries(chart?.teeth || {})
+          .filter(([, diente]) => diente?.toothSelection === 'none')
+          .map(([numero]) => Number(numero));
+        if (!cancelado) setDientesAusentes(new Set(ausentes));
+      } catch {
+        // Sin odontograma todavía: todos los dientes disponibles
+        if (!cancelado) setDientesAusentes(new Set());
+      }
+    };
+    cargarAusentes();
+    return () => { cancelado = true; };
+  }, [selectedPaciente]);
+
+  const estaAusente = (numero) => dientesAusentes.has(numero);
+  const dientesPresentes = todosLosDientes.filter(numero => !estaAusente(numero));
 
   // Cargar datos cuando se selecciona una fecha
   useEffect(() => {
@@ -120,6 +152,7 @@ const Periodoncia = () => {
   };
 
   const handleDienteClick = (numeroDiente, sector) => {
+    if (estaAusente(numeroDiente)) return;
     const key = `${numeroDiente}-${sector}`;
     setDientesSeleccionados(prev => ({
       ...prev,
@@ -133,6 +166,7 @@ const Periodoncia = () => {
   };
 
   const handleSarroClick = (numeroDiente, sector) => {
+    if (estaAusente(numeroDiente)) return;
     setIndiceSarro(prev => ({
       ...prev,
       [numeroDiente]: {
@@ -147,11 +181,13 @@ const Periodoncia = () => {
   };
 
   const calcularPorcentajePlaca = () => {
-    // Contar solo los sectores que realmente tienen placa
-    const sectoresConPlaca = Object.values(dientesSeleccionados).filter(Boolean).length;
-    
-    // El total de sectores posibles es 32 dientes × 4 sectores = 128
-    const totalSectoresPosibles = 32 * 4;
+    // Solo cuentan los dientes presentes según el odontograma
+    const sectoresConPlaca = Object.entries(dientesSeleccionados)
+      .filter(([key, marcado]) => marcado && !estaAusente(Number(key.split('-')[0])))
+      .length;
+
+    // Dientes presentes × 4 caras
+    const totalSectoresPosibles = dientesPresentes.length * 4;
     
     return totalSectoresPosibles > 0 ? Math.round((sectoresConPlaca / totalSectoresPosibles) * 100) : 0;
   };
@@ -160,7 +196,7 @@ const Periodoncia = () => {
     let sectoresConSarro = 0;
     
     // Contar solo los sectores que realmente tienen sarro
-    todosLosDientes.forEach(numero => {
+    dientesPresentes.forEach(numero => {
       const dienteSarro = indiceSarro[numero];
       if (dienteSarro) {
         Object.values(dienteSarro).forEach(tieneSarro => {
@@ -169,8 +205,8 @@ const Periodoncia = () => {
       }
     });
     
-    // El total de sectores posibles es 32 dientes × 2 sectores (superior e inferior) = 64
-    const totalSectoresPosibles = 32 * 2;
+    // Dientes presentes × 2 sectores (superior e inferior)
+    const totalSectoresPosibles = dientesPresentes.length * 2;
     
     return totalSectoresPosibles > 0 ? Math.round((sectoresConSarro / totalSectoresPosibles) * 100) : 0;
   };
@@ -251,45 +287,74 @@ const Periodoncia = () => {
   };
 
 
-  const renderDienteCubo = (numero) => (
-    <div key={numero} className="diente-cubo">
-      <div className="diente-cubo-grid">
-        <button 
-          className={`cubo-cara cubo-superior-izquierdo ${getDienteClass(numero, 'superior-izquierdo')}`}
-          onClick={() => handleDienteClick(numero, 'superior-izquierdo')}
-        ></button>
-        <button 
-          className={`cubo-cara cubo-superior-derecho ${getDienteClass(numero, 'superior-derecho')}`}
-          onClick={() => handleDienteClick(numero, 'superior-derecho')}
-        ></button>
-        <button 
-          className={`cubo-cara cubo-inferior-izquierdo ${getDienteClass(numero, 'inferior-izquierdo')}`}
-          onClick={() => handleDienteClick(numero, 'inferior-izquierdo')}
-        ></button>
-        <button 
-          className={`cubo-cara cubo-inferior-derecho ${getDienteClass(numero, 'inferior-derecho')}`}
-          onClick={() => handleDienteClick(numero, 'inferior-derecho')}
-        ></button>
-      </div>
+  // Cuadrado dividido por las diagonales en 4 triángulos.
+  // Se conservan las claves de sector ya guardadas en la BD para no perder registros previos.
+  const caras = [
+    { sector: 'superior-izquierdo', nombre: 'superior',  puntos: '0,0 40,0 20,20' },
+    { sector: 'superior-derecho',   nombre: 'derecha',   puntos: '40,0 40,40 20,20' },
+    { sector: 'inferior-derecho',   nombre: 'inferior',  puntos: '40,40 0,40 20,20' },
+    { sector: 'inferior-izquierdo', nombre: 'izquierda', puntos: '0,40 0,0 20,20' },
+  ];
+
+  const renderDienteCubo = (numero) => {
+    const ausente = estaAusente(numero);
+    return (
+    <div
+      key={numero}
+      className={`diente-cubo ${ausente ? 'ausente' : ''}`}
+      title={ausente ? `Diente ${numero} ausente (según odontograma)` : undefined}
+    >
+      <svg className="diente-cubo-svg" viewBox="0 0 40 40">
+        {caras.map(({ sector, nombre, puntos }) => (
+          <polygon
+            key={sector}
+            points={puntos}
+            className={`cubo-cara ${ausente ? '' : getDienteClass(numero, sector)}`}
+            role="button"
+            tabIndex={ausente ? -1 : 0}
+            aria-disabled={ausente}
+            aria-label={`Diente ${numero}, cara ${nombre}`}
+            aria-pressed={!!dientesSeleccionados[`${numero}-${sector}`]}
+            onClick={() => handleDienteClick(numero, sector)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                handleDienteClick(numero, sector);
+              }
+            }}
+          />
+        ))}
+        <rect className="diente-cubo-borde" x="0.75" y="0.75" width="38.5" height="38.5" />
+      </svg>
       <div className="diente-numero-placa">{numero}</div>
     </div>
-  );
+    );
+  };
 
-  const renderDienteSarro = (numero) => (
-    <div key={numero} className="diente-sarro-cubo">
+  const renderDienteSarro = (numero) => {
+    const ausente = estaAusente(numero);
+    return (
+    <div
+      key={numero}
+      className={`diente-sarro-cubo ${ausente ? 'ausente' : ''}`}
+      title={ausente ? `Diente ${numero} ausente (según odontograma)` : undefined}
+    >
       <div className="diente-sarro-grid">
         <button 
-          className={`sarro-cara sarro-superior ${getSarroClass(numero, 'superior')}`}
+          className={`sarro-cara sarro-superior ${ausente ? '' : getSarroClass(numero, 'superior')}`}
           onClick={() => handleSarroClick(numero, 'superior')}
+          disabled={ausente}
         ></button>
         <button 
-          className={`sarro-cara sarro-inferior ${getSarroClass(numero, 'inferior')}`}
+          className={`sarro-cara sarro-inferior ${ausente ? '' : getSarroClass(numero, 'inferior')}`}
           onClick={() => handleSarroClick(numero, 'inferior')}
+          disabled={ausente}
         ></button>
       </div>
       <div className="diente-numero">{numero}</div>
     </div>
-  );
+    );
+  };
 
   const pacienteActual = pacienteFromState || pacientes.find(p => p.id == selectedPaciente);
   const nombrePaciente = pacienteActual ? ` — ${pacienteActual.name} ${pacienteActual.lastname}` : '';
@@ -395,6 +460,12 @@ const Periodoncia = () => {
           {/* Índice de Placa */}
           <div className="indice-placa-section">
             <h3>Índice de Placa</h3>
+            {dientesAusentes.size > 0 && (
+              <p className="dientes-ausentes-nota">
+                Dientes ausentes según el odontograma: {[...dientesAusentes].sort((a, b) => a - b).join(', ')}.
+                No se pueden marcar y no cuentan en los porcentajes.
+              </p>
+            )}
             <div className="odontograma-permanente">
               <div className="fila-dientes-superior">
                 {dientesSuperiores.map(numero => renderDienteCubo(numero))}

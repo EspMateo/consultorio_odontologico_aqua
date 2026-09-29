@@ -2,7 +2,7 @@
 .dashboard-container {
   min-height: 100vh;
   height: 100vh;
-  background-color: #f0f9ff;
+  background-color: #dbeafe;
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -171,7 +171,7 @@
   flex: 1;
   width: 100%;
   box-sizing: border-box;
-  background-color: #f0f9ff;
+  background-color: #dbeafe;
   min-height: calc(100vh - 100px);
   height: calc(100vh - 100px);
   overflow-y: auto;

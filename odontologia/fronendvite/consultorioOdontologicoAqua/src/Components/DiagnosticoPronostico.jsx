@@ -360,9 +360,9 @@ const DiagnosticoPronostico = ({ paciente, onClose }) => {
               <div className="message-modal-content">
                 <div className="message-modal-header">
                   <h3>
-                    {messageType === 'success' ? '✅ Éxito' : 
-                     messageType === 'error' ? '❌ Error' : 
-                     'ℹ️ Información'}
+                    {messageType === 'success' ? 'Éxito' :
+                     messageType === 'error' ? 'Error' :
+                     'Información'}
                   </h3>
                   <button className="btn-cerrar" onClick={() => setMessage(null)}>
                     ×
@@ -418,7 +418,7 @@ const DiagnosticoPronostico = ({ paciente, onClose }) => {
           {/* Historial de diagnósticos */}
           {mostrarHistorial && (
             <div className="historial-diagnosticos-section">
-              <h4>📋 Historial de Diagnósticos ({todosLosDiagnosticos.length})</h4>
+              <h4>Historial de Diagnósticos ({todosLosDiagnosticos.length})</h4>
               {todosLosDiagnosticos.length > 0 ? (
                 <div className="diagnosticos-lista">
                   {todosLosDiagnosticos.map((diagnostico, index) => (
@@ -429,10 +429,10 @@ const DiagnosticoPronostico = ({ paciente, onClose }) => {
                     >
                       <div className="diagnostico-item-header">
                         <span className="fecha-diagnostico">
-                          📅 {formatDate(diagnostico.fechaDiagnostico)}
+                          {formatDate(diagnostico.fechaDiagnostico)}
                         </span>
                         <span className="estado-diagnostico">
-                          {diagnosticoActual?.id === diagnostico.id ? '🟢 Actual' : '⚪ Histórico'}
+                          {diagnosticoActual?.id === diagnostico.id ? 'Actual' : 'Histórico'}
                         </span>
                       </div>
                       <div className="diagnostico-item-content">
@@ -448,7 +448,7 @@ const DiagnosticoPronostico = ({ paciente, onClose }) => {
                             seleccionarDiagnostico(diagnostico);
                           }}
                         >
-                          👁️ Ver Detalles
+                          Ver Detalles
                         </button>
                         <button 
                           className="btn-eliminar"
@@ -458,7 +458,7 @@ const DiagnosticoPronostico = ({ paciente, onClose }) => {
                           }}
                           disabled={loading}
                         >
-                          🗑️ Eliminar
+                          Eliminar
                         </button>
                       </div>
                     </div>

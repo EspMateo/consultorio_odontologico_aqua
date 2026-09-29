@@ -426,7 +426,7 @@ const Presupuesto = () => {
                               className={`btn-pagado ${tratamiento.pagado ? 'pagado' : 'no-pagado'}`}
                               onClick={() => handleTratamientoChange(tratamiento.id, 'pagado', !tratamiento.pagado)}
                             >
-                              {tratamiento.pagado ? '✓ Pagado' : '○ Pendiente'}
+                              {tratamiento.pagado ? 'Pagado' : 'Pendiente'}
                             </button>
                           </div>
                         </div>

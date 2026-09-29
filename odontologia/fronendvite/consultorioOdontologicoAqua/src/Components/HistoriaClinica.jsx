@@ -567,9 +567,9 @@ const HistoriaClinica = () => {
           </div>
         )}
         
-        <div className="form-section">
+        <div className="historia-form-section">
           {/* Selección de paciente y fecha */}
-          <div className="form-row">
+          <div className="paciente-fecha-row">
             {!pacienteSeleccionado && (
               <div className="form-group">
                 <label>Paciente:</label>
@@ -619,14 +619,14 @@ const HistoriaClinica = () => {
                 onClick={handlePlanTratamiento}
                 disabled={loading}
               >
-                📋 Plan de Tratamiento
+                Plan de Tratamiento
               </button>
-              <button 
+              <button
                 className="btn-diagnostico-pronostico"
                 onClick={handleDiagnosticoPronostico}
                 disabled={loading}
               >
-                🔍 Diagnóstico y Pronóstico
+                Diagnóstico y Pronóstico
               </button>
             </div>
           )}
@@ -770,7 +770,7 @@ const HistoriaClinica = () => {
 
           {/* Antecedentes Médicos */}
           <div className="section">
-            <h3>Antecedentes Médicos</h3>
+            <h3>Antecedentes Médicos y Familiares</h3>
             
             <div className="checkbox-group">
               <label className="checkbox-label">
@@ -920,11 +920,7 @@ const HistoriaClinica = () => {
                 </label>
               </div>
             )}
-          </div>
 
-          {/* Antecedentes Familiares */}
-          <div className="section">
-            <h3>Antecedentes Familiares</h3>
             <div className="form-group">
               <label>Antecedentes Familiares:</label>
               <textarea

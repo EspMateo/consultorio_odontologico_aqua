@@ -227,7 +227,7 @@ function TablaPacientes({ usuarioId }) {
                     disabled={generatingPdfId === p.id}
                     title="Descargar expediente PDF"
                   >
-                    {generatingPdfId === p.id ? 'Generando...' : '↓ Expediente'}
+                    {generatingPdfId === p.id ? 'Generando...' : 'Expediente'}
                   </button>
                 </td>
               </tr>
