@@ -121,6 +121,7 @@ export default function Login() {
   };
 
   return (
+    <div className="login-page">
     <div className="login-container">
       {loading ? (
         <Loader mensaje="Iniciando sesión..." />
@@ -176,6 +177,7 @@ export default function Login() {
           </form>
         </>
       )}
+    </div>
     </div>
   );
 }

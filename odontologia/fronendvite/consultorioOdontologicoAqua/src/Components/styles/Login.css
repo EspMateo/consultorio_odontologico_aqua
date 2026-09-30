@@ -23,19 +23,35 @@
   box-sizing: border-box;
 }
 
+/* Fondo azul igual al resto de las pestañas, con la tarjeta centrada */
+.login-page {
+  min-height: 100vh;
+  background: #dbeafe;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  box-sizing: border-box;
+}
+
+/* Mismo tamaño para el formulario y para el loader al iniciar sesión */
 .login-container {
+  width: 100%;
   max-width: 400px;
-  margin: 120px auto 0 auto;
+  min-height: 600px;
+  margin: 0;
   padding: 32px 24px;
   background: rgba(255, 255, 255, 0.95);
   border-radius: 16px;
   box-shadow: 0 8px 32px rgba(0,0,0,0.1);
   font-family: var(--font-ui);
   backdrop-filter: blur(8px);
-  height: fit-content;
-  min-height: 500px;
   display: flex;
   flex-direction: column;
+}
+
+.login-container .loader-logo-img {
+  width: 140px;
 }
 
 .loader-container {
