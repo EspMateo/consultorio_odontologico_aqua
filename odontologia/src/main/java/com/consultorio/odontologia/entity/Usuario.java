@@ -1,5 +1,6 @@
 package com.consultorio.odontologia.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
@@ -37,6 +38,15 @@ public class Usuario {
     @Size(max = 100, message = "El nombre no puede tener más de 100 caracteres")
     private String name;
 
+    // null en usuarios creados antes de existir los roles: se tratan como USER
+    @Enumerated(EnumType.STRING)
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    private Rol rol;
+
+    // Se incrementa al cerrar sesión: invalida todos los JWT emitidos antes
+    @JsonIgnore
+    private Integer tokenVersion;
+
     @OneToMany(mappedBy = "usuario")
     private List<HistoriaClinica> historiaClinicas;
 
@@ -71,5 +81,15 @@ public class Usuario {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    @JsonIgnore
+    public Rol getRolEfectivo() {
+        return rol == null ? Rol.USER : rol;
+    }
+
+    @JsonIgnore
+    public int getTokenVersionEfectiva() {
+        return tokenVersion == null ? 0 : tokenVersion;
     }
 }

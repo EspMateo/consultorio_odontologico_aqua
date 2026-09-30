@@ -1,5 +1,8 @@
 package com.consultorio.odontologia.security;
 
+import com.consultorio.odontologia.entity.Usuario;
+import com.consultorio.odontologia.repository.UsuarioRepository;
+import io.jsonwebtoken.Claims;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -14,17 +17,22 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Optional;
 
 /**
- * Lee el header "Authorization: Bearer <token>" de cada request, valida el JWT
- * y si es válido autentica el request en el SecurityContext (con el userId y
- * el email del token como principal/detalles).
+ * Lee el header "Authorization: Bearer <token>" de cada request y valida el JWT.
+ * Además de la firma, verifica contra la base que el usuario siga existiendo y
+ * que no haya cerrado sesión después de emitido el token (tokenVersion). El rol
+ * se toma de la base, así un cambio de rol aplica en el siguiente request.
  */
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     @Autowired
     private JwtUtil jwtUtil;
+
+    @Autowired
+    private UsuarioRepository usuarioRepository;
 
     @Override
     protected void doFilterInternal(
@@ -36,21 +44,24 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         String authHeader = request.getHeader("Authorization");
 
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
-            String token = authHeader.substring(7);
+            Claims claims = jwtUtil.validarYExtraer(authHeader.substring(7));
 
-            if (jwtUtil.isTokenValid(token)) {
-                String email = jwtUtil.extractEmail(token);
-                Long userId = jwtUtil.extractUserId(token);
+            if (claims != null) {
+                Long userId = claims.get("userId", Long.class);
+                Integer ver = claims.get("ver", Integer.class);
+                Optional<Usuario> usuario = userId == null ? Optional.empty() : usuarioRepository.findById(userId);
 
-                UsernamePasswordAuthenticationToken authentication =
-                        new UsernamePasswordAuthenticationToken(
-                                email,
-                                null,
-                                List.of(new SimpleGrantedAuthority("ROLE_USER"))
-                        );
-                authentication.setDetails(userId);
+                if (usuario.isPresent() && ver != null && ver == usuario.get().getTokenVersionEfectiva()) {
+                    UsernamePasswordAuthenticationToken authentication =
+                            new UsernamePasswordAuthenticationToken(
+                                    usuario.get().getEmail(),
+                                    null,
+                                    List.of(new SimpleGrantedAuthority("ROLE_" + usuario.get().getRolEfectivo().name()))
+                            );
+                    authentication.setDetails(userId);
 
-                SecurityContextHolder.getContext().setAuthentication(authentication);
+                    SecurityContextHolder.getContext().setAuthentication(authentication);
+                }
             }
         }
 

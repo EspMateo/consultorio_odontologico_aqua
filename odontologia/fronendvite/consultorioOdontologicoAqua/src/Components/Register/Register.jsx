@@ -1,310 +1,204 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { Link, Navigate } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import axios from 'axios';
-import { useNavigate } from 'react-router-dom';
 import { buildApiUrl } from '../../config';
 import Loader from '../Loader';
 import '../styles/Register.css';
 
-function Register() {
-  const [form, setForm] = useState({
-    email: '',
-    password: '',
-    name: ''
-  });
-  const [loading, setLoading] = useState(false);
-  const [passwordError, setPasswordError] = useState('');
-  const [emailError, setEmailError] = useState('');
-  const [buttonMessage, setButtonMessage] = useState('Registrarse');
-  const [emailExists, setEmailExists] = useState(false);
-  const [checkingEmail, setCheckingEmail] = useState(false);
-  const debounceRef = useRef(null);
-  const navigate = useNavigate();
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const ESPERA_REENVIO_SEG = 60;
 
-  // Restaurar espaciado cuando se limpien los errores
-  React.useEffect(() => {
-    if (!emailError && !passwordError) {
-      adjustSpacing(false);
-    }
-  }, [emailError, passwordError]);
+// Mensaje legible a partir de un error de axios
+const mensajeDeError = (err, porDefecto) => {
+  if (!err.response) {
+    return 'Error al conectar con el servidor. Por favor, verifica tu conexión.';
+  }
+  const data = err.response.data;
+  if (typeof data === 'string' && data) return data;
+  if (data?.detalles) return Object.values(data.detalles).join('. ');
+  return porDefecto;
+};
+
+/**
+ * Registro en tres pasos:
+ * 1. datos  -> se envía un código de 6 dígitos al email
+ * 2. codigo -> el usuario ingresa el código para validar el email
+ * 3. listo  -> la cuenta queda esperando la aprobación del administrador
+ */
+function Register() {
+  const [paso, setPaso] = useState('datos');
+  const [form, setForm] = useState({ name: '', email: '', password: '', confirmar: '' });
+  const [codigo, setCodigo] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [aviso, setAviso] = useState('');
+  const [cuentaCreada, setCuentaCreada] = useState(false);
+  const [esperaReenvio, setEsperaReenvio] = useState(0);
+
+  useEffect(() => {
+    if (esperaReenvio <= 0) return undefined;
+    const timer = setTimeout(() => setEsperaReenvio((s) => s - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [esperaReenvio]);
 
   const handleChange = (e) => {
-    const { name, value } = e.target;
-    setForm({
-      ...form,
-      [name]: value
-    });
-    
-    // Limpiar errores cuando el usuario escriba
-    if (passwordError) {
-      setPasswordError('');
-    }
-    if (emailError) {
-      setEmailError('');
-    }
-    
-    // Verificar email en tiempo real con debounce
-    if (name === 'email') {
-      // Limpiar el timeout anterior
-      if (debounceRef.current) {
-        clearTimeout(debounceRef.current);
-      }
-      
-      // Establecer un nuevo timeout
-      debounceRef.current = setTimeout(() => {
-        if (value) {
-          // Validar formato primero
-          const emailValidation = validateEmail(value);
-          if (emailValidation) {
-            setEmailError(emailValidation);
-            setEmailExists(false);
-            // Ajustar espaciado cuando hay error
-            adjustSpacing(true);
-          } else {
-            setEmailError('');
-            // Restaurar espaciado normal
-            adjustSpacing(false);
-            checkEmailExists(value);
-          }
-        } else {
-          setEmailExists(false);
-          setEmailError('');
-          // Restaurar espaciado normal
-          adjustSpacing(false);
-        }
-      }, 500); // Esperar 500ms después de que el usuario deje de escribir
-    }
+    setForm({ ...form, [e.target.name]: e.target.value });
+    setError('');
   };
 
-  // Función para validar email
-  const validateEmail = (email) => {
-    // Regex básico para formato de email
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    
-    if (!emailRegex.test(email)) {
+  const validarDatos = () => {
+    if (!form.name.trim() || !form.email.trim() || !form.password) {
+      return 'Por favor, completa todos los campos';
+    }
+    if (!EMAIL_REGEX.test(form.email.trim())) {
       return 'Formato de email inválido';
     }
-
-    // Validar dominios específicos
-    const domain = email.split('@')[1]?.toLowerCase();
-    const validDomains = [
-      'gmail.com', 'hotmail.com', 'outlook.com', 'yahoo.com', 
-      'live.com', 'msn.com', 'icloud.com', 'protonmail.com',
-      'aol.com', 'yandex.com', 'mail.com', 'gmx.com'
-    ];
-
-    if (!validDomains.includes(domain)) {
-      return 'Dominio de email no soportado. Use Gmail, Hotmail, Outlook u otros proveedores conocidos.';
+    if (form.password.length < 8) {
+      return 'La contraseña debe tener al menos 8 caracteres';
     }
-
-    return null; // Email válido
+    if (form.password !== form.confirmar) {
+      return 'Las contraseñas no coinciden';
+    }
+    return null;
   };
 
-  const checkEmailExists = async (email) => {
-    if (!email || email.length < 3) {
-      setEmailExists(false);
-      return;
-    }
-    
-    // Validar formato de email antes de hacer la petición
-    const emailValidation = validateEmail(email);
-    if (emailValidation) {
-      setEmailExists(false);
-      return;
-    }
-    
-    setCheckingEmail(true);
-    try {
-      const response = await axios.get(buildApiUrl(`auth/check-email/${email}`));
-      setEmailExists(response.data.exists);
-    } catch (error) {
-      setEmailExists(false);
-    } finally {
-      setCheckingEmail(false);
-    }
-  };
-
-  const handleSubmit = async (e) => {
+  const handleSolicitar = async (e) => {
     e.preventDefault();
+    const invalido = validarDatos();
+    if (invalido) {
+      setError(invalido);
+      return;
+    }
     setLoading(true);
-    setPasswordError('');
-    setButtonMessage('Registrarse');
-    
-    // Validaciones del lado del cliente
-    if (!form.email || !form.password || !form.name) {
-      setPasswordError('Por favor, completa todos los campos');
-      setButtonMessage('Registrarse');
-      setLoading(false);
-      return;
-    }
-    
-    // Validar formato de email
-    const emailValidation = validateEmail(form.email);
-    if (emailValidation) {
-      setPasswordError(emailValidation);
-      setButtonMessage('Registrarse');
-      setLoading(false);
-      return;
-    }
-    
-    // Verificar si el email ya existe antes de enviar
-    if (emailExists) {
-      setPasswordError('Este email ya está registrado. Por favor, utiliza otro email o inicia sesión.');
-      setButtonMessage('Registrarse');
-      setLoading(false);
-      return;
-    }
-    
+    setError('');
     try {
-      const response = await axios.post(buildApiUrl('auth/register'), form, {
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json'
-        }
+      await axios.post(buildApiUrl('auth/registro'), {
+        name: form.name.trim(),
+        email: form.email.trim(),
+        password: form.password,
       });
-
-            if (response.data) {
-        setButtonMessage('¡Usuario registrado con éxito!');
-        setPasswordError(''); // Limpiar errores
-        // Limpiar el formulario después del registro exitoso
-        setForm({
-          email: '',
-          password: '',
-          name: ''
-        });
-        setEmailExists(false);
-        
-        // Resetear el botón después de 2 segundos
-        setTimeout(() => {
-          setButtonMessage('Registrarse');
-        }, 2000);
-        navigate("/");
-      }
-         } catch (err) {
-       setButtonMessage('Registrarse');
-       
-       if (err.response) {
-         const errorMessage = err.response.data;
-        
-        // Manejar errores específicos
-        if (errorMessage.includes('email ya está registrado')) {
-          setPasswordError('Este email ya está registrado. Por favor, utiliza otro email o inicia sesión.');
-          setEmailExists(true); // Actualizar el estado local
-        } else if (errorMessage.includes('obligatorio')) {
-          setPasswordError(`${errorMessage}`);
-                 } else {
-           setPasswordError(`Error: ${errorMessage || 'No se pudo registrar el usuario'}`);
-         }
-       } else if (err.request) {
-         setPasswordError('Error al conectar con el servidor. Por favor, asegúrate de que el servidor esté corriendo.');
-       } else {
-         setPasswordError('Error al conectar con el servidor. Por favor, verifica tu conexión.');
-       }
+      setAviso(`Te enviamos un código de 6 dígitos a ${form.email.trim()}. Revisá también la carpeta de spam.`);
+      setEsperaReenvio(ESPERA_REENVIO_SEG);
+      setPaso('codigo');
+    } catch (err) {
+      setError(mensajeDeError(err, 'No se pudo iniciar el registro'));
     } finally {
       setLoading(false);
     }
   };
 
-  // Función para ajustar el espaciado dinámicamente
-  const adjustSpacing = (hasError) => {
-    const emailGroup = document.querySelector('.input-group:nth-child(2)'); // El segundo input-group es el email
-    const passwordGroup = document.querySelector('.input-group:nth-child(3)'); // El tercero es la contraseña
-    
-    if (emailGroup && passwordGroup) {
-      if (hasError) {
-        emailGroup.style.marginBottom = '24px';
-        passwordGroup.style.marginTop = '8px';
-      } else {
-        emailGroup.style.marginBottom = '16px';
-        passwordGroup.style.marginTop = '0px';
-      }
+  const handleVerificar = async (e) => {
+    e.preventDefault();
+    if (!/^\d{6}$/.test(codigo)) {
+      setError('El código tiene 6 dígitos');
+      return;
+    }
+    setLoading(true);
+    setError('');
+    try {
+      const res = await axios.post(buildApiUrl('auth/registro/verificar'), {
+        email: form.email.trim(),
+        codigo,
+      });
+      setCuentaCreada(res.data?.estado === 'APROBADO');
+      setPaso('listo');
+    } catch (err) {
+      setError(mensajeDeError(err, 'No se pudo validar el código'));
+    } finally {
+      setLoading(false);
     }
   };
 
-  // Limpiar timeout cuando el componente se desmonte
-  useEffect(() => {
-    return () => {
-      if (debounceRef.current) {
-        clearTimeout(debounceRef.current);
-      }
-    };
-  }, []);
+  const handleReenviar = async () => {
+    setError('');
+    setAviso('');
+    try {
+      await axios.post(buildApiUrl('auth/registro/reenviar'), { email: form.email.trim() });
+      setCodigo('');
+      setAviso('Te enviamos un código nuevo.');
+      setEsperaReenvio(ESPERA_REENVIO_SEG);
+    } catch (err) {
+      setError(mensajeDeError(err, 'No se pudo reenviar el código'));
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="register-container">
+        <div className="loader-container">
+          <Loader mensaje={paso === 'datos' ? 'Enviando código...' : 'Validando código...'} />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="register-container">
-      {loading ? (
-        <div className="loader-container">
-          <Loader mensaje="Registrando usuario..." />
-        </div>
-      ) : (
-        <>
-          <h2 className="register-title">Registro</h2>
-          
-          <form className="register-form" onSubmit={handleSubmit}>
-            <div className="input-group">
-              <input 
-                className={`register-input ${emailExists ? 'error' : ''}`}
-                name="name" 
-                placeholder="Nombre" 
-                value={form.name}
-                onChange={handleChange} 
-                required 
-              />
-            </div>
-            
-            <div className="input-group">
-              <input 
-                className={`register-input ${emailError || emailExists ? 'error' : ''}`}
-                name="email" 
-                placeholder="Email" 
-                value={form.email}
-                onChange={handleChange} 
-                required 
-              />
-              {checkingEmail && <div className="checking-email">Verificando...</div>}
-              {emailError && (
-                <div className="email-error">
-                  {emailError}
-                </div>
-              )}
-              {emailExists && form.email && !emailError && (
-                <div className="email-error">
-                  Este email ya está registrado
-                </div>
-              )}
-            </div>
-            
-            <div className="input-group">
-              <div className="password-container">
-                <input 
-                  className={`register-input ${passwordError ? 'error' : ''}`}
-                  name="password" 
-                  type="password" 
-                  placeholder="Contraseña" 
-                  value={form.password}
-                  onChange={handleChange} 
-                  required 
-                />
-                {passwordError && (
-                  <div className="password-error">
-                    {passwordError}
-                  </div>
-                )}
-              </div>
-            </div>
-            
-            <button 
-              className={`register-btn ${loading ? 'loading' : ''}`}
-              type="submit"
-              disabled={loading || emailExists || !!emailError}
-            >
-              {buttonMessage}
+      <h2 className="register-title">Registro</h2>
+
+      {paso === 'datos' && (
+        <form className="register-form" onSubmit={handleSolicitar}>
+          <input className="register-input" name="name" placeholder="Nombre"
+            value={form.name} onChange={handleChange} required />
+          <input className="register-input" name="email" type="email" placeholder="Email"
+            value={form.email} onChange={handleChange} required />
+          <input className="register-input" name="password" type="password"
+            placeholder="Contraseña (mínimo 8 caracteres)"
+            value={form.password} onChange={handleChange} required />
+          <input className="register-input" name="confirmar" type="password" placeholder="Repetir contraseña"
+            value={form.confirmar} onChange={handleChange} required />
+
+          {error && <div className="register-msg error">{error}</div>}
+
+          <button className="register-btn" type="submit">Continuar</button>
+          <div className="login-link">
+            ¿Ya tienes una cuenta? <Link to="/">Inicia sesión aquí</Link>
+          </div>
+        </form>
+      )}
+
+      {paso === 'codigo' && (
+        <form className="register-form" onSubmit={handleVerificar}>
+          {aviso && <div className="register-msg">{aviso}</div>}
+          <input
+            className="register-input codigo-input"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            maxLength={6}
+            placeholder="000000"
+            value={codigo}
+            onChange={(e) => { setCodigo(e.target.value.replace(/\D/g, '')); setError(''); }}
+            autoFocus
+          />
+
+          {error && <div className="register-msg error">{error}</div>}
+
+          <button className="register-btn" type="submit" disabled={codigo.length !== 6}>
+            Validar email
+          </button>
+          <div className="register-acciones">
+            <button type="button" className="register-link-btn" onClick={handleReenviar}
+              disabled={esperaReenvio > 0}>
+              {esperaReenvio > 0 ? `Reenviar código (${esperaReenvio}s)` : 'Reenviar código'}
             </button>
-            <div className="login-link">
-              ¿Ya tienes una cuenta? <Link to="/">Inicia sesión aquí</Link>
-            </div>
-          </form>
-        </>
+            <button type="button" className="register-link-btn"
+              onClick={() => { setPaso('datos'); setCodigo(''); setError(''); setAviso(''); }}>
+              Cambiar datos
+            </button>
+          </div>
+        </form>
+      )}
+
+      {paso === 'listo' && (
+        <div className="register-form">
+          <div className="register-msg exito">
+            {cuentaCreada
+              ? 'Email validado. Tu cuenta de administrador ya está creada.'
+              : 'Email validado. Tu cuenta quedó esperando la aprobación del administrador; '
+                + 'te avisaremos por mail cuando esté lista.'}
+          </div>
+          <Link to="/" className="register-btn register-btn-link">Ir a iniciar sesión</Link>
+        </div>
       )}
     </div>
   );

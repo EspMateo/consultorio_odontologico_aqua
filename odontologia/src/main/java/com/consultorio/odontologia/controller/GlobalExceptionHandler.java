@@ -1,5 +1,6 @@
 package com.consultorio.odontologia.controller;
 
+import com.consultorio.odontologia.service.ErrorNegocio;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -29,5 +30,11 @@ public class GlobalExceptionHandler {
         body.put("detalles", errores);
 
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
+    }
+
+    // Errores de reglas de negocio: el mensaje se muestra tal cual en el frontend
+    @ExceptionHandler(ErrorNegocio.class)
+    public ResponseEntity<String> handleErrorNegocio(ErrorNegocio ex) {
+        return ResponseEntity.status(ex.getStatus()).body(ex.getMessage());
     }
 }

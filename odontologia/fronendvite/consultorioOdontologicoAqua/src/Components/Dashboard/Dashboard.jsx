@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { useNavigate, useLocation, Outlet } from 'react-router-dom';
 import '../styles/Dashboard.css';
+import axios from 'axios';
 import Loader from '../Loader';
+import { buildApiUrl, borrarSesionLocal, esAdmin } from '../../config';
 
 const ToothIcon = () => (
   <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -27,11 +29,20 @@ const FinanceIcon = () => (
   </svg>
 );
 
+const UsersIcon = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/>
+  </svg>
+);
+
 const menuItems = [
   { id: 'inicio',             label: 'Inicio',             path: '',                   icon: <HomeIcon /> },
   { id: 'pacientes',          label: 'Pacientes',          path: 'pacientes',          icon: <PatientsIcon /> },
   { id: 'control-financiero', label: 'Control Financiero', path: 'control-financiero', icon: <FinanceIcon /> },
 ];
+
+// Solo visible para el administrador
+const menuAdmin = { id: 'usuarios', label: 'Usuarios', path: 'usuarios', icon: <UsersIcon /> };
 
 const Dashboard = () => {
   const navigate = useNavigate();
@@ -42,14 +53,20 @@ const Dashboard = () => {
   const userEmail = localStorage.getItem('userEmail') || '';
   const userInitial = userEmail.charAt(0).toUpperCase();
 
-  const handleLogout = () => {
+  const itemsVisibles = esAdmin() ? [...menuItems, menuAdmin] : menuItems;
+
+  const handleLogout = async () => {
     setLoading(true);
-    setTimeout(() => {
-      localStorage.removeItem('userEmail');
-      localStorage.removeItem('userId');
-      localStorage.removeItem('token');
-      navigate('/');
-    }, 800);
+    try {
+      // Invalida el token y el refresh token en el servidor
+      await axios.post(buildApiUrl('auth/logout'), {
+        refreshToken: localStorage.getItem('refreshToken'),
+      });
+    } catch {
+      // aunque falle (sin conexión), la sesión local se cierra igual
+    }
+    borrarSesionLocal();
+    navigate('/');
   };
 
   React.useEffect(() => {
@@ -58,6 +75,8 @@ const Dashboard = () => {
       setActiveTab('pacientes');
     } else if (path.includes('/dashboard/control-financiero')) {
       setActiveTab('control-financiero');
+    } else if (path.includes('/dashboard/usuarios')) {
+      setActiveTab('usuarios');
     } else if (path === '/dashboard' || path === '/dashboard/') {
       setActiveTab('inicio');
     }
@@ -94,7 +113,7 @@ const Dashboard = () => {
       </header>
 
       <nav className="dashboard-nav">
-        {menuItems.map((item) => (
+        {itemsVisibles.map((item) => (
           <button
             key={item.id}
             className={`nav-item ${activeTab === item.id ? 'active' : ''}`}

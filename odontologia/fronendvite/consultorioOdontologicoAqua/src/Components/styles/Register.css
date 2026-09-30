@@ -163,3 +163,60 @@
   color: #1565c0;
   text-decoration: underline;
 } 
+/* Mensajes de los pasos del registro (aviso, error, éxito) */
+.register-msg {
+  font-size: 0.9rem;
+  line-height: 1.4;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #e3f2fd;
+  border: 1px solid #bbdefb;
+  color: #0d47a1;
+}
+
+.register-msg.error {
+  background: rgba(244, 67, 54, 0.1);
+  border-color: rgba(244, 67, 54, 0.3);
+  color: #c62828;
+}
+
+.register-msg.exito {
+  background: #e8f5e9;
+  border-color: #c8e6c9;
+  color: #1b5e20;
+}
+
+.codigo-input {
+  text-align: center;
+  font-size: 1.6rem;
+  letter-spacing: 0.5em;
+  font-variant-numeric: tabular-nums;
+}
+
+.register-acciones {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.register-link-btn {
+  background: none;
+  border: none;
+  padding: 4px 0;
+  color: #1e88e5;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.register-link-btn:disabled {
+  color: #90a4ae;
+  cursor: not-allowed;
+}
+
+.register-btn-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}

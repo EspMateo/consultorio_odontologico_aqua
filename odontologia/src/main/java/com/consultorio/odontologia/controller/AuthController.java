@@ -1,15 +1,20 @@
 package com.consultorio.odontologia.controller;
 
 import com.consultorio.odontologia.entity.Usuario;
-import com.consultorio.odontologia.security.JwtUtil;
 import com.consultorio.odontologia.security.LoginRateLimiter;
+import com.consultorio.odontologia.security.RateLimiter;
+import com.consultorio.odontologia.security.SecurityUtils;
+import com.consultorio.odontologia.service.ErrorNegocio;
+import com.consultorio.odontologia.service.RegistroService;
+import com.consultorio.odontologia.service.SesionService;
 import com.consultorio.odontologia.service.UsuarioService;
-import jakarta.validation.Valid;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.HashMap;
+import java.time.Duration;
 import java.util.Map;
 import java.util.Optional;
 
@@ -17,82 +22,92 @@ import java.util.Optional;
 @RequestMapping("/api/auth")
 public class AuthController {
 
+    // Solicitudes de registro / reenvíos de código por IP y por hora
+    private static final int MAX_ENVIOS_POR_IP = 5;
+
     @Autowired
     private UsuarioService usuarioService;
 
     @Autowired
-    private JwtUtil jwtUtil;
+    private SesionService sesionService;
+
+    @Autowired
+    private RegistroService registroService;
 
     @Autowired
     private LoginRateLimiter loginRateLimiter;
 
+    @Autowired
+    private RateLimiter rateLimiter;
+
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody Usuario usuario) {
-        try {
-            String email = usuario.getEmail();
+    public ResponseEntity<?> login(@RequestBody Map<String, String> body, HttpServletRequest request) {
+        String email = body.get("email");
+        String password = body.get("password");
+        String ip = request.getRemoteAddr();
 
-            if (loginRateLimiter.estaBloqueado(email)) {
-                long minutos = loginRateLimiter.minutosRestantesDeBloqueo(email);
-                return ResponseEntity.status(429).body(
-                    "Demasiados intentos fallidos. Probá de nuevo en " + minutos + " minuto(s)."
-                );
-            }
-
-            Optional<Usuario> userOpt = usuarioService.login(email, usuario.getPassword());
-            if (userOpt.isPresent()) {
-                Usuario user = userOpt.get();
-                loginRateLimiter.registrarLoginExitoso(email);
-                String token = jwtUtil.generateToken(user.getId(), user.getEmail());
-
-                Map<String, Object> response = new HashMap<>();
-                response.put("token", token);
-                response.put("id", user.getId());
-                response.put("name", user.getName());
-                response.put("email", user.getEmail());
-                return ResponseEntity.ok(response);
-            } else {
-                loginRateLimiter.registrarIntentoFallido(email);
-                return ResponseEntity.badRequest().body("Credenciales incorrectas");
-            }
-        } catch (Exception e) {
-            return ResponseEntity.internalServerError().body("Error en el servidor");
+        long segundos = loginRateLimiter.segundosDeBloqueo(email, ip);
+        if (segundos > 0) {
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(
+                "Demasiados intentos fallidos. Probá de nuevo en " + segundos + " segundo(s)."
+            );
         }
+
+        Optional<Usuario> userOpt = usuarioService.login(email, password);
+        if (userOpt.isPresent()) {
+            loginRateLimiter.registrarLoginExitoso(email);
+            return ResponseEntity.ok(sesionService.emitir(userOpt.get()));
+        }
+
+        Optional<String> motivo = registroService.motivoRegistroIncompleto(email, password);
+        if (motivo.isPresent()) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(motivo.get());
+        }
+
+        loginRateLimiter.registrarIntentoFallido(email, ip);
+        return ResponseEntity.badRequest().body("Credenciales incorrectas");
     }
 
-    @PostMapping("/register")
-    public ResponseEntity<?> register(@Valid @RequestBody Usuario usuario) {
-        try {
-            // Validar que el email no esté vacío
-            if (usuario.getEmail() == null || usuario.getEmail().trim().isEmpty()) {
-                return ResponseEntity.badRequest().body("El email es obligatorio");
-            }
-            
-            // Validar que la contraseña no esté vacía
-            if (usuario.getPassword() == null || usuario.getPassword().trim().isEmpty()) {
-                return ResponseEntity.badRequest().body("La contraseña es obligatoria");
-            }
-            
-            // Validar que el nombre no esté vacío
-            if (usuario.getName() == null || usuario.getName().trim().isEmpty()) {
-                return ResponseEntity.badRequest().body("El nombre es obligatorio");
-            }
-            
-            Usuario savedUser = usuarioService.save(usuario);
-            return ResponseEntity.ok(savedUser);
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        } catch (Exception e) {
-            return ResponseEntity.internalServerError().body("Error interno del servidor. Por favor, inténtalo de nuevo.");
-        }
+    @PostMapping("/refresh")
+    public ResponseEntity<?> refresh(@RequestBody Map<String, String> body) {
+        return ResponseEntity.ok(sesionService.refrescar(body.get("refreshToken")));
     }
 
-    @GetMapping("/check-email/{email}")
-    public ResponseEntity<?> checkEmailExists(@PathVariable String email) {
-        try {
-            boolean exists = usuarioService.existsByEmail(email);
-            return ResponseEntity.ok(Map.of("exists", exists));
-        } catch (Exception e) {
-            return ResponseEntity.internalServerError().body("Error al verificar el email");
+    @PostMapping("/logout")
+    public ResponseEntity<?> logout(@RequestBody(required = false) Map<String, String> body) {
+        Long usuarioId = SecurityUtils.getUsuarioIdActual();
+        if (usuarioId != null) {
+            sesionService.cerrarSesion(usuarioId);
+        } else if (body != null) {
+            sesionService.cerrarSesionPorRefreshToken(body.get("refreshToken"));
+        }
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/registro")
+    public ResponseEntity<?> solicitarRegistro(@RequestBody Map<String, String> body, HttpServletRequest request) {
+        limitarEnviosPorIp(request);
+        registroService.solicitar(body.get("name"), body.get("email"), body.get("password"));
+        return ResponseEntity.ok(Map.of("mensaje", "Te enviamos un código de 6 dígitos a tu email."));
+    }
+
+    @PostMapping("/registro/reenviar")
+    public ResponseEntity<?> reenviarCodigo(@RequestBody Map<String, String> body, HttpServletRequest request) {
+        limitarEnviosPorIp(request);
+        registroService.reenviarCodigo(body.get("email"));
+        return ResponseEntity.ok(Map.of("mensaje", "Te enviamos un código nuevo."));
+    }
+
+    @PostMapping("/registro/verificar")
+    public ResponseEntity<?> verificarCodigo(@RequestBody Map<String, String> body) {
+        boolean cuentaCreada = registroService.verificar(body.get("email"), body.get("codigo"));
+        return ResponseEntity.ok(Map.of("estado", cuentaCreada ? "APROBADO" : "PENDIENTE_APROBACION"));
+    }
+
+    private void limitarEnviosPorIp(HttpServletRequest request) {
+        if (!rateLimiter.permitir("registro:" + request.getRemoteAddr(), MAX_ENVIOS_POR_IP, Duration.ofHours(1))) {
+            throw new ErrorNegocio(HttpStatus.TOO_MANY_REQUESTS,
+                    "Demasiadas solicitudes desde esta conexión. Probá de nuevo más tarde.");
         }
     }
 }

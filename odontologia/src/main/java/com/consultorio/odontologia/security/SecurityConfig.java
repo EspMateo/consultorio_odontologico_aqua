@@ -51,6 +51,13 @@ public class SecurityConfig {
                         // Únicos endpoints públicos: login, registro, chequeo de email
                         .requestMatchers("/api/auth/**").permitAll()
 
+                        // Página de error de Spring: si requiriera login, un 403/404
+                        // real terminaría respondiendo 401 y el frontend cerraría la sesión
+                        .requestMatchers("/error").permitAll()
+
+                        // Aprobación de cuentas y gestión de usuarios: solo admin
+                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
+
                         // Todo lo demás requiere un JWT válido
                         .anyRequest().authenticated()
                 )

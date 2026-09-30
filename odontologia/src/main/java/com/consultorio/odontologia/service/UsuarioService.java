@@ -18,7 +18,7 @@ public class UsuarioService {
     private PasswordEncoder passwordEncoder;
 
     public Optional<Usuario> login(String email, String password) {
-        Optional<Usuario> userOpt = usuarioRepository.findByEmail(email);
+        Optional<Usuario> userOpt = usuarioRepository.findByEmailIgnoreCase(email == null ? "" : email.trim());
         if (userOpt.isEmpty()) {
             return Optional.empty();
         }
@@ -53,23 +53,7 @@ public class UsuarioService {
         return Optional.empty();
     }
 
-    public Usuario save(Usuario usuario) {
-        // Verificar si el email ya existe
-        Optional<Usuario> existingUser = usuarioRepository.findByEmail(usuario.getEmail());
-
-        if (existingUser.isPresent()) {
-            throw new RuntimeException("El email ya está registrado. Por favor, utiliza otro email o inicia sesión.");
-        }
-
-        usuario.setPassword(passwordEncoder.encode(usuario.getPassword()));
-        return usuarioRepository.save(usuario);
-    }
-
     public Optional<Usuario> findById(Long id) {
         return usuarioRepository.findById(id);
-    }
-
-    public boolean existsByEmail(String email) {
-        return usuarioRepository.findByEmail(email).isPresent();
     }
 }

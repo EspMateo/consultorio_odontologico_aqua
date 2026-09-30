@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
-import { buildApiUrl } from '../../config';
+import { buildApiUrl, guardarSesion } from '../../config';
 import '../styles/Login.css';
 import Loader from '../Loader';
 import logoAqua from '../../assets/logo-aqua.png';
@@ -22,18 +22,6 @@ export default function Login() {
     
     if (!emailRegex.test(email)) {
       return 'Formato de email inválido';
-    }
-
-    // Validar dominios específicos
-    const domain = email.split('@')[1]?.toLowerCase();
-    const validDomains = [
-      'gmail.com', 'hotmail.com', 'outlook.com', 'yahoo.com', 
-      'live.com', 'msn.com', 'icloud.com', 'protonmail.com',
-      'aol.com', 'yandex.com', 'mail.com', 'gmx.com'
-    ];
-
-    if (!validDomains.includes(domain)) {
-      return 'Dominio de email no soportado. Use Gmail, Hotmail, Outlook u otros proveedores conocidos.';
     }
 
     return null; // Email válido
@@ -66,10 +54,8 @@ export default function Login() {
       });
 
       if (res.data && res.data.token) {
-        // Guardar el token real y los datos del usuario
-        localStorage.setItem('token', res.data.token);
-        localStorage.setItem('userEmail', email);
-        localStorage.setItem('userId', res.data.id);
+        // Guardar el token, el refresh token y los datos del usuario
+        guardarSesion(res.data);
 
         setButtonMessage('¡Inicio exitoso!');
         setPasswordError(''); // Limpiar cualquier error previo
@@ -89,8 +75,11 @@ export default function Login() {
       if (err.response) {
         if (err.response.status === 400) {
           setPasswordError('Credenciales incorrectas. Por favor, verifica tu email y contraseña.');
+        } else if (typeof err.response.data === 'string' && err.response.data) {
+          // 429: bloqueo por intentos fallidos / 403: registro sin terminar o sin aprobar
+          setPasswordError(err.response.data);
         } else {
-          setPasswordError(err.response.data || 'Error en el inicio de sesión');
+          setPasswordError('Error en el inicio de sesión');
         }
       } else if (err.request) {
         setPasswordError('Error al conectar con el servidor. Por favor, verifica tu conexión.');

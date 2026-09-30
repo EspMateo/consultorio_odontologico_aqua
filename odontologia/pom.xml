@@ -55,6 +55,12 @@
 			<artifactId>spring-boot-starter-validation</artifactId>
 		</dependency>
 
+		<!-- Envío de mails (código de verificación de registro) -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-mail</artifactId>
+		</dependency>
+
 		<!-- MySQL Driver (web profile) -->
 		<dependency>
 			<groupId>com.mysql</groupId>
