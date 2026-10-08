@@ -23,6 +23,7 @@ public class PacienteController {
             Paciente paciente = pacienteService.registrarPaciente(pacienteDTO);
             return ResponseEntity.ok(paciente);
         } catch (Exception e) {
+            Errores.registrar(e);
             return ResponseEntity.badRequest().build();
         }
     }
@@ -33,6 +34,7 @@ public class PacienteController {
             List<Paciente> pacientes = pacienteService.obtenerTodosLosPacientes();
             return ResponseEntity.ok(pacientes);
         } catch (Exception e) {
+            Errores.registrar(e);
             return ResponseEntity.internalServerError().build();
         }
     }
@@ -43,6 +45,7 @@ public class PacienteController {
             Paciente paciente = pacienteService.obtenerPacientePorId(id);
             return ResponseEntity.ok(paciente);
         } catch (Exception e) {
+            Errores.registrar(e);
             return ResponseEntity.notFound().build();
         }
     }
@@ -56,6 +59,7 @@ public class PacienteController {
             List<Paciente> pacientes = pacienteService.buscarPacientes(nombre, apellido, cedula);
             return ResponseEntity.ok(pacientes);
         } catch (Exception e) {
+            Errores.registrar(e);
             return ResponseEntity.internalServerError().build();
         }
     }
@@ -66,7 +70,8 @@ public class PacienteController {
             pacienteService.eliminarPaciente(id);
             return ResponseEntity.ok("Paciente eliminado exitosamente");
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
+            Errores.registrar(e);
+            return ResponseEntity.badRequest().body(Errores.mensajeSeguro(e));
         }
     }
 
@@ -76,6 +81,7 @@ public class PacienteController {
             Paciente paciente = pacienteService.actualizarPaciente(id, pacienteDTO);
             return ResponseEntity.ok(paciente);
         } catch (Exception e) {
+            Errores.registrar(e);
             return ResponseEntity.badRequest().build();
         }
     }

@@ -5,6 +5,7 @@ import com.consultorio.odontologia.repository.UsuarioRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import jakarta.annotation.PostConstruct;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
@@ -25,6 +26,16 @@ public class AdminBootstrap implements ApplicationRunner {
 
     public AdminBootstrap(UsuarioRepository usuarioRepository) {
         this.usuarioRepository = usuarioRepository;
+    }
+
+    // Sin admin configurado nadie puede aprobar cuentas, y un valor por defecto
+    // le daría el rol ADMIN a quien sea dueño de esa casilla: mejor no arrancar.
+    @PostConstruct
+    void validarConfiguracion() {
+        if (adminEmail == null || adminEmail.isBlank()) {
+            throw new IllegalStateException(
+                "Falta configurar la variable de entorno ADMIN_EMAIL con el mail del administrador.");
+        }
     }
 
     @Override

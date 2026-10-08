@@ -100,7 +100,7 @@ public class PacienteService {
 
             pacienteRepository.delete(paciente);
         } catch (Exception e) {
-            throw new RuntimeException("Error al eliminar el paciente: " + e.getMessage());
+            throw new RuntimeException("Error al eliminar el paciente", e);
         }
     }
 

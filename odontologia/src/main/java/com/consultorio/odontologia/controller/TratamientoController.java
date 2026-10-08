@@ -29,8 +29,9 @@ public class TratamientoController {
             response.put("tratamiento", tratamientoCreado);
             return ResponseEntity.ok(response);
         } catch (Exception e) {
+            Errores.registrar(e);
             Map<String, String> error = new HashMap<>();
-            error.put("error", e.getMessage());
+            error.put("error", Errores.mensajeSeguro(e));
             return ResponseEntity.badRequest().body(error);
         }
     }
@@ -46,8 +47,9 @@ public class TratamientoController {
             response.put("total", tratamientos.size());
             return ResponseEntity.ok(response);
         } catch (Exception e) {
+            Errores.registrar(e);
             Map<String, String> error = new HashMap<>();
-            error.put("error", e.getMessage());
+            error.put("error", Errores.mensajeSeguro(e));
             return ResponseEntity.badRequest().body(error);
         }
     }
@@ -64,8 +66,9 @@ public class TratamientoController {
                 return ResponseEntity.notFound().build();
             }
         } catch (Exception e) {
+            Errores.registrar(e);
             Map<String, String> error = new HashMap<>();
-            error.put("error", e.getMessage());
+            error.put("error", Errores.mensajeSeguro(e));
             return ResponseEntity.badRequest().body(error);
         }
     }
@@ -77,8 +80,9 @@ public class TratamientoController {
             Tratamiento tratamiento = tratamientoService.obtenerTratamientoPorId(id);
             return ResponseEntity.ok(tratamiento);
         } catch (Exception e) {
+            Errores.registrar(e);
             Map<String, String> error = new HashMap<>();
-            error.put("error", e.getMessage());
+            error.put("error", Errores.mensajeSeguro(e));
             return ResponseEntity.badRequest().body(error);
         }
     }
@@ -94,8 +98,9 @@ public class TratamientoController {
             response.put("tratamiento", tratamientoActualizado);
             return ResponseEntity.ok(response);
         } catch (Exception e) {
+            Errores.registrar(e);
             Map<String, String> error = new HashMap<>();
-            error.put("error", e.getMessage());
+            error.put("error", Errores.mensajeSeguro(e));
             return ResponseEntity.badRequest().body(error);
         }
     }
@@ -110,8 +115,9 @@ public class TratamientoController {
             response.put("message", "Tratamiento desactivado exitosamente");
             return ResponseEntity.ok(response);
         } catch (Exception e) {
+            Errores.registrar(e);
             Map<String, String> error = new HashMap<>();
-            error.put("error", e.getMessage());
+            error.put("error", Errores.mensajeSeguro(e));
             return ResponseEntity.badRequest().body(error);
         }
     }
@@ -126,8 +132,9 @@ public class TratamientoController {
             response.put("message", "Tratamiento activado exitosamente");
             return ResponseEntity.ok(response);
         } catch (Exception e) {
+            Errores.registrar(e);
             Map<String, String> error = new HashMap<>();
-            error.put("error", e.getMessage());
+            error.put("error", Errores.mensajeSeguro(e));
             return ResponseEntity.badRequest().body(error);
         }
     }
@@ -142,8 +149,9 @@ public class TratamientoController {
             response.put("message", "Tratamiento eliminado exitosamente");
             return ResponseEntity.ok(response);
         } catch (Exception e) {
+            Errores.registrar(e);
             Map<String, String> error = new HashMap<>();
-            error.put("error", e.getMessage());
+            error.put("error", Errores.mensajeSeguro(e));
             return ResponseEntity.badRequest().body(error);
         }
     }
@@ -162,8 +170,9 @@ public class TratamientoController {
             response.put("nombre", nombre);
             return ResponseEntity.ok(response);
         } catch (Exception e) {
+            Errores.registrar(e);
             Map<String, String> error = new HashMap<>();
-            error.put("error", e.getMessage());
+            error.put("error", Errores.mensajeSeguro(e));
             return ResponseEntity.badRequest().body(error);
         }
     }
@@ -175,8 +184,9 @@ public class TratamientoController {
             Map<String, Object> estadisticas = tratamientoService.obtenerEstadisticasTratamientos(pacienteId);
             return ResponseEntity.ok(estadisticas);
         } catch (Exception e) {
+            Errores.registrar(e);
             Map<String, String> error = new HashMap<>();
-            error.put("error", e.getMessage());
+            error.put("error", Errores.mensajeSeguro(e));
             return ResponseEntity.badRequest().body(error);
         }
     }

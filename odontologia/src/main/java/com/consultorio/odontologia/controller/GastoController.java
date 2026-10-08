@@ -25,6 +25,7 @@ public class GastoController {
             GastoDTO nuevoGasto = gastoService.crearGasto(gastoDTO);
             return ResponseEntity.ok(nuevoGasto);
         } catch (Exception e) {
+            Errores.registrar(e);
             return ResponseEntity.badRequest().build();
         }
     }
@@ -36,6 +37,7 @@ public class GastoController {
             List<GastoDTO> gastos = gastoService.obtenerTodosLosGastos();
             return ResponseEntity.ok(gastos);
         } catch (Exception e) {
+            Errores.registrar(e);
             return ResponseEntity.internalServerError().build();
         }
     }
@@ -49,6 +51,7 @@ public class GastoController {
             List<GastoDTO> gastos = gastoService.obtenerGastosPorFecha(fechaInicio, fechaFin);
             return ResponseEntity.ok(gastos);
         } catch (Exception e) {
+            Errores.registrar(e);
             return ResponseEntity.internalServerError().build();
         }
     }
@@ -60,6 +63,7 @@ public class GastoController {
             List<GastoDTO> gastos = gastoService.obtenerGastosPorCategoria(categoria);
             return ResponseEntity.ok(gastos);
         } catch (Exception e) {
+            Errores.registrar(e);
             return ResponseEntity.internalServerError().build();
         }
     }
@@ -73,6 +77,7 @@ public class GastoController {
             BigDecimal total = gastoService.calcularTotalGastosPorFecha(fechaInicio, fechaFin);
             return ResponseEntity.ok(total);
         } catch (Exception e) {
+            Errores.registrar(e);
             return ResponseEntity.internalServerError().build();
         }
     }
@@ -87,6 +92,7 @@ public class GastoController {
             BigDecimal total = gastoService.calcularTotalGastosPorCategoriaYFecha(categoria, fechaInicio, fechaFin);
             return ResponseEntity.ok(total);
         } catch (Exception e) {
+            Errores.registrar(e);
             return ResponseEntity.internalServerError().build();
         }
     }
@@ -98,6 +104,7 @@ public class GastoController {
             List<String> categorias = gastoService.obtenerTodasLasCategorias();
             return ResponseEntity.ok(categorias);
         } catch (Exception e) {
+            Errores.registrar(e);
             return ResponseEntity.internalServerError().build();
         }
     }
@@ -109,6 +116,7 @@ public class GastoController {
             List<GastoDTO> gastos = gastoService.buscarGastosPorDescripcion(descripcion);
             return ResponseEntity.ok(gastos);
         } catch (Exception e) {
+            Errores.registrar(e);
             return ResponseEntity.internalServerError().build();
         }
     }
@@ -120,6 +128,7 @@ public class GastoController {
             GastoDTO gastoActualizado = gastoService.actualizarGasto(id, gastoDTO);
             return ResponseEntity.ok(gastoActualizado);
         } catch (Exception e) {
+            Errores.registrar(e);
             return ResponseEntity.badRequest().build();
         }
     }
@@ -131,6 +140,7 @@ public class GastoController {
             gastoService.eliminarGasto(id);
             return ResponseEntity.ok("Gasto eliminado exitosamente");
         } catch (Exception e) {
+            Errores.registrar(e);
             return ResponseEntity.badRequest().body("Error al eliminar gasto");
         }
     }
@@ -142,6 +152,7 @@ public class GastoController {
             GastoDTO gasto = gastoService.obtenerGastoPorId(id);
             return ResponseEntity.ok(gasto);
         } catch (Exception e) {
+            Errores.registrar(e);
             return ResponseEntity.notFound().build();
         }
     }

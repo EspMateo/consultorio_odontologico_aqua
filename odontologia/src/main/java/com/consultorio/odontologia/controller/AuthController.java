@@ -9,6 +9,8 @@ import com.consultorio.odontologia.service.RegistroService;
 import com.consultorio.odontologia.service.SesionService;
 import com.consultorio.odontologia.service.UsuarioService;
 import jakarta.servlet.http.HttpServletRequest;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -22,8 +24,15 @@ import java.util.Optional;
 @RequestMapping("/api/auth")
 public class AuthController {
 
+    // Registro de eventos de seguridad (logins, bloqueos). Nunca se loguea la contraseña.
+    private static final Logger log = LoggerFactory.getLogger(AuthController.class);
+
     // Solicitudes de registro / reenvíos de código por IP y por hora
     private static final int MAX_ENVIOS_POR_IP = 5;
+    // Tope total de mails de registro por hora, aunque vengan de IPs distintas:
+    // evita que se use la cuenta de Gmail del consultorio para mandar spam
+    // (y que Google la suspenda). Para un consultorio sobra.
+    private static final int MAX_ENVIOS_TOTALES = 30;
 
     @Autowired
     private UsuarioService usuarioService;
@@ -48,6 +57,7 @@ public class AuthController {
 
         long segundos = loginRateLimiter.segundosDeBloqueo(email, ip);
         if (segundos > 0) {
+            log.warn("Login bloqueado por demasiados intentos: email={} ip={}", paraLog(email), ip);
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(
                 "Demasiados intentos fallidos. Probá de nuevo en " + segundos + " segundo(s)."
             );
@@ -56,6 +66,7 @@ public class AuthController {
         Optional<Usuario> userOpt = usuarioService.login(email, password);
         if (userOpt.isPresent()) {
             loginRateLimiter.registrarLoginExitoso(email);
+            log.info("Login exitoso: usuarioId={} ip={}", userOpt.get().getId(), ip);
             return ResponseEntity.ok(sesionService.emitir(userOpt.get()));
         }
 
@@ -65,6 +76,7 @@ public class AuthController {
         }
 
         loginRateLimiter.registrarIntentoFallido(email, ip);
+        log.warn("Login fallido: email={} ip={}", paraLog(email), ip);
         return ResponseEntity.badRequest().body("Credenciales incorrectas");
     }
 
@@ -104,10 +116,21 @@ public class AuthController {
         return ResponseEntity.ok(Map.of("estado", cuentaCreada ? "APROBADO" : "PENDIENTE_APROBACION"));
     }
 
+    // Saca saltos de línea de lo que manda el cliente antes de escribirlo en el log,
+    // para que no se puedan inventar líneas falsas en el registro.
+    private static String paraLog(String valor) {
+        return valor == null ? null : valor.replaceAll("[\\r\\n\\t]", "_");
+    }
+
     private void limitarEnviosPorIp(HttpServletRequest request) {
         if (!rateLimiter.permitir("registro:" + request.getRemoteAddr(), MAX_ENVIOS_POR_IP, Duration.ofHours(1))) {
             throw new ErrorNegocio(HttpStatus.TOO_MANY_REQUESTS,
                     "Demasiadas solicitudes desde esta conexión. Probá de nuevo más tarde.");
+        }
+        if (!rateLimiter.permitir("registro:total", MAX_ENVIOS_TOTALES, Duration.ofHours(1))) {
+            log.warn("Se alcanzó el tope total de mails de registro por hora ({})", MAX_ENVIOS_TOTALES);
+            throw new ErrorNegocio(HttpStatus.TOO_MANY_REQUESTS,
+                    "El registro está temporalmente limitado. Probá de nuevo más tarde.");
         }
     }
 }

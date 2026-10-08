@@ -32,8 +32,9 @@ public class PresupuestoController {
             response.put("presupuesto", presupuestoCreado);
             return ResponseEntity.status(HttpStatus.CREATED).body(response);
         } catch (Exception e) {
+            Errores.registrar(e);
             Map<String, String> error = new HashMap<>();
-            error.put("error", e.getMessage());
+            error.put("error", Errores.mensajeSeguro(e));
             return ResponseEntity.badRequest().body(error);
         }
     }
@@ -49,8 +50,9 @@ public class PresupuestoController {
             response.put("presupuesto", presupuestoActualizado);
             return ResponseEntity.ok(response);
         } catch (Exception e) {
+            Errores.registrar(e);
             Map<String, String> error = new HashMap<>();
-            error.put("error", e.getMessage());
+            error.put("error", Errores.mensajeSeguro(e));
             return ResponseEntity.badRequest().body(error);
         }
     }
@@ -62,8 +64,9 @@ public class PresupuestoController {
             PresupuestoDTO presupuesto = presupuestoService.obtenerPresupuestoPorId(id);
             return ResponseEntity.ok(presupuesto);
         } catch (Exception e) {
+            Errores.registrar(e);
             Map<String, String> error = new HashMap<>();
-            error.put("error", e.getMessage());
+            error.put("error", Errores.mensajeSeguro(e));
             return ResponseEntity.notFound().build();
         }
     }
@@ -78,8 +81,9 @@ public class PresupuestoController {
             PresupuestoDTO presupuesto = presupuestoService.obtenerPresupuestoPorPacienteYFecha(pacienteId, fechaLocal);
             return ResponseEntity.ok(presupuesto);
         } catch (Exception e) {
+            Errores.registrar(e);
             Map<String, String> error = new HashMap<>();
-            error.put("error", e.getMessage());
+            error.put("error", Errores.mensajeSeguro(e));
             return ResponseEntity.notFound().build();
         }
     }
@@ -91,8 +95,9 @@ public class PresupuestoController {
             List<PresupuestoDTO> presupuestos = presupuestoService.obtenerPresupuestosPorPaciente(pacienteId);
             return ResponseEntity.ok(presupuestos);
         } catch (Exception e) {
+            Errores.registrar(e);
             Map<String, String> error = new HashMap<>();
-            error.put("error", e.getMessage());
+            error.put("error", Errores.mensajeSeguro(e));
             return ResponseEntity.badRequest().body(error);
         }
     }
@@ -104,8 +109,9 @@ public class PresupuestoController {
             List<LocalDate> fechas = presupuestoService.obtenerFechasDisponiblesPorPaciente(pacienteId);
             return ResponseEntity.ok(fechas);
         } catch (Exception e) {
+            Errores.registrar(e);
             Map<String, String> error = new HashMap<>();
-            error.put("error", e.getMessage());
+            error.put("error", Errores.mensajeSeguro(e));
             return ResponseEntity.badRequest().body(error);
         }
     }
@@ -135,8 +141,9 @@ public class PresupuestoController {
             response.put("presupuesto", presupuestoActualizado);
             return ResponseEntity.ok(response);
         } catch (Exception e) {
+            Errores.registrar(e);
             Map<String, String> error = new HashMap<>();
-            error.put("error", e.getMessage());
+            error.put("error", Errores.mensajeSeguro(e));
             return ResponseEntity.badRequest().body(error);
         }
     }
@@ -151,8 +158,9 @@ public class PresupuestoController {
             response.put("message", "Presupuesto eliminado exitosamente");
             return ResponseEntity.ok(response);
         } catch (Exception e) {
+            Errores.registrar(e);
             Map<String, String> error = new HashMap<>();
-            error.put("error", e.getMessage());
+            error.put("error", Errores.mensajeSeguro(e));
             return ResponseEntity.badRequest().body(error);
         }
     }
@@ -171,8 +179,9 @@ public class PresupuestoController {
             response.put("fechaFin", fechaFin);
             return ResponseEntity.ok(response);
         } catch (Exception e) {
+            Errores.registrar(e);
             Map<String, String> error = new HashMap<>();
-            error.put("error", e.getMessage());
+            error.put("error", Errores.mensajeSeguro(e));
             return ResponseEntity.badRequest().body(error);
         }
     }
@@ -191,8 +200,9 @@ public class PresupuestoController {
             response.put("fechaFin", fechaFin);
             return ResponseEntity.ok(response);
         } catch (Exception e) {
+            Errores.registrar(e);
             Map<String, String> error = new HashMap<>();
-            error.put("error", e.getMessage());
+            error.put("error", Errores.mensajeSeguro(e));
             return ResponseEntity.badRequest().body(error);
         }
     }
@@ -206,8 +216,9 @@ public class PresupuestoController {
             List<PresupuestoDTO> presupuestos = presupuestoService.obtenerPresupuestosPorFecha(fechaInicio, fechaFin);
             return ResponseEntity.ok(presupuestos);
         } catch (Exception e) {
+            Errores.registrar(e);
             Map<String, String> error = new HashMap<>();
-            error.put("error", e.getMessage());
+            error.put("error", Errores.mensajeSeguro(e));
             return ResponseEntity.badRequest().body(error);
         }
     }

@@ -23,6 +23,7 @@ public class CitaController {
             Cita cita = citaService.crearCita(citaDTO);
             return ResponseEntity.ok(cita);
         } catch (Exception e) {
+            Errores.registrar(e);
             return ResponseEntity.badRequest().build();
         }
     }
@@ -33,6 +34,7 @@ public class CitaController {
             List<CitaDTO> citas = citaService.obtenerTodasLasCitas();
             return ResponseEntity.ok(citas);
         } catch (Exception e) {
+            Errores.registrar(e);
             return ResponseEntity.internalServerError().build();
         }
     }
@@ -43,6 +45,7 @@ public class CitaController {
             List<CitaDTO> citas = citaService.obtenerCitasPorFecha(fecha);
             return ResponseEntity.ok(citas);
         } catch (Exception e) {
+            Errores.registrar(e);
             return ResponseEntity.internalServerError().build();
         }
     }
@@ -53,6 +56,7 @@ public class CitaController {
             Cita cita = citaService.actualizarCita(id, citaDTO);
             return ResponseEntity.ok(cita);
         } catch (RuntimeException e) {
+            Errores.registrar(e);
             return ResponseEntity.badRequest().build();
         }
     }
@@ -63,7 +67,8 @@ public class CitaController {
             citaService.eliminarCita(id);
             return ResponseEntity.ok("Cita eliminada exitosamente");
         } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
+            Errores.registrar(e);
+            return ResponseEntity.badRequest().body(Errores.mensajeSeguro(e));
         }
     }
 } 

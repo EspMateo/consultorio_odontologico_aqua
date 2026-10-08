@@ -28,8 +28,9 @@ public class PeriodonciaController {
             response.put("data", saved);
             return ResponseEntity.ok(response);
         } catch (Exception e) {
+            Errores.registrar(e);
             Map<String, String> error = new HashMap<>();
-            error.put("error", "Error al guardar: " + e.getMessage());
+            error.put("error", "Error al guardar: " + Errores.mensajeSeguro(e));
             return ResponseEntity.badRequest().body(error);
         }
     }
@@ -44,8 +45,9 @@ public class PeriodonciaController {
             response.put("data", updated);
             return ResponseEntity.ok(response);
         } catch (Exception e) {
+            Errores.registrar(e);
             Map<String, String> error = new HashMap<>();
-            error.put("error", "Error al modificar: " + e.getMessage());
+            error.put("error", "Error al modificar: " + Errores.mensajeSeguro(e));
             return ResponseEntity.badRequest().body(error);
         }
     }
@@ -57,8 +59,9 @@ public class PeriodonciaController {
             PeriodonciaDTO dto = periodonciaService.obtenerPorId(id);
             return ResponseEntity.ok(dto);
         } catch (Exception e) {
+            Errores.registrar(e);
             Map<String, String> error = new HashMap<>();
-            error.put("error", "Error al obtener periodoncia: " + e.getMessage());
+            error.put("error", "Error al obtener periodoncia: " + Errores.mensajeSeguro(e));
             return ResponseEntity.badRequest().body(error);
         }
     }
@@ -73,8 +76,9 @@ public class PeriodonciaController {
             PeriodonciaDTO dto = periodonciaService.obtenerPorPacienteYFecha(pacienteId, fechaLocal);
             return ResponseEntity.ok(dto);
         } catch (Exception e) {
+            Errores.registrar(e);
             Map<String, String> error = new HashMap<>();
-            error.put("error", "Error al obtener periodoncia: " + e.getMessage());
+            error.put("error", "Error al obtener periodoncia: " + Errores.mensajeSeguro(e));
             return ResponseEntity.badRequest().body(error);
         }
     }
@@ -86,8 +90,9 @@ public class PeriodonciaController {
             PeriodonciaDTO dto = periodonciaService.obtenerMasReciente(pacienteId);
             return ResponseEntity.ok(dto);
         } catch (Exception e) {
+            Errores.registrar(e);
             Map<String, String> error = new HashMap<>();
-            error.put("error", "Error al obtener periodoncia más reciente: " + e.getMessage());
+            error.put("error", "Error al obtener periodoncia más reciente: " + Errores.mensajeSeguro(e));
             return ResponseEntity.badRequest().body(error);
         }
     }
@@ -99,8 +104,9 @@ public class PeriodonciaController {
             List<LocalDate> fechas = periodonciaService.obtenerFechasDisponibles(pacienteId);
             return ResponseEntity.ok(fechas);
         } catch (Exception e) {
+            Errores.registrar(e);
             Map<String, String> error = new HashMap<>();
-            error.put("error", "Error al obtener fechas: " + e.getMessage());
+            error.put("error", "Error al obtener fechas: " + Errores.mensajeSeguro(e));
             return ResponseEntity.badRequest().body(error);
         }
     }
@@ -117,8 +123,9 @@ public class PeriodonciaController {
             response.put("existe", existe);
             return ResponseEntity.ok(response);
         } catch (Exception e) {
+            Errores.registrar(e);
             Map<String, String> error = new HashMap<>();
-            error.put("error", "Error al verificar existencia: " + e.getMessage());
+            error.put("error", "Error al verificar existencia: " + Errores.mensajeSeguro(e));
             return ResponseEntity.badRequest().body(error);
         }
     }
@@ -130,8 +137,9 @@ public class PeriodonciaController {
             List<PeriodonciaDTO> periodoncias = periodonciaService.obtenerTodasPorPaciente(pacienteId);
             return ResponseEntity.ok(periodoncias);
         } catch (Exception e) {
+            Errores.registrar(e);
             Map<String, String> error = new HashMap<>();
-            error.put("error", "Error al obtener periodoncias: " + e.getMessage());
+            error.put("error", "Error al obtener periodoncias: " + Errores.mensajeSeguro(e));
             return ResponseEntity.badRequest().body(error);
         }
     }

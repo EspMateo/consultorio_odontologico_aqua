@@ -27,8 +27,9 @@ public class PeriodontogramaController {
             response.put("data", saved);
             return ResponseEntity.ok(response);
         } catch (Exception e) {
+            Errores.registrar(e);
             Map<String, String> error = new HashMap<>();
-            error.put("error", "Error al guardar: " + e.getMessage());
+            error.put("error", "Error al guardar: " + Errores.mensajeSeguro(e));
             return ResponseEntity.badRequest().body(error);
         }
     }
@@ -43,8 +44,9 @@ public class PeriodontogramaController {
             response.put("data", updated);
             return ResponseEntity.ok(response);
         } catch (Exception e) {
+            Errores.registrar(e);
             Map<String, String> error = new HashMap<>();
-            error.put("error", "Error al actualizar: " + e.getMessage());
+            error.put("error", "Error al actualizar: " + Errores.mensajeSeguro(e));
             return ResponseEntity.badRequest().body(error);
         }
     }
@@ -56,8 +58,9 @@ public class PeriodontogramaController {
             PeriodontogramaDTO dto = periodontogramaService.obtenerPorId(id);
             return ResponseEntity.ok(dto);
         } catch (Exception e) {
+            Errores.registrar(e);
             Map<String, String> error = new HashMap<>();
-            error.put("error", "Error al obtener periodontograma: " + e.getMessage());
+            error.put("error", "Error al obtener periodontograma: " + Errores.mensajeSeguro(e));
             return ResponseEntity.badRequest().body(error);
         }
     }
@@ -71,8 +74,9 @@ public class PeriodontogramaController {
             PeriodontogramaDTO dto = periodontogramaService.obtenerPorPacienteYFecha(pacienteId, fecha);
             return ResponseEntity.ok(dto);
         } catch (Exception e) {
+            Errores.registrar(e);
             Map<String, String> error = new HashMap<>();
-            error.put("error", "Error al obtener periodontograma: " + e.getMessage());
+            error.put("error", "Error al obtener periodontograma: " + Errores.mensajeSeguro(e));
             return ResponseEntity.badRequest().body(error);
         }
     }
@@ -84,8 +88,9 @@ public class PeriodontogramaController {
             PeriodontogramaDTO dto = periodontogramaService.obtenerMasReciente(pacienteId);
             return ResponseEntity.ok(dto);
         } catch (Exception e) {
+            Errores.registrar(e);
             Map<String, String> error = new HashMap<>();
-            error.put("error", "Error al obtener periodontograma más reciente: " + e.getMessage());
+            error.put("error", "Error al obtener periodontograma más reciente: " + Errores.mensajeSeguro(e));
             return ResponseEntity.badRequest().body(error);
         }
     }
@@ -97,8 +102,9 @@ public class PeriodontogramaController {
             List<String> fechas = periodontogramaService.obtenerFechasDisponibles(pacienteId);
             return ResponseEntity.ok(fechas);
         } catch (Exception e) {
+            Errores.registrar(e);
             Map<String, String> error = new HashMap<>();
-            error.put("error", "Error al obtener fechas: " + e.getMessage());
+            error.put("error", "Error al obtener fechas: " + Errores.mensajeSeguro(e));
             return ResponseEntity.badRequest().body(error);
         }
     }
@@ -114,8 +120,9 @@ public class PeriodontogramaController {
             response.put("existe", existe);
             return ResponseEntity.ok(response);
         } catch (Exception e) {
+            Errores.registrar(e);
             Map<String, String> error = new HashMap<>();
-            error.put("error", "Error al verificar existencia: " + e.getMessage());
+            error.put("error", "Error al verificar existencia: " + Errores.mensajeSeguro(e));
             return ResponseEntity.badRequest().body(error);
         }
     }
@@ -127,8 +134,9 @@ public class PeriodontogramaController {
             List<PeriodontogramaDTO> periodontogramas = periodontogramaService.obtenerTodasPorPaciente(pacienteId);
             return ResponseEntity.ok(periodontogramas);
         } catch (Exception e) {
+            Errores.registrar(e);
             Map<String, String> error = new HashMap<>();
-            error.put("error", "Error al obtener periodontogramas: " + e.getMessage());
+            error.put("error", "Error al obtener periodontogramas: " + Errores.mensajeSeguro(e));
             return ResponseEntity.badRequest().body(error);
         }
     }
@@ -142,8 +150,9 @@ public class PeriodontogramaController {
             response.put("message", "Periodontograma eliminado exitosamente");
             return ResponseEntity.ok(response);
         } catch (Exception e) {
+            Errores.registrar(e);
             Map<String, String> error = new HashMap<>();
-            error.put("error", "Error al eliminar: " + e.getMessage());
+            error.put("error", "Error al eliminar: " + Errores.mensajeSeguro(e));
             return ResponseEntity.badRequest().body(error);
         }
     }

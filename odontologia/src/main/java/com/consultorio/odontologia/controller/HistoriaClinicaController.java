@@ -31,6 +31,7 @@ public class HistoriaClinicaController {
                 .collect(Collectors.toList());
             return ResponseEntity.ok(dtos);
         } catch (Exception e) {
+            Errores.registrar(e);
             return ResponseEntity.internalServerError().build();
         }
     }
@@ -43,8 +44,9 @@ public class HistoriaClinicaController {
                     .map(historia -> ResponseEntity.ok(new HistoriaClinicaDTO(historia)))
                     .orElse(ResponseEntity.notFound().build());
         } catch (Exception e) {
+            Errores.registrar(e);
             Map<String, String> error = new HashMap<>();
-            error.put("error", "Error al obtener historia clínica: " + e.getMessage());
+            error.put("error", "Error al obtener historia clínica: " + Errores.mensajeSeguro(e));
             return ResponseEntity.badRequest().body(error);
         }
     }
@@ -59,8 +61,9 @@ public class HistoriaClinicaController {
                 .collect(Collectors.toList());
             return ResponseEntity.ok(dtos);
         } catch (Exception e) {
+            Errores.registrar(e);
             Map<String, String> error = new HashMap<>();
-            error.put("error", "Error al obtener historias clínicas: " + e.getMessage());
+            error.put("error", "Error al obtener historias clínicas: " + Errores.mensajeSeguro(e));
             return ResponseEntity.badRequest().body(error);
         }
     }
@@ -73,8 +76,9 @@ public class HistoriaClinicaController {
                     .map(historia -> ResponseEntity.ok(new HistoriaClinicaDTO(historia)))
                     .orElse(ResponseEntity.notFound().build());
         } catch (Exception e) {
+            Errores.registrar(e);
             Map<String, String> error = new HashMap<>();
-            error.put("error", "Error al obtener historia clínica más reciente: " + e.getMessage());
+            error.put("error", "Error al obtener historia clínica más reciente: " + Errores.mensajeSeguro(e));
             return ResponseEntity.badRequest().body(error);
         }
     }
@@ -95,8 +99,9 @@ public class HistoriaClinicaController {
                 return ResponseEntity.notFound().build();
             }
         } catch (Exception e) {
+            Errores.registrar(e);
             Map<String, String> error = new HashMap<>();
-            error.put("error", "Error al obtener historia clínica por fecha: " + e.getMessage());
+            error.put("error", "Error al obtener historia clínica por fecha: " + Errores.mensajeSeguro(e));
             return ResponseEntity.badRequest().body(error);
         }
     }
@@ -117,8 +122,9 @@ public class HistoriaClinicaController {
                 return ResponseEntity.notFound().build();
             }
         } catch (Exception e) {
+            Errores.registrar(e);
             Map<String, String> error = new HashMap<>();
-            error.put("error", "Error al obtener historia clínica más reciente por fecha: " + e.getMessage());
+            error.put("error", "Error al obtener historia clínica más reciente por fecha: " + Errores.mensajeSeguro(e));
             return ResponseEntity.badRequest().body(error);
         }
     }
@@ -130,8 +136,9 @@ public class HistoriaClinicaController {
             List<String> fechas = historiaClinicaService.obtenerFechasDisponibles(pacienteId);
             return ResponseEntity.ok(fechas);
         } catch (Exception e) {
+            Errores.registrar(e);
             Map<String, String> error = new HashMap<>();
-            error.put("error", "Error al obtener fechas: " + e.getMessage());
+            error.put("error", "Error al obtener fechas: " + Errores.mensajeSeguro(e));
             return ResponseEntity.badRequest().body(error);
         }
     }
@@ -146,8 +153,9 @@ public class HistoriaClinicaController {
             response.put("existe", existe);
             return ResponseEntity.ok(response);
         } catch (Exception e) {
+            Errores.registrar(e);
             Map<String, String> error = new HashMap<>();
-            error.put("error", "Error al verificar existencia: " + e.getMessage());
+            error.put("error", "Error al verificar existencia: " + Errores.mensajeSeguro(e));
             return ResponseEntity.badRequest().body(error);
         }
     }
@@ -161,8 +169,9 @@ public class HistoriaClinicaController {
             response.put("cantidad", cantidad);
             return ResponseEntity.ok(response);
         } catch (Exception e) {
+            Errores.registrar(e);
             Map<String, String> error = new HashMap<>();
-            error.put("error", "Error al contar historias clínicas: " + e.getMessage());
+            error.put("error", "Error al contar historias clínicas: " + Errores.mensajeSeguro(e));
             return ResponseEntity.badRequest().body(error);
         }
     }
@@ -177,8 +186,9 @@ public class HistoriaClinicaController {
             response.put("historiaClinica", nueva);
             return ResponseEntity.ok(response);
         } catch (Exception e) {
+            Errores.registrar(e);
             Map<String, String> error = new HashMap<>();
-            error.put("error", "Error al crear historia clínica: " + e.getMessage());
+            error.put("error", "Error al crear historia clínica: " + Errores.mensajeSeguro(e));
             return ResponseEntity.badRequest().body(error);
         }
     }
@@ -193,8 +203,9 @@ public class HistoriaClinicaController {
             response.put("historiaClinica", actualizada);
             return ResponseEntity.ok(response);
         } catch (Exception e) {
+            Errores.registrar(e);
             Map<String, String> error = new HashMap<>();
-            error.put("error", "Error al actualizar historia clínica: " + e.getMessage());
+            error.put("error", "Error al actualizar historia clínica: " + Errores.mensajeSeguro(e));
             return ResponseEntity.badRequest().body(error);
         }
     }
@@ -210,8 +221,9 @@ public class HistoriaClinicaController {
             response.put("historiaClinica", resultado);
             return ResponseEntity.ok(response);
         } catch (Exception e) {
+            Errores.registrar(e);
             Map<String, String> error = new HashMap<>();
-            error.put("error", "Error al procesar historia clínica: " + e.getMessage());
+            error.put("error", "Error al procesar historia clínica: " + Errores.mensajeSeguro(e));
             return ResponseEntity.badRequest().body(error);
         }
     }
@@ -225,8 +237,9 @@ public class HistoriaClinicaController {
             response.put("message", "Historia clínica eliminada exitosamente");
             return ResponseEntity.ok(response);
         } catch (Exception e) {
+            Errores.registrar(e);
             Map<String, String> error = new HashMap<>();
-            error.put("error", "Error al eliminar historia clínica: " + e.getMessage());
+            error.put("error", "Error al eliminar historia clínica: " + Errores.mensajeSeguro(e));
             return ResponseEntity.badRequest().body(error);
         }
     }

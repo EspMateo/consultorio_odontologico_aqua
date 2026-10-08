@@ -26,7 +26,8 @@ public class OdontogramaController {
             OdontogramaDTO guardado = odontogramaService.guardarOdontograma(dto);
             return ResponseEntity.ok(guardado);
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Error al guardar odontograma: " + e.getMessage());
+            Errores.registrar(e);
+            return ResponseEntity.badRequest().body("Error al guardar odontograma: " + Errores.mensajeSeguro(e));
         }
     }
 
@@ -39,6 +40,7 @@ public class OdontogramaController {
             List<OdontogramaDTO> odontogramas = odontogramaService.obtenerOdontogramasPaciente(pacienteId);
             return ResponseEntity.ok(odontogramas);
         } catch (Exception e) {
+            Errores.registrar(e);
             return ResponseEntity.internalServerError().build();
         }
     }
@@ -52,6 +54,7 @@ public class OdontogramaController {
             OdontogramaDTO odontograma = odontogramaService.obtenerOdontogramaPorId(id);
             return ResponseEntity.ok(odontograma);
         } catch (RuntimeException e) {
+            Errores.registrar(e);
             return ResponseEntity.notFound().build();
         }
     }
@@ -69,6 +72,7 @@ public class OdontogramaController {
                 return ResponseEntity.notFound().build();
             }
         } catch (Exception e) {
+            Errores.registrar(e);
             return ResponseEntity.internalServerError().build();
         }
     }
@@ -82,7 +86,8 @@ public class OdontogramaController {
             OdontogramaDTO odontograma = odontogramaService.actualizarOdontograma(id, dto);
             return ResponseEntity.ok(odontograma);
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body("Error al actualizar odontograma: " + e.getMessage());
+            Errores.registrar(e);
+            return ResponseEntity.badRequest().body("Error al actualizar odontograma: " + Errores.mensajeSeguro(e));
         }
     }
 
@@ -95,7 +100,8 @@ public class OdontogramaController {
             odontogramaService.eliminarOdontograma(id);
             return ResponseEntity.ok("Odontograma eliminado exitosamente");
         } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body("Error al eliminar odontograma: " + e.getMessage());
+            Errores.registrar(e);
+            return ResponseEntity.badRequest().body("Error al eliminar odontograma: " + Errores.mensajeSeguro(e));
         }
     }
 
@@ -108,6 +114,7 @@ public class OdontogramaController {
             long cantidad = odontogramaService.contarOdontogramasPaciente(pacienteId);
             return ResponseEntity.ok(Map.of("cantidad", cantidad));
         } catch (Exception e) {
+            Errores.registrar(e);
             return ResponseEntity.internalServerError().body("Error al contar odontogramas");
         }
     }

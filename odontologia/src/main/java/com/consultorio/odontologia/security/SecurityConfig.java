@@ -1,6 +1,7 @@
 package com.consultorio.odontologia.security;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
@@ -18,6 +19,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 
 import java.util.Arrays;
+import java.util.List;
 
 @Configuration
 @EnableWebSecurity
@@ -25,6 +27,10 @@ public class SecurityConfig {
 
     @Autowired
     private JwtAuthenticationFilter jwtAuthenticationFilter;
+
+    // URLs exactas del frontend (app.cors.allowed-origins / CORS_ALLOWED_ORIGINS)
+    @Value("${app.cors.allowed-origins}")
+    private List<String> allowedOrigins;
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
@@ -71,13 +77,13 @@ public class SecurityConfig {
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
 
-        // Permitir todos los subdominios de Vercel, Railway y localhost
-        configuration.addAllowedOriginPattern("https://*.vercel.app");
-        configuration.addAllowedOriginPattern("https://consultorioodontologicoaqua-production-0ffa.up.railway.app");
-        configuration.addAllowedOriginPattern("http://localhost:3000");
-        configuration.addAllowedOriginPattern("http://localhost:5173");
-        // Electron production: file:// requests arrive with Origin: null
-        configuration.addAllowedOrigin("null");
+        // Solo los orígenes configurados, con la URL exacta. Antes se aceptaba
+        // cualquier *.vercel.app (proyectos de cualquier persona) y el origen
+        // "null" (que puede mandar cualquier iframe sandboxeado o archivo local).
+        allowedOrigins.stream()
+                .map(String::trim)
+                .filter(origen -> !origen.isEmpty())
+                .forEach(configuration::addAllowedOrigin);
 
         // Métodos HTTP permitidos
         configuration.setAllowedMethods(Arrays.asList(
