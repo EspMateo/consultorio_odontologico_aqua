@@ -19,13 +19,21 @@ CREATE DATABASE IF NOT EXISTS consultorio_aqua;
 
 O verifica que la base de datos exista. El backend la creará automáticamente si usas `ddl-auto=update`.
 
-**Credenciales configuradas en `application-dev.properties`:**
-- Usuario: `root`
-- Contraseña: `***REMOVED***`
-- Base de datos: `consultorio_aqua`
-- Puerto: `3306`
+**Credenciales:** base `consultorio_aqua`, puerto `3306`.
 
-Si tus credenciales son diferentes, edita `src/main/resources/application-dev.properties`.
+Las credenciales **no se guardan en el repo**. Creá el archivo
+`~/.consultorioAqua/config.properties` (en Windows: `C:\Users\<tu-usuario>\.consultorioAqua\config.properties`)
+con tus datos locales:
+
+```properties
+DB_USER=root
+DB_PASSWORD=tu-contraseña-de-mysql
+ADMIN_EMAIL=tu-mail@ejemplo.com
+JWT_SECRET=una-clave-generada-con-openssl-rand-base64-32
+```
+
+Ese archivo está fuera del proyecto, así que nunca se sube a GitHub. También se
+pueden definir como variables de entorno con los mismos nombres.
 
 ---
 

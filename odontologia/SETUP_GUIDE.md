@@ -51,12 +51,19 @@ Abrí MySQL y ejecutá:
 CREATE DATABASE consultorio_aqua CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ```
 
-Las credenciales ya configuradas en `application.properties` son:
-- Usuario: `root`
-- Contraseña: `***REMOVED***`
-- Puerto: `3306`
+Las credenciales **no se guardan en el repo**. Creá el archivo
+`~/.consultorioAqua/config.properties` (en Windows: `C:\Users\<tu-usuario>\.consultorioAqua\config.properties`)
+con tus datos locales:
 
-Si tus credenciales son distintas, editá `src/main/resources/application.properties` antes de arrancar.
+```properties
+DB_USER=root
+DB_PASSWORD=tu-contraseña-de-mysql
+ADMIN_EMAIL=tu-mail@ejemplo.com
+JWT_SECRET=una-clave-generada-con-openssl-rand-base64-32
+```
+
+Ese archivo está fuera del proyecto, así que nunca se sube a GitHub. También se
+pueden definir como variables de entorno con los mismos nombres.
 
 > El esquema se crea automáticamente con `ddl-auto=update` — no hay scripts de migración que correr.
 
@@ -207,4 +214,4 @@ java -jar backend.jar --spring.profiles.active=desktop
 → Confirmar que `SecurityConfig.java` tenga `http://localhost:5173` en los origins permitidos (ya está configurado).
 
 **MySQL: "Access denied"**
-→ Verificar credenciales en `application.properties`. Por defecto: `root` / `***REMOVED***`.
+→ Verificar `DB_USER` / `DB_PASSWORD` en `~/.consultorioAqua/config.properties`.

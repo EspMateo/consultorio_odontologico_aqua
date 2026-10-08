@@ -55,11 +55,11 @@ All frontend HTTP calls use Axios via `buildApiUrl()` from `src/config.js`. That
 `main.cjs` — detects dev vs. production via `app.isPackaged` and loads either the Vite dev server or the static `dist/index.html`. Node integration is disabled; the renderer has no direct Node access.
 
 ### Security
-`SecurityConfig.java` — CSRF disabled (REST API). All `/api/**` endpoints are currently `.permitAll()`. CORS allows `localhost:5173`, `localhost:3000`, and the production Railway/Vercel domains. Auth uses BCrypt passwords; there is no JWT — login returns the full `Usuario` entity stored in localStorage.
+`SecurityConfig.java` — CSRF disabled (REST API, stateless). Every endpoint except `/api/auth/**` requires a valid JWT (`JwtAuthenticationFilter`); `/api/admin/**` requires role ADMIN. CORS allows only the exact origins in `CORS_ALLOWED_ORIGINS`. Passwords use BCrypt; sessions are a 30-min JWT plus a rotating refresh token.
 
 ## Database
 MySQL on `localhost:3306`, database `consultorio_aqua`.  
-Credentials in `application.properties` (root / ***REMOVED***).  
+Credentials come from `DB_USER` / `DB_PASSWORD` (env vars or `~/.consultorioAqua/config.properties`), never committed.  
 `ddl-auto=update` — schema is auto-updated on startup, no migration files.
 
 ## Key constraints
