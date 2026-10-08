@@ -169,3 +169,82 @@ npm audit
 El resto de las vulnerabilidades son de herramientas de desarrollo/empaquetado (Electron, Vite, Rollup, electron-builder) — menos urgentes porque no corren en el navegador del usuario final, pero conviene revisarlas más adelante con `npm audit fix` (probando bien que el build de Electron siga funcionando después).
 
 **Backend:** Spring Boot 3.4.5 (lo que usa el proyecto) quedó **fuera de soporte** el 30 de junio de 2026 — ya no recibe parches de seguridad. Lo mínimo recomendable es actualizar dentro de la misma rama 3.x a la última versión (3.5.16), que sí sigue teniendo parches acumulados de todo este año. Pasar a Spring Boot 4 (la rama activa hoy) es un cambio mayor —requiere Spring Framework 7— que conviene planear aparte, no de apuro. No hice este cambio en el `pom.xml` porque no tengo forma de compilar el proyecto en este entorno para confirmar que no rompe nada; te recomiendo probarlo vos con cuidado (cambiar la versión en `spring-boot-starter-parent`, correr `mvnw compile`) antes de subirlo a producción.
+
+---
+
+## Cuarta revisión — aplicación web, antes del primer deploy (08/10/2026)
+
+Alcance: solo la app web (Railway + Vercel). La app de escritorio (Electron) se descartó y no se revisa más. Todavía no hay nada desplegado, así que no hay datos reales expuestos.
+
+### Contexto importante: el repositorio es público
+
+Todo lo que se subió alguna vez a GitHub se puede leer en el historial, aunque después se haya borrado. Conviene pasar el repo a privado (Railway y Vercel despliegan igual desde repos privados) y dar por expuesta cualquier clave que haya aparecido en el historial: contraseñas de MySQL locales y una clave JWT de la versión de escritorio. Ninguna de esas se usa en producción, pero si alguna contraseña se repite en otro servicio, hay que cambiarla.
+
+### 18. Administrador por defecto con un mail ajeno — corregido
+
+`application.properties` tenía `app.admin-email=${ADMIN_EMAIL:marco@gmail.com}`. Si en Railway faltaba la variable `ADMIN_EMAIL`, quien fuera dueño de esa casilla real podía registrarse y quedaba automáticamente como ADMIN. Ahora no hay valor por defecto y `AdminBootstrap` hace que el backend no arranque si falta `ADMIN_EMAIL`.
+
+### 19. Credenciales de MySQL en el repo (punto 3) — corregido
+
+Las contraseñas locales se sacaron de `application.properties`, `application-dev.properties` y de la documentación (`CLAUDE.md`, `SETUP_GUIDE.md`, `INSTRUCCIONES_LOCALHOST.md`). Ahora se leen de `DB_USER` / `DB_PASSWORD`, como variables de entorno o desde el archivo local `~/.consultorioAqua/config.properties`, que queda fuera del proyecto. Siguen en el historial de git (ver "Contexto").
+
+### 20. Los límites por IP se podían saltear — corregido (verificar después del deploy)
+
+Con `server.forward-headers-strategy=framework`, Spring tomaba la IP del cliente del primer valor de `X-Forwarded-For`, un encabezado que el propio cliente puede inventar. Mandando un valor distinto en cada pedido se salteaban el bloqueo de login por IP y el límite de registros por IP, que es lo que impide usar el Gmail del consultorio para mandar mails masivos.
+
+- Cambiado a `native`: el `RemoteIpValve` de Tomcat solo confía en el encabezado si el pedido llega desde un proxy interno (IPs privadas) y toma la IP real de más a la derecha.
+- Como respaldo, se agregó un tope total de 30 mails de registro por hora (`AuthController`).
+- **Verificar en Railway:** los logs de login ahora muestran `ip=...`. Si en todos los logins aparece la misma IP (la del proxy de Railway), hay que configurar `server.tomcat.remoteip.internal-proxies` con el rango de IPs de ese proxy.
+
+### 21. Conexión a la base sin cifrar — corregido
+
+`application-prod.properties` tenía `useSSL=false`. Ahora usa `sslMode=${DB_SSL_MODE:PREFERRED}`. Si `DB_HOST` es la dirección pública de Railway (y no la red privada `*.railway.internal`), poner `DB_SSL_MODE=REQUIRED`.
+
+### 22. Errores internos expuestos y sin log (punto 8) — corregido
+
+89 bloques `catch` en los controllers no dejaban rastro en el servidor, y unos 60 devolvían `e.getMessage()` al cliente, que puede incluir detalles de SQL o Hibernate. Se agregó `controller/Errores.java`:
+
+- `Errores.registrar(e)` escribe cada excepción en el log.
+- `Errores.mensajeSeguro(e)` solo devuelve los mensajes escritos a propósito en los servicios ("Paciente no encontrado", validaciones); cualquier otro error se reemplaza por un mensaje genérico.
+
+Además, `AuthController` registra los logins exitosos, fallidos y bloqueados, sin la contraseña y limpiando saltos de línea para que no se puedan falsificar líneas del log.
+
+### 23. CORS — corregido
+
+Se sacaron `https://*.vercel.app` (aceptaba proyectos de cualquier persona en Vercel) y el origen `null`, que solo hacía falta para Electron. Ahora se aceptan únicamente las URLs exactas de `CORS_ALLOWED_ORIGINS`.
+
+### 24. Encabezados de seguridad en Vercel — corregido
+
+`vercel.json` ahora manda Content-Security-Policy, HSTS, X-Frame-Options, X-Content-Type-Options, Referrer-Policy y Permissions-Policy. La CSP solo permite scripts del propio sitio; esto es lo que más protege el refresh token guardado en `localStorage` frente a un XSS. Se probó el build con estos encabezados en Chromium (login, dashboard, pacientes, periodontograma, finanzas y usuarios) sin ningún bloqueo.
+
+- `connect-src` permite `https://*.up.railway.app`. Cuando se sepa la URL definitiva del backend, conviene poner esa URL exacta. Si se usa un dominio propio, hay que agregarlo o la app no va a poder llamar a la API.
+
+### 25. Dependencias del frontend — corregido
+
+`axios` 1.20.0, `react-router-dom` 7.18.4, y además `dompurify` y `vite` actualizados. `npm audit --omit=dev` (lo que llega al navegador): 0 vulnerabilidades. Lo que queda en `npm audit` completo es de Electron y electron-builder, que ya no se usan.
+
+### Pendiente
+
+1. **Spring Boot 3.4.5 ya no recibe parches de seguridad.** Actualizar a la última 3.5.x en `pom.xml` y probar con `mvnw compile` y la app corriendo. No se hizo en esta revisión porque no se pudo compilar en este entorno.
+2. **Base nueva en Railway con `ddl-auto=validate`:** `validate` no crea tablas, así que con una base vacía el backend no va a arrancar. Para el primer deploy, crear el esquema antes: por ejemplo, exportarlo de una base local generada con `update`, o arrancar una única vez con `update` y volver a `validate`. A mediano plazo conviene usar Flyway.
+3. **Permisos por rol:** cualquier usuario aprobado (USER) puede borrar pacientes y ver el control financiero. Definir qué puede hacer cada rol y aplicarlo en `SecurityConfig` o con `@PreAuthorize`.
+4. **Registro de accesos a historias clínicas:** son datos de salud, que la Ley 18.331 trata como datos sensibles. No queda registro de quién consulta o modifica cada historia.
+5. **Menores:**
+   - El registro responde "ese email ya tiene cuenta", lo que permite averiguar qué mails están registrados.
+   - Con 3 contraseñas incorrectas se bloquea la cuenta 1 minuto; alguien podría hacerlo a propósito para dejar afuera a un doctor.
+   - `UsuarioService.login` todavía acepta contraseñas en texto plano para migrarlas; en una base nueva ya no hace falta.
+   - `.claude/settings.local.json` está versionado aunque ahora figura en `.gitignore`; para dejar de subirlo: `git rm --cached odontologia/.claude/settings.local.json`.
+
+### Variables de entorno necesarias en Railway
+
+| Variable | Valor |
+|---|---|
+| `SPRING_PROFILES_ACTIVE` | `prod` (sin esto usa la configuración local) |
+| `JWT_SECRET` | clave nueva: `openssl rand -base64 32` |
+| `ADMIN_EMAIL` | mail real del administrador |
+| `CORS_ALLOWED_ORIGINS` | URL exacta del frontend en Vercel, ej. `https://aqua.vercel.app` |
+| `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` | los de la base MySQL de Railway |
+| `DB_SSL_MODE` | `REQUIRED` si `DB_HOST` es público |
+| `MAIL_USERNAME`, `MAIL_PASSWORD` | Gmail del consultorio y su contraseña de aplicación |
+
+En Vercel: `VITE_API_URL=https://<backend>.up.railway.app/api`.
