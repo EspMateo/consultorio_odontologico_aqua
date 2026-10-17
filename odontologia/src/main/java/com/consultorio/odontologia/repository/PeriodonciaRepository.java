@@ -1,6 +1,8 @@
 package com.consultorio.odontologia.repository;
 
 import com.consultorio.odontologia.entity.Periodoncia;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -20,8 +22,13 @@ public interface PeriodonciaRepository extends JpaRepository<Periodoncia, Long> 
     Optional<Periodoncia> findByPacienteIdAndFechaRegistro(Long pacienteId, LocalDate fechaRegistro);
     
     // Buscar la periodoncia más reciente de un paciente
-    @Query("SELECT p FROM Periodoncia p WHERE p.paciente.id = :pacienteId ORDER BY p.fechaRegistro DESC")
-    Optional<Periodoncia> findMostRecentByPacienteId(@Param("pacienteId") Long pacienteId);
+    // Devuelve el primero aunque haya varios (con Optional + varias filas la consulta fallaba)
+    default Optional<Periodoncia> findMostRecentByPacienteId(Long pacienteId) {
+        return findRecientes(pacienteId, PageRequest.of(0, 1)).stream().findFirst();
+    }
+
+    @Query("SELECT p FROM Periodoncia p WHERE p.paciente.id = :pacienteId ORDER BY p.fechaRegistro DESC, p.id DESC")
+    List<Periodoncia> findRecientes(@Param("pacienteId") Long pacienteId, Pageable pageable);
     
     // Verificar si existe una periodoncia para un paciente en una fecha específica
     boolean existsByPacienteIdAndFechaRegistro(Long pacienteId, LocalDate fechaRegistro);

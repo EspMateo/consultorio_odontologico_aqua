@@ -1,6 +1,8 @@
 package com.consultorio.odontologia.repository;
 
 import com.consultorio.odontologia.entity.Periodontograma;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -19,8 +21,13 @@ public interface PeriodontogramaRepository extends JpaRepository<Periodontograma
     Optional<Periodontograma> findByPacienteIdAndFechaRegistro(Long pacienteId, String fechaRegistro);
     
     // Buscar el periodontograma más reciente de un paciente (por fecha de modificación)
-    @Query("SELECT p FROM Periodontograma p WHERE p.paciente.id = :pacienteId ORDER BY COALESCE(p.fechaModificacion, p.fechaCreacion) DESC")
-    Optional<Periodontograma> findMostRecentByPacienteId(@Param("pacienteId") Long pacienteId);
+    // Devuelve el primero aunque haya varios (con Optional + varias filas la consulta fallaba)
+    default Optional<Periodontograma> findMostRecentByPacienteId(Long pacienteId) {
+        return findVigentes(pacienteId, PageRequest.of(0, 1)).stream().findFirst();
+    }
+
+    @Query("SELECT p FROM Periodontograma p WHERE p.paciente.id = :pacienteId ORDER BY COALESCE(p.fechaModificacion, p.fechaCreacion) DESC, p.id DESC")
+    List<Periodontograma> findVigentes(@Param("pacienteId") Long pacienteId, Pageable pageable);
     
     // Verificar si existe un periodontograma para un paciente en una fecha específica
     boolean existsByPacienteIdAndFechaRegistro(Long pacienteId, String fechaRegistro);
