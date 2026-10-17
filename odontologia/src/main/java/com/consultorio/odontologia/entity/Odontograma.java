@@ -23,7 +23,10 @@ public class Odontograma {
     @Column(name = "tipo_denticion")
     private String tipoDenticion; // "temporaria", "mixta", "permanente"
     
-    @Column(name = "datos_dientes", columnDefinition = "TEXT")
+    // MEDIUMTEXT (hasta 16 MB): el JSON del odontograma ronda los 32 KB sin
+    // marcas y crece con cada diente marcado; TEXT corta en 64 KB y MySQL
+    // rechazaba el guardado con "Data too long for column 'datos_dientes'"
+    @Column(name = "datos_dientes", columnDefinition = "MEDIUMTEXT")
     private String datosDientes; // JSON con el estado de cada diente
     
     @Column(name = "observaciones")

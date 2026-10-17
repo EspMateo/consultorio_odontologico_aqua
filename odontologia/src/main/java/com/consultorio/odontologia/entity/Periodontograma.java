@@ -20,7 +20,8 @@ public class Periodontograma {
     @Column(name = "fecha_registro")
     private String fechaRegistro; // Formato: yyyy-MM-dd
     
-    @Column(name = "datos_periodontograma", columnDefinition = "TEXT")
+    // MEDIUMTEXT por el mismo motivo que en Odontograma: es un JSON que puede pasar de 64 KB
+    @Column(name = "datos_periodontograma", columnDefinition = "MEDIUMTEXT")
     private String datosPeriodontograma; // JSON con los datos de los dientes
     
     @Column(name = "observaciones", columnDefinition = "TEXT")
