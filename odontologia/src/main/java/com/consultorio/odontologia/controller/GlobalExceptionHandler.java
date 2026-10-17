@@ -25,8 +25,15 @@ public class GlobalExceptionHandler {
                 errores.put(error.getField(), error.getDefaultMessage())
         );
 
+        // El frontend muestra el campo "error": se incluye el primer motivo para
+        // que la persona sepa qué corregir (p. ej. un texto demasiado largo)
+        String primerMotivo = ex.getBindingResult().getFieldErrors().stream()
+                .findFirst()
+                .map(error -> error.getDefaultMessage())
+                .orElse(null);
+
         Map<String, Object> body = new HashMap<>();
-        body.put("error", "Datos inválidos");
+        body.put("error", primerMotivo == null ? "Datos inválidos" : "Datos inválidos: " + primerMotivo);
         body.put("detalles", errores);
 
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);

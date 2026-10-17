@@ -1,7 +1,9 @@
 package com.consultorio.odontologia.controller;
 
+import com.consultorio.odontologia.dto.HistoriaClinicaRequest;
 import com.consultorio.odontologia.entity.HistoriaClinica;
 import com.consultorio.odontologia.service.HistoriaClinicaService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -178,12 +180,14 @@ public class HistoriaClinicaController {
 
     // Crear nueva historia clínica
     @PostMapping
-    public ResponseEntity<?> crear(@RequestBody HistoriaClinica historiaClinica) {
+    // Se recibe un DTO (no la entidad) para que el cliente no pueda fijar id, doctor ni fechas
+    public ResponseEntity<?> crear(@Valid @RequestBody HistoriaClinicaRequest datos) {
         try {
-            HistoriaClinica nueva = historiaClinicaService.guardar(historiaClinica);
+            HistoriaClinica nueva = historiaClinicaService.guardar(datos);
             Map<String, Object> response = new HashMap<>();
             response.put("message", "Historia clínica creada exitosamente");
-            response.put("historiaClinica", nueva);
+            // DTO y no la entidad: la entidad incluye al usuario completo
+            response.put("historiaClinica", new HistoriaClinicaDTO(nueva));
             return ResponseEntity.ok(response);
         } catch (Exception e) {
             Errores.registrar(e);
@@ -195,35 +199,17 @@ public class HistoriaClinicaController {
 
     // Actualizar historia clínica existente
     @PutMapping("/{id}")
-    public ResponseEntity<?> actualizar(@PathVariable Long id, @RequestBody HistoriaClinica historiaClinica) {
+    public ResponseEntity<?> actualizar(@PathVariable Long id, @Valid @RequestBody HistoriaClinicaRequest datos) {
         try {
-            HistoriaClinica actualizada = historiaClinicaService.actualizar(id, historiaClinica);
+            HistoriaClinica actualizada = historiaClinicaService.actualizar(id, datos);
             Map<String, Object> response = new HashMap<>();
             response.put("message", "Historia clínica actualizada exitosamente");
-            response.put("historiaClinica", actualizada);
+            response.put("historiaClinica", new HistoriaClinicaDTO(actualizada));
             return ResponseEntity.ok(response);
         } catch (Exception e) {
             Errores.registrar(e);
             Map<String, String> error = new HashMap<>();
             error.put("error", "Error al actualizar historia clínica: " + Errores.mensajeSeguro(e));
-            return ResponseEntity.badRequest().body(error);
-        }
-    }
-
-    // Crear o actualizar historia clínica
-    @PostMapping("/crear-o-actualizar")
-    public ResponseEntity<?> crearOActualizar(@RequestBody HistoriaClinica historiaClinica) {
-        try {
-            HistoriaClinica resultado = historiaClinicaService.crearOActualizar(historiaClinica);
-            Map<String, Object> response = new HashMap<>();
-            response.put("message", historiaClinica.getId() != null ? 
-                "Historia clínica actualizada exitosamente" : "Historia clínica creada exitosamente");
-            response.put("historiaClinica", resultado);
-            return ResponseEntity.ok(response);
-        } catch (Exception e) {
-            Errores.registrar(e);
-            Map<String, String> error = new HashMap<>();
-            error.put("error", "Error al procesar historia clínica: " + Errores.mensajeSeguro(e));
             return ResponseEntity.badRequest().body(error);
         }
     }

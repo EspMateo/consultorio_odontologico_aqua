@@ -3,6 +3,7 @@ package com.consultorio.odontologia.controller;
 import com.consultorio.odontologia.dto.CitaDTO;
 import com.consultorio.odontologia.entity.Cita;
 import com.consultorio.odontologia.service.CitaService;
+import com.consultorio.odontologia.service.util.DTOConverter;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -18,10 +19,11 @@ public class CitaController {
     private CitaService citaService;
 
     @PostMapping
-    public ResponseEntity<Cita> crearCita(@Valid @RequestBody CitaDTO citaDTO) {
+    public ResponseEntity<CitaDTO> crearCita(@Valid @RequestBody CitaDTO citaDTO) {
         try {
             Cita cita = citaService.crearCita(citaDTO);
-            return ResponseEntity.ok(cita);
+            // DTO y no la entidad: la entidad incluye al usuario completo
+            return ResponseEntity.ok(DTOConverter.convertirCitaADTO(cita));
         } catch (Exception e) {
             Errores.registrar(e);
             return ResponseEntity.badRequest().build();
@@ -51,10 +53,10 @@ public class CitaController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Cita> actualizarCita(@PathVariable Long id, @Valid @RequestBody CitaDTO citaDTO) {
+    public ResponseEntity<CitaDTO> actualizarCita(@PathVariable Long id, @Valid @RequestBody CitaDTO citaDTO) {
         try {
             Cita cita = citaService.actualizarCita(id, citaDTO);
-            return ResponseEntity.ok(cita);
+            return ResponseEntity.ok(DTOConverter.convertirCitaADTO(cita));
         } catch (RuntimeException e) {
             Errores.registrar(e);
             return ResponseEntity.badRequest().build();

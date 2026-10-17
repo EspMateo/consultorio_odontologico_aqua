@@ -47,6 +47,10 @@ public class Usuario {
     @JsonIgnore
     private Integer tokenVersion;
 
+    // Nunca se serializa: si no, cualquier respuesta que incluya al usuario
+    // arrastra todas sus historias clínicas (y entra en recursión infinita
+    // historia -> usuario -> historias -> ...).
+    @JsonIgnore
     @OneToMany(mappedBy = "usuario")
     private List<HistoriaClinica> historiaClinicas;
 

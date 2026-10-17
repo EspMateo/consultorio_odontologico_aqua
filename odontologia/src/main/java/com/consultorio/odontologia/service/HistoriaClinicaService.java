@@ -1,5 +1,6 @@
 package com.consultorio.odontologia.service;
 
+import com.consultorio.odontologia.dto.HistoriaClinicaRequest;
 import com.consultorio.odontologia.entity.HistoriaClinica;
 import com.consultorio.odontologia.entity.Paciente;
 import com.consultorio.odontologia.entity.Usuario;
@@ -75,76 +76,71 @@ public class HistoriaClinicaService {
     }
 
     // Guardar nueva historia clínica
-    public HistoriaClinica guardar(HistoriaClinica historiaClinica) {
-        // Validar que el paciente existe
-        if (historiaClinica.getPaciente() == null || historiaClinica.getPaciente().getId() == null) {
-            throw new IllegalArgumentException("El paciente es requerido");
-        }
+    public HistoriaClinica guardar(HistoriaClinicaRequest datos) {
+        Paciente paciente = pacienteRepository.findById(datos.getPaciente().getId())
+                .orElseThrow(() -> new IllegalArgumentException("El paciente no existe"));
 
-        Optional<Paciente> paciente = pacienteRepository.findById(historiaClinica.getPaciente().getId());
-        if (paciente.isEmpty()) {
-            throw new IllegalArgumentException("El paciente no existe");
-        }
-
-        // El doctor se saca del token ya autenticado, no de lo que mande el cliente
-        // (antes se ignoraba lo que mandaba el frontend y siempre quedaba en el usuario 1)
+        // El doctor se saca del token ya autenticado, nunca de lo que mande el cliente
         Long usuarioIdActual = SecurityUtils.getUsuarioIdActual();
-        if (usuarioIdActual != null) {
-            Usuario usuario = usuarioRepository.findById(usuarioIdActual)
-                    .orElseThrow(() -> new IllegalArgumentException("Usuario autenticado no encontrado"));
-            historiaClinica.setUsuario(usuario);
+        if (usuarioIdActual == null) {
+            throw new IllegalStateException("No hay un usuario autenticado");
         }
+        Usuario usuario = usuarioRepository.findById(usuarioIdActual)
+                .orElseThrow(() -> new IllegalArgumentException("Usuario autenticado no encontrado"));
 
-        // Establecer timestamps
-        historiaClinica.setFechaCreacion(LocalDateTime.now());
-        historiaClinica.setFechaActualizacion(LocalDateTime.now());
+        // Siempre una historia nueva: el id lo genera la base (antes, si el cliente
+        // mandaba un id, save() pisaba esa historia existente)
+        HistoriaClinica nueva = new HistoriaClinica();
+        copiarDatosClinicos(datos, nueva);
+        nueva.setPaciente(paciente);
+        nueva.setUsuario(usuario);
+        nueva.setFechaCreacion(LocalDateTime.now());
+        nueva.setFechaActualizacion(LocalDateTime.now());
 
-        return historiaClinicaRepository.save(historiaClinica);
+        return historiaClinicaRepository.save(nueva);
     }
 
-    // Actualizar historia clínica existente
-    public HistoriaClinica actualizar(Long id, HistoriaClinica historiaClinica) {
-        Optional<HistoriaClinica> existente = historiaClinicaRepository.findById(id);
-        if (existente.isEmpty()) {
-            throw new IllegalArgumentException("Historia clínica no encontrada");
-        }
+    // Actualizar historia clínica existente (paciente, doctor y fecha de creación no cambian)
+    public HistoriaClinica actualizar(Long id, HistoriaClinicaRequest datos) {
+        HistoriaClinica actualizada = historiaClinicaRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Historia clínica no encontrada"));
 
-        HistoriaClinica actualizada = existente.get();
-        
-        // Actualizar campos
-        actualizada.setMotivoConsulta(historiaClinica.getMotivoConsulta());
-        actualizada.setCepilladoDental(historiaClinica.getCepilladoDental());
-        actualizada.setCepilladoEncias(historiaClinica.getCepilladoEncias());
-        actualizada.setCepilladoLingual(historiaClinica.getCepilladoLingual());
-        actualizada.setObservacionesHigienicas(historiaClinica.getObservacionesHigienicas());
-        actualizada.setUsaHiloDental(historiaClinica.getUsaHiloDental());
-        actualizada.setHigieneProtesica(historiaClinica.getHigieneProtesica());
-        actualizada.setFumador(historiaClinica.getFumador());
-        actualizada.setConsumeCafe(historiaClinica.getConsumeCafe());
-        actualizada.setConsumeTe(historiaClinica.getConsumeTe());
-        actualizada.setConsumeMate(historiaClinica.getConsumeMate());
-        actualizada.setConsumeAlcohol(historiaClinica.getConsumeAlcohol());
-        actualizada.setConsumeDrogas(historiaClinica.getConsumeDrogas());
-        actualizada.setEnfermedadesActuales(historiaClinica.getEnfermedadesActuales());
-        actualizada.setMedicamentos(historiaClinica.getMedicamentos());
-        actualizada.setAlergias(historiaClinica.getAlergias());
-        actualizada.setPosologia(historiaClinica.getPosologia());
-        actualizada.setAntecedentesFamiliares(historiaClinica.getAntecedentesFamiliares());
-        actualizada.setEnTratamiento(historiaClinica.getEnTratamiento());
-        actualizada.setTomaBifosfonatos(historiaClinica.getTomaBifosfonatos());
-        actualizada.setApreciacionGeneral(historiaClinica.getApreciacionGeneral());
-        actualizada.setApreciacionGeneralDetalle(historiaClinica.getApreciacionGeneralDetalle());
-        actualizada.setExamenRegional(historiaClinica.getExamenRegional());
-        actualizada.setExamenRegionalDetalle(historiaClinica.getExamenRegionalDetalle());
-        actualizada.setExamenRegionalDetalles(historiaClinica.getExamenRegionalDetalles());
-        actualizada.setExamenLocal(historiaClinica.getExamenLocal());
-        actualizada.setExamenLocalDetalle(historiaClinica.getExamenLocalDetalle());
-        actualizada.setContinenteDetalles(historiaClinica.getContinenteDetalles());
-        
-        // Actualizar timestamp
+        copiarDatosClinicos(datos, actualizada);
         actualizada.setFechaActualizacion(LocalDateTime.now());
 
         return historiaClinicaRepository.save(actualizada);
+    }
+
+    // Solo los campos clínicos que el usuario puede cargar desde el formulario
+    private void copiarDatosClinicos(HistoriaClinicaRequest datos, HistoriaClinica destino) {
+        destino.setMotivoConsulta(datos.getMotivoConsulta());
+        destino.setCepilladoDental(datos.getCepilladoDental());
+        destino.setCepilladoEncias(datos.getCepilladoEncias());
+        destino.setCepilladoLingual(datos.getCepilladoLingual());
+        destino.setObservacionesHigienicas(datos.getObservacionesHigienicas());
+        destino.setUsaHiloDental(datos.getUsaHiloDental());
+        destino.setHigieneProtesica(datos.getHigieneProtesica());
+        destino.setFumador(datos.getFumador());
+        destino.setConsumeCafe(datos.getConsumeCafe());
+        destino.setConsumeTe(datos.getConsumeTe());
+        destino.setConsumeMate(datos.getConsumeMate());
+        destino.setConsumeAlcohol(datos.getConsumeAlcohol());
+        destino.setConsumeDrogas(datos.getConsumeDrogas());
+        destino.setEnfermedadesActuales(datos.getEnfermedadesActuales());
+        destino.setMedicamentos(datos.getMedicamentos());
+        destino.setAlergias(datos.getAlergias());
+        destino.setPosologia(datos.getPosologia());
+        destino.setAntecedentesFamiliares(datos.getAntecedentesFamiliares());
+        destino.setEnTratamiento(datos.getEnTratamiento());
+        destino.setTomaBifosfonatos(datos.getTomaBifosfonatos());
+        destino.setApreciacionGeneral(datos.getApreciacionGeneral());
+        destino.setApreciacionGeneralDetalle(datos.getApreciacionGeneralDetalle());
+        destino.setExamenRegional(datos.getExamenRegional());
+        destino.setExamenRegionalDetalle(datos.getExamenRegionalDetalle());
+        destino.setExamenRegionalDetalles(datos.getExamenRegionalDetalles());
+        destino.setExamenLocal(datos.getExamenLocal());
+        destino.setExamenLocalDetalle(datos.getExamenLocalDetalle());
+        destino.setContinenteDetalles(datos.getContinenteDetalles());
     }
 
     // Eliminar historia clínica
@@ -153,14 +149,5 @@ public class HistoriaClinicaService {
             throw new IllegalArgumentException("Historia clínica no encontrada");
         }
         historiaClinicaRepository.deleteById(id);
-    }
-
-    // Crear o actualizar historia clínica
-    public HistoriaClinica crearOActualizar(HistoriaClinica historiaClinica) {
-        if (historiaClinica.getId() != null) {
-            return actualizar(historiaClinica.getId(), historiaClinica);
-        } else {
-            return guardar(historiaClinica);
-        }
     }
 } 
