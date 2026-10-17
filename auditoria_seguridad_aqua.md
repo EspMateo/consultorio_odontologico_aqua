@@ -248,3 +248,35 @@ Se sacaron `https://*.vercel.app` (aceptaba proyectos de cualquier persona en Ve
 | `MAIL_USERNAME`, `MAIL_PASSWORD` | Gmail del consultorio y su contraseña de aplicación |
 
 En Vercel: `VITE_API_URL=https://<backend>.up.railway.app/api`.
+
+---
+
+## Quinta revisión — respuestas, historia clínica y auditoría (16/10/2026)
+
+Corrige los puntos 10, 13 y 15 del reporte de la segunda revisión.
+
+### 26. Respuestas con datos de más — corregido
+
+`Usuario.historiaClinicas` no tenía `@JsonIgnore`, y crear o editar una cita o una historia clínica devolvía la entidad completa. Esa respuesta incluía al usuario y, con él, todas sus historias clínicas, o se cortaba por recursión infinita (historia → usuario → historias → …).
+
+- `@JsonIgnore` en `Usuario.historiaClinicas`.
+- `CitaController` devuelve `CitaDTO` y `HistoriaClinicaController` devuelve `HistoriaClinicaDTO`, el mismo formato que ya usaban los GET.
+
+### 27. Historia clínica recibida como entidad — corregido
+
+`POST` y `PUT /api/historia-clinica` recibían la entidad `HistoriaClinica`, así que el cliente podía mandar `id` (y pisar otra historia al "crear"), `usuario` o las fechas.
+
+- Ahora reciben `HistoriaClinicaRequest`, que solo tiene los campos clínicos y el id del paciente, validados con `@Valid` (textos de hasta 255 caracteres, el largo de las columnas).
+- Al crear, el id lo genera la base y el doctor sale siempre del token; al editar no cambian el paciente, el doctor ni la fecha de creación.
+- Se eliminó `POST /api/historia-clinica/crear-o-actualizar`, que el frontend no usaba y decidía entre crear o pisar según el id que mandaba el cliente.
+- Los errores de validación ahora muestran el motivo ("Datos inválidos: El motivo de consulta no puede tener más de 255 caracteres").
+
+### 28. Registro de auditoría de datos clínicos — corregido
+
+Nueva tabla `auditoria`: cada pedido a pacientes, historia clínica, diagnósticos, tratamientos, odontogramas, periodoncia, periodontograma, presupuestos y citas guarda usuario (id y mail), acción (CONSULTA, ALTA, MODIFICACION, BAJA), sección, paciente (cuando la ruta lo identifica), ruta, código de respuesta, IP y fecha.
+
+- Lo hace `AuditoriaInterceptor`, configurado en `WebConfig`; si guardar el registro falla, el pedido del usuario sigue normalmente y el error queda en el log.
+- El administrador lo consulta en `GET /api/admin/auditoria`, con filtros opcionales `pacienteId`, `usuarioId` y `pagina` (50 por página, lo más nuevo primero).
+- La aplicación solo agrega filas; no hay forma de modificarlas ni borrarlas desde la API.
+- **Producción:** aplicar `migraciones/2026-10-16_auditoria.sql` en la base de Railway antes de deployar (con `validate` el backend no arranca sin la tabla). Conviene que el usuario de base de la app solo tenga INSERT y SELECT sobre esa tabla.
+- **Limitación:** en las altas (POST) el paciente viaja en el cuerpo del pedido y no en la ruta, así que `paciente_id` queda vacío; la ruta y la hora permiten igual reconstruir qué pasó.
