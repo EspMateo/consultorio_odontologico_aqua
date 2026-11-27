@@ -4,11 +4,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Consultorio Odontológico AQUA — a dental clinic management desktop app. Monorepo with two independent runtimes that must run simultaneously:
+Consultorio Odontológico AQUA — a dental clinic management web app. Monorepo with two independent runtimes that must run simultaneously:
 
 - **Backend**: Spring Boot 3.4.5 (Java 17/18) — REST API on `http://localhost:8080`
 - **Frontend**: React 19 + Vite — served on `http://localhost:5173` in dev
-- **Desktop shell**: Electron 39 wrapping the Vite frontend
+- **Deploy**: frontend on Vercel, backend on Railway. There is no desktop/Electron version anymore — do not reintroduce it.
 
 ## Commands
 
@@ -22,9 +22,8 @@ Consultorio Odontológico AQUA — a dental clinic management desktop app. Monor
 
 ### Frontend (run from `fronendvite/consultorioOdontologicoAqua/`)
 ```bash
-npm run dev              # Vite dev server only (browser)
-npm run electron:dev     # Vite + Electron together (recommended for desktop dev)
-npm run electron:build   # production build + Windows NSIS installer → release/
+npm run dev              # Vite dev server (http://localhost:5173)
+npm run build            # production build → dist/
 npm run lint             # ESLint
 ```
 
@@ -51,11 +50,8 @@ Routes are defined in `src/App.jsx`. Everything under `/dashboard` is protected 
 ### API communication
 All frontend HTTP calls use Axios via `buildApiUrl()` from `src/config.js`. That function reads `VITE_API_URL` env var or falls back to `http://localhost:8080/api`. Do not hardcode API URLs anywhere else.
 
-### Electron entry point
-`main.cjs` — detects dev vs. production via `app.isPackaged` and loads either the Vite dev server or the static `dist/index.html`. Node integration is disabled; the renderer has no direct Node access.
-
 ### Security
-`SecurityConfig.java` — CSRF disabled (REST API). All `/api/**` endpoints are currently `.permitAll()`. CORS allows `localhost:5173`, `localhost:3000`, and the production Railway/Vercel domains. Auth uses BCrypt passwords; there is no JWT — login returns the full `Usuario` entity stored in localStorage.
+`SecurityConfig.java` — CSRF disabled (REST API). Every endpoint requires a JWT (30 min, renewed with a refresh token) except `/api/auth/**`, the WhatsApp webhook `/api/whatsapp/webhook` (validated by Meta's HMAC signature) and the public legal pages `/privacidad.html`, `/eliminacion-datos.html`. `/api/admin/**` is ADMIN only. Passwords use BCrypt. `JWT_SECRET` env var is required. CORS allows `localhost:5173`, `localhost:3000`, and the production Railway/Vercel domains.
 
 ## Database
 MySQL on `localhost:3306`, database `consultorio_aqua`.  
@@ -63,6 +59,5 @@ Credentials in `application.properties` (root / ***REMOVED***).
 `ddl-auto=update` — schema is auto-updated on startup, no migration files.
 
 ## Key constraints
-- The Electron build targets Windows only (NSIS installer).
-- The current branch (`appEscritorio`) is the Electron migration; `main` is the previous web-only version.
+- Web only: the Electron desktop version was removed (Nov 2026).
 - Registration UI is disabled on the frontend — new users must be created directly in the DB or via `POST /api/auth/register`.

@@ -87,13 +87,6 @@
 			<scope>runtime</scope>
 		</dependency>
 
-		<!-- H2 embedded database (desktop profile) -->
-		<dependency>
-			<groupId>com.h2database</groupId>
-			<artifactId>h2</artifactId>
-			<scope>runtime</scope>
-		</dependency>
-
 		<!-- Lombok -->
 		<dependency>
 			<groupId>org.projectlombok</groupId>
