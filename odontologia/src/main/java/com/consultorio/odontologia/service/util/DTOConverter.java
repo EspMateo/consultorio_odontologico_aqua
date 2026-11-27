@@ -2,10 +2,13 @@ package com.consultorio.odontologia.service.util;
 
 import com.consultorio.odontologia.dto.CitaDTO;
 import com.consultorio.odontologia.dto.GastoDTO;
+import com.consultorio.odontologia.dto.HorarioAtencionDTO;
 import com.consultorio.odontologia.dto.PresupuestoDTO;
 import com.consultorio.odontologia.dto.TratamientoPresupuestoDTO;
 import com.consultorio.odontologia.entity.Cita;
 import com.consultorio.odontologia.entity.Gasto;
+import com.consultorio.odontologia.entity.HorarioAtencion;
+import com.consultorio.odontologia.entity.OrigenCita;
 import com.consultorio.odontologia.entity.Paciente;
 import com.consultorio.odontologia.entity.Presupuesto;
 import com.consultorio.odontologia.entity.TratamientoPresupuesto;
@@ -43,6 +46,7 @@ public class DTOConverter {
         dto.setUsuarioId(cita.getUsuario().getId());
         dto.setUsuarioName(cita.getUsuario().getName());
         dto.setUsuarioEmail(cita.getUsuario().getEmail());
+        dto.setOrigen(cita.getOrigen() == null ? OrigenCita.APP.name() : cita.getOrigen().name());
         
         return dto;
     }
@@ -97,6 +101,25 @@ public class DTOConverter {
                 .collect(Collectors.toList()));
         }
         
+        return dto;
+    }
+
+    /**
+     * Convierte una entidad HorarioAtencion a HorarioAtencionDTO
+     */
+    public static HorarioAtencionDTO convertirHorarioAtencionADTO(HorarioAtencion horario) {
+        if (horario == null) {
+            return null;
+        }
+
+        HorarioAtencionDTO dto = new HorarioAtencionDTO();
+        dto.setId(horario.getId());
+        dto.setUsuarioId(horario.getUsuario().getId());
+        dto.setUsuarioName(horario.getUsuario().getName());
+        dto.setDiaSemana(horario.getDiaSemana().name());
+        dto.setHoraInicio(horario.getHoraInicio().toString());
+        dto.setHoraFin(horario.getHoraFin().toString());
+        dto.setDuracionMinutos(horario.getDuracionMinutos());
         return dto;
     }
 }

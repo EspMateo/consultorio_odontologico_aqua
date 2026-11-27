@@ -35,10 +35,17 @@ const UsersIcon = () => (
   </svg>
 );
 
+const ClockIcon = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+    <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+  </svg>
+);
+
 const menuItems = [
   { id: 'inicio',             label: 'Inicio',             path: '',                   icon: <HomeIcon /> },
   { id: 'pacientes',          label: 'Pacientes',          path: 'pacientes',          icon: <PatientsIcon /> },
   { id: 'control-financiero', label: 'Control Financiero', path: 'control-financiero', icon: <FinanceIcon /> },
+  { id: 'horarios',           label: 'Horarios',           path: 'horarios',           icon: <ClockIcon /> },
 ];
 
 // Solo visible para el administrador
@@ -75,6 +82,8 @@ const Dashboard = () => {
       setActiveTab('pacientes');
     } else if (path.includes('/dashboard/control-financiero')) {
       setActiveTab('control-financiero');
+    } else if (path.includes('/dashboard/horarios')) {
+      setActiveTab('horarios');
     } else if (path.includes('/dashboard/usuarios')) {
       setActiveTab('usuarios');
     } else if (path === '/dashboard' || path === '/dashboard/') {

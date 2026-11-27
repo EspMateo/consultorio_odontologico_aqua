@@ -173,7 +173,7 @@ const PatientRegistration = () => {
       const response = await axios.get(buildApiUrl('citas'));
       const formattedEvents = response.data.map(cita => ({
         id: cita.id,
-        title: `${cita.paciente.name} ${cita.paciente.lastname} - CI: ${cita.paciente.ci}`,
+        title: `${cita.origen === 'WHATSAPP' ? '📱 ' : ''}${cita.paciente.name} ${cita.paciente.lastname} - CI: ${cita.paciente.ci}`,
         start: `${cita.fecha}T${cita.hora}`,
         description: cita.motivo,
         usuarioId: cita.usuarioId,

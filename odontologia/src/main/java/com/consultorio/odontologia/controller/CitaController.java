@@ -3,11 +3,14 @@ package com.consultorio.odontologia.controller;
 import com.consultorio.odontologia.dto.CitaDTO;
 import com.consultorio.odontologia.entity.Cita;
 import com.consultorio.odontologia.service.CitaService;
+import com.consultorio.odontologia.service.DisponibilidadService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 
 @RestController
@@ -16,6 +19,9 @@ public class CitaController {
 
     @Autowired
     private CitaService citaService;
+
+    @Autowired
+    private DisponibilidadService disponibilidadService;
 
     @PostMapping
     public ResponseEntity<Cita> crearCita(@Valid @RequestBody CitaDTO citaDTO) {
@@ -45,6 +51,16 @@ public class CitaController {
         } catch (Exception e) {
             return ResponseEntity.internalServerError().build();
         }
+    }
+
+    // Turnos libres de un doctor en una fecha (yyyy-MM-dd), según sus horarios de atención
+    @GetMapping("/disponibles")
+    public ResponseEntity<List<String>> obtenerTurnosDisponibles(@RequestParam Long usuarioId,
+                                                                 @RequestParam LocalDate fecha) {
+        List<String> turnos = disponibilidadService.turnosLibres(usuarioId, fecha).stream()
+                .map(LocalTime::toString)
+                .toList();
+        return ResponseEntity.ok(turnos);
     }
 
     @PutMapping("/{id}")

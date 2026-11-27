@@ -30,6 +30,9 @@ public class CitaDTO {
     private String usuarioName;
     private String usuarioEmail;
 
+    // APP o WHATSAPP; solo de salida, lo pone el backend
+    private String origen;
+
     public Long getId() {
         return id;
     }

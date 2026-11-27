@@ -1,0 +1,139 @@
+.horarios-container {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px 16px;
+  font-family: var(--font-ui);
+}
+
+.horarios-header {
+  margin-bottom: 20px;
+}
+
+.horarios-header h2 {
+  margin: 0 0 4px;
+  color: #0f172a;
+}
+
+.horarios-header p {
+  margin: 0;
+  color: #64748b;
+  font-size: 0.9rem;
+}
+
+.horarios-error {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 16px;
+}
+
+.horarios-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  background: white;
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 20px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+}
+
+.horarios-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #475569;
+}
+
+.horarios-form select,
+.horarios-form input {
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 0.95rem;
+  color: #1e293b;
+  background: white;
+}
+
+.horarios-form input[type='number'] {
+  width: 90px;
+}
+
+.horarios-agregar {
+  background: linear-gradient(135deg, #06b6d4, #0891b2);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 9px 18px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.horarios-agregar:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.horarios-vacio {
+  background: white;
+  border: 1px dashed #cbd5e1;
+  border-radius: 12px;
+  padding: 32px;
+  text-align: center;
+  color: #64748b;
+}
+
+.horarios-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+}
+
+.horarios-tabla th {
+  text-align: left;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #475569;
+  background: #f8fafc;
+  padding: 12px 16px;
+}
+
+.horarios-tabla td {
+  padding: 12px 16px;
+  border-top: 1px solid #e2e8f0;
+  color: #1e293b;
+}
+
+.horarios-acciones {
+  text-align: right;
+}
+
+.horarios-eliminar {
+  background: white;
+  border: 1px solid #fecaca;
+  color: #dc2626;
+  border-radius: 8px;
+  padding: 7px 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (max-width: 640px) {
+  .horarios-form label,
+  .horarios-agregar {
+    flex: 1 1 100%;
+  }
+
+  .horarios-form input[type='number'] {
+    width: auto;
+  }
+}

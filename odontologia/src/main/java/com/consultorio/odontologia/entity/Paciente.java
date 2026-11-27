@@ -37,6 +37,10 @@ public class Paciente {
     private String releaseSummary;
     private Integer edad;
 
+    // Número con el que el paciente se agendó por WhatsApp (formato internacional, sin "+")
+    @Column(length = 20)
+    private String whatsapp;
+
     // Relaciones con eliminación en cascada
     @OneToMany(mappedBy = "paciente", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonIgnore

@@ -39,6 +39,10 @@ public class Cita {
     @JoinColumn(name = "usuario_id", nullable = false)
     private Usuario usuario;
 
+    // null en citas creadas antes de existir el bot de WhatsApp
+    @Enumerated(EnumType.STRING)
+    private OrigenCita origen;
+
 
     public Long getId() {
         return id;

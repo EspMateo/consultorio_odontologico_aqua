@@ -51,6 +51,13 @@ public class SecurityConfig {
                         // Únicos endpoints públicos: login, registro, chequeo de email
                         .requestMatchers("/api/auth/**").permitAll()
 
+                        // Webhook de WhatsApp: lo llama Meta, sin JWT. Se valida con la
+                        // firma X-Hub-Signature-256 (POST) o el verify token (GET).
+                        .requestMatchers("/api/whatsapp/webhook").permitAll()
+
+                        // Páginas legales públicas que exige Meta para publicar la app de WhatsApp
+                        .requestMatchers("/privacidad.html", "/eliminacion-datos.html").permitAll()
+
                         // Página de error de Spring: si requiriera login, un 403/404
                         // real terminaría respondiendo 401 y el frontend cerraría la sesión
                         .requestMatchers("/error").permitAll()

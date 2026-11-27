@@ -12,6 +12,8 @@ import java.util.List;
 public interface CitaRepository extends JpaRepository<Cita, Long> {
     List<Cita> findByFecha(LocalDate fecha);
     List<Cita> findByPacienteId(Long pacienteId);
+    List<Cita> findByUsuarioIdAndFecha(Long usuarioId, LocalDate fecha);
+    List<Cita> findByPacienteIdAndFechaGreaterThanEqualOrderByFechaAscHoraAsc(Long pacienteId, LocalDate fecha);
     
     @Query("SELECT c FROM Cita c LEFT JOIN FETCH c.paciente LEFT JOIN FETCH c.usuario WHERE c.fecha = :fecha")
     List<Cita> findByFechaWithPaciente(LocalDate fecha);

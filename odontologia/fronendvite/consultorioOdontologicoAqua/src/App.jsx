@@ -13,6 +13,7 @@ import Periodontograma from './Components/Periodontograma/Periodontograma';
 import Presupuesto from './Components/Presupuesto/Presupuesto';
 import ControlFinanciero from './Components/ControlFinanciero/ControlFinanciero';
 import SolicitudesRegistro from './Components/Usuarios/SolicitudesRegistro';
+import HorariosAtencion from './Components/Horarios/HorariosAtencion';
 import React from 'react';
 import { HashRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 
@@ -41,6 +42,7 @@ function App() {
           <Route path="pacientes/presupuesto/:id" element={<Presupuesto />} />
           <Route path="control-financiero" element={<ControlFinanciero />} />
           <Route path="usuarios" element={<SolicitudesRegistro />} />
+          <Route path="horarios" element={<HorariosAtencion />} />
         </Route>
       </Routes>
     </Router>
