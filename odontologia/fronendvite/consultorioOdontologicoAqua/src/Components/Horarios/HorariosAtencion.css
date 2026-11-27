@@ -137,3 +137,42 @@
     width: auto;
   }
 }
+
+/* ── Móvil: tabla compacta que entra en el ancho del celular ── */
+@media (max-width: 640px) {
+  .horarios-container {
+    padding: 8px 0;
+  }
+
+  .horarios-tabla {
+    table-layout: fixed;
+    width: 100%;
+  }
+
+  .horarios-tabla th,
+  .horarios-tabla td {
+    padding: 10px 6px;
+    font-size: 0.82rem;
+  }
+
+  .horarios-tabla th:nth-child(1),
+  .horarios-tabla td:nth-child(1) {
+    width: 26%;
+  }
+
+  .horarios-tabla th:nth-child(3),
+  .horarios-tabla td:nth-child(3) {
+    width: 18%;
+  }
+
+  .horarios-tabla th:nth-child(4),
+  .horarios-tabla td:nth-child(4) {
+    width: 76px;
+    text-align: right;
+  }
+
+  .horarios-eliminar {
+    padding: 6px 8px;
+    font-size: 0.75rem;
+  }
+}

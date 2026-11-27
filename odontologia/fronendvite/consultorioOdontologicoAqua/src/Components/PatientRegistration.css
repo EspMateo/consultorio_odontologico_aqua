@@ -17,7 +17,7 @@
 }
 
 /* ── Form section (left) ─────────────────── */
-.form-section {
+.main-container > .form-section {
   background: #ffffff;
   border-radius: 0;
   border-right: 1px solid #e2e8f0;
@@ -930,7 +930,7 @@
     height: auto;
     overflow-y: auto;
   }
-  .form-section, .calendar-section {
+  .main-container > .form-section, .calendar-section {
     flex: none;
     height: auto;
     overflow: visible;
@@ -950,4 +950,40 @@
 @media (max-width: 480px) {
   .patient-form-row { grid-template-columns: 1fr; }
   .calendar-container { max-height: 260px; }
+}
+
+/* ── Móvil: calendario sin scroll interno y barra en dos filas ── */
+@media (max-width: 768px) {
+  .main-container {
+    gap: 0.75rem;
+    min-height: 0;
+    background: transparent;
+  }
+  .main-container > .form-section,
+  .calendar-section {
+    min-height: 0;
+    border-radius: 12px;
+    border: none;
+    padding: 1rem;
+  }
+  .calendar-header {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .calendar-container {
+    max-height: none;
+  }
+  .calendar-container .fc .fc-toolbar {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    justify-content: space-between;
+  }
+  .calendar-container .fc .fc-toolbar-chunk:nth-child(2) {
+    order: -1;
+    flex-basis: 100%;
+    text-align: center;
+  }
+  .calendar-container .fc-daygrid-day {
+    min-height: 44px !important;
+  }
 }

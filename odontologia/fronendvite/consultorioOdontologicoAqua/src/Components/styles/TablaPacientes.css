@@ -183,7 +183,8 @@
 .btn-periodoncia,
 .btn-presupuesto,
 .btn-editar,
-.btn-eliminar {
+.btn-eliminar,
+.btn-pdf {
   padding: 0.28rem 0.65rem;
   border-radius: 20px;
   cursor: pointer;
@@ -292,4 +293,98 @@
   .tabla-container { padding: 0.5rem; }
   .tabla-pacientes th,
   .tabla-pacientes td { padding: 0.5rem 0.6rem; font-size: 0.8rem; }
+}
+
+/* ── Móvil: cada paciente es una tarjeta ─────────────────── */
+@media (max-width: 768px) {
+  .tabla-pacientes,
+  .tabla-pacientes tbody,
+  .tabla-pacientes tr,
+  .tabla-pacientes td {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .tabla-pacientes {
+    background: transparent;
+    box-shadow: none;
+    border: none;
+  }
+
+  .tabla-pacientes thead {
+    display: none;
+  }
+
+  .tabla-pacientes tr {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+    padding: 0.75rem 0.9rem;
+    margin-bottom: 0.75rem;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 0.35rem;
+  }
+
+  .tabla-pacientes td {
+    padding: 0.2rem 0 !important;
+    border: none !important;
+    font-size: 0.85rem;
+    background: transparent !important;
+  }
+
+  /* Nombre y apellido juntos como título de la tarjeta */
+  .tabla-pacientes tbody td.celda-nombre,
+  .tabla-pacientes tbody td.celda-apellido {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #0f172a;
+    width: auto;
+  }
+
+  .tabla-pacientes td.celda-apellido {
+    margin-bottom: 0.35rem;
+  }
+
+  .tabla-pacientes td[data-label]:not(.celda-nombre):not(.celda-apellido) {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .tabla-pacientes td[data-label]:not(.celda-nombre):not(.celda-apellido)::before {
+    content: attr(data-label);
+    flex: 0 0 72px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #64748b;
+    padding-top: 0.1rem;
+  }
+
+  .tabla-pacientes td.acciones-cell {
+    grid-column: 1 / -1;
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-top: 0.6rem;
+    padding-top: 0.6rem !important;
+    border-top: 1px solid #f1f5f9 !important;
+  }
+
+  .tabla-pacientes td.acciones-cell button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    min-height: 40px;
+    justify-content: center;
+    margin: 0;
+  }
+
+  .tabla-pacientes td.celda-vacia {
+    grid-column: 1 / -1;
+    text-align: center;
+  }
 }

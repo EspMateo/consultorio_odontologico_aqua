@@ -44,7 +44,7 @@ const ClockIcon = () => (
 const menuItems = [
   { id: 'inicio',             label: 'Inicio',             path: '',                   icon: <HomeIcon /> },
   { id: 'pacientes',          label: 'Pacientes',          path: 'pacientes',          icon: <PatientsIcon /> },
-  { id: 'control-financiero', label: 'Control Financiero', path: 'control-financiero', icon: <FinanceIcon /> },
+  { id: 'control-financiero', label: 'Control Financiero', corto: 'Finanzas', path: 'control-financiero', icon: <FinanceIcon /> },
   { id: 'horarios',           label: 'Horarios',           path: 'horarios',           icon: <ClockIcon /> },
 ];
 
@@ -115,8 +115,9 @@ const Dashboard = () => {
           <div className="user-avatar">{userInitial}</div>
           <span className="welcome-text">Bienvenido,</span>
           <span className="user-name">{userEmail}</span>
-          <button className="logout-button" onClick={handleLogout}>
-            Cerrar sesión
+          <button className="logout-button" onClick={handleLogout} aria-label="Cerrar sesión">
+            <span className="logout-texto">Cerrar sesión</span>
+            <span className="logout-texto-corto">Salir</span>
           </button>
         </div>
       </header>
@@ -132,7 +133,8 @@ const Dashboard = () => {
             }}
           >
             {item.icon}
-            {item.label}
+            <span className="nav-label">{item.label}</span>
+            <span className="nav-label-corto">{item.corto || item.label}</span>
           </button>
         ))}
       </nav>

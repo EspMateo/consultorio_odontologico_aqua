@@ -4,6 +4,7 @@ import dayGridPlugin from '@fullcalendar/daygrid';
 import interactionPlugin from '@fullcalendar/interaction';
 import axios from 'axios';
 import { buildApiUrl } from '../config';
+import useEsMovil from '../hooks/useEsMovil';
 import './PatientRegistration.css';
 
 const steps = [
@@ -40,6 +41,7 @@ const generateUserColors = () => {
 };
 
 const PatientRegistration = () => {
+  const esMovil = useEsMovil();
   // Función para obtener color por usuario
   const getUserColor = generateUserColors();
   
@@ -643,6 +645,7 @@ const PatientRegistration = () => {
           <FullCalendar
             plugins={[dayGridPlugin, interactionPlugin]}
             initialView="dayGridMonth"
+            height={esMovil ? 'auto' : undefined}
             headerToolbar={{
               left: 'prev,next today',
               center: 'title',

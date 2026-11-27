@@ -173,16 +173,16 @@ function TablaPacientes({ usuarioId }) {
         <tbody>
           {pacientes.length === 0 ? (
             <tr>
-              <td colSpan="6">No hay pacientes registrados.</td>
+              <td colSpan="6" className="celda-vacia">No hay pacientes registrados.</td>
             </tr>
           ) : (
             pacientes.map((p) => (
               <tr key={p.id}>
-                <td>{p.name}</td>
-                <td>{p.lastname}</td>
-                <td>{p.ci}</td>
-                <td>{p.releaseSummary}</td>
-                <td>{p.diagnosis}</td>
+                <td className="celda-nombre" data-label="Nombre">{p.name}</td>
+                <td className="celda-apellido" data-label="Apellido">{p.lastname}</td>
+                <td data-label="Cédula">{p.ci}</td>
+                <td data-label="Fecha">{p.releaseSummary}</td>
+                <td data-label="Consulta">{p.diagnosis}</td>
                 <td className="acciones-cell">
                   <button 
                     onClick={() => handleHistoriaClinica(p)}

@@ -352,7 +352,7 @@
 }
 
 /* Formulario */
-.form-section {
+.plan-tratamiento-modal .form-section {
   padding: 2rem;
   max-height: calc(90vh - 120px);
   overflow-y: auto;
@@ -726,7 +726,7 @@
     padding: 1rem;
   }
   
-  .form-section {
+  .plan-tratamiento-modal .form-section {
     padding: 1rem;
   }
   

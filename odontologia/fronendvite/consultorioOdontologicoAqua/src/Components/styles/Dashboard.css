@@ -216,3 +216,93 @@
   z-index: 9999;
   backdrop-filter: blur(4px);
 }
+
+/* ── Etiquetas cortas (solo móvil) ─────────────────────────── */
+.nav-label-corto,
+.logout-texto-corto {
+  display: none;
+}
+
+/* ── Móvil: header compacto y pestañas en barra inferior ────── */
+@media (max-width: 768px) {
+  .dashboard-header {
+    padding: 0 0.75rem;
+    padding-top: env(safe-area-inset-top);
+  }
+
+  .app-title {
+    font-size: 1rem;
+  }
+
+  .welcome-text,
+  .user-name {
+    display: none;
+  }
+
+  .user-info {
+    gap: 0.5rem;
+  }
+
+  .logout-texto {
+    display: none;
+  }
+
+  .logout-texto-corto {
+    display: inline;
+  }
+
+  .dashboard-nav {
+    top: auto;
+    bottom: 0;
+    height: calc(60px + env(safe-area-inset-bottom));
+    padding: 0 0 env(safe-area-inset-bottom);
+    border-bottom: none;
+    border-top: 1px solid #e2e8f0;
+    box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.08);
+  }
+
+  .nav-item {
+    flex: 1 1 0;
+    min-width: 0;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.2rem;
+    padding: 0 0.25rem;
+    margin-bottom: 0;
+    border-bottom: none;
+    border-top: 2px solid transparent;
+    font-size: 0.7rem;
+  }
+
+  .nav-item.active {
+    border-top-color: #0891b2;
+    border-bottom-color: transparent;
+  }
+
+  .nav-item svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .nav-label {
+    display: none;
+  }
+
+  .nav-label-corto {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .dashboard-content {
+    margin-top: 56px;
+    padding: 0.75rem 0.75rem calc(72px + env(safe-area-inset-bottom));
+    height: calc(100vh - 56px);
+    min-height: calc(100vh - 56px);
+  }
+
+  .content-section {
+    padding: 1rem;
+  }
+}

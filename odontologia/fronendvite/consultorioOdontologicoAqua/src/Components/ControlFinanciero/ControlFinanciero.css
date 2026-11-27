@@ -255,6 +255,7 @@
 
 .table-section {
   padding: 1rem 1.25rem;
+  min-width: 0; /* la tabla scrollea dentro de su contenedor sin ensanchar la grilla */
 }
 
 .table-section:first-child {
@@ -632,7 +633,7 @@
 /* ── Responsive ──────────────────────────── */
 @media (max-width: 1024px) {
   .resumen-compacto { grid-template-columns: repeat(2, 1fr); }
-  .resumen-tables { grid-template-columns: 1fr; }
+  .resumen-tables { grid-template-columns: minmax(0, 1fr); }
   .table-section:first-child { border-right: none; border-bottom: 1px solid #e2e8f0; }
 }
 
