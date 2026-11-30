@@ -4,6 +4,8 @@ import com.consultorio.odontologia.dto.CitaDTO;
 import com.consultorio.odontologia.entity.Cita;
 import com.consultorio.odontologia.service.CitaService;
 import com.consultorio.odontologia.service.DisponibilidadService;
+import com.consultorio.odontologia.service.ErrorNegocio;
+import com.consultorio.odontologia.security.SecurityUtils;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -28,6 +30,8 @@ public class CitaController {
         try {
             Cita cita = citaService.crearCita(citaDTO);
             return ResponseEntity.ok(cita);
+        } catch (ErrorNegocio e) {
+            throw e; // lo responde GlobalExceptionHandler con su mensaje
         } catch (Exception e) {
             return ResponseEntity.badRequest().build();
         }
@@ -55,9 +59,12 @@ public class CitaController {
 
     // Turnos libres de un doctor en una fecha (yyyy-MM-dd), según sus horarios de atención
     @GetMapping("/disponibles")
-    public ResponseEntity<List<String>> obtenerTurnosDisponibles(@RequestParam Long usuarioId,
-                                                                 @RequestParam LocalDate fecha) {
-        List<String> turnos = disponibilidadService.turnosLibres(usuarioId, fecha).stream()
+    // usuarioId opcional: por defecto el usuario logueado. excluirCitaId: la cita que se edita.
+    public ResponseEntity<List<String>> obtenerTurnosDisponibles(@RequestParam(required = false) Long usuarioId,
+                                                                 @RequestParam LocalDate fecha,
+                                                                 @RequestParam(required = false) Long excluirCitaId) {
+        Long doctor = usuarioId != null ? usuarioId : SecurityUtils.getUsuarioIdActual();
+        List<String> turnos = disponibilidadService.turnosLibres(doctor, fecha, 0, excluirCitaId).stream()
                 .map(LocalTime::toString)
                 .toList();
         return ResponseEntity.ok(turnos);
@@ -68,6 +75,8 @@ public class CitaController {
         try {
             Cita cita = citaService.actualizarCita(id, citaDTO);
             return ResponseEntity.ok(cita);
+        } catch (ErrorNegocio e) {
+            throw e; // lo responde GlobalExceptionHandler con su mensaje
         } catch (RuntimeException e) {
             return ResponseEntity.badRequest().build();
         }

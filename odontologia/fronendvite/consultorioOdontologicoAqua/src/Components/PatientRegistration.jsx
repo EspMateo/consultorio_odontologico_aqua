@@ -3,6 +3,7 @@ import FullCalendar from '@fullcalendar/react';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import interactionPlugin from '@fullcalendar/interaction';
 import axios from 'axios';
+import HoraTurnoSelect from './HoraTurnoSelect';
 import { buildApiUrl } from '../config';
 import useEsMovil from '../hooks/useEsMovil';
 import './PatientRegistration.css';
@@ -58,6 +59,8 @@ const esPasado = (fecha, hora) => {
   if (fecha !== hoy) return fecha < hoy;
   return Boolean(hora) && hora.slice(0, 5) < horaLocalAhora();
 };
+const mensajeBackend = (error, porDefecto) =>
+  (typeof error?.response?.data === 'string' && error.response.data) || porDefecto;
 const MSG_FECHA_PASADA = 'No se pueden agendar citas en fechas u horas que ya pasaron';
 
 const PatientRegistration = () => {
@@ -80,6 +83,9 @@ const PatientRegistration = () => {
     edad: ''
   });
   const [loading, setLoading] = useState(false);
+  // Alta de paciente: true = se lo atiende ahora (la consulta queda como cita de este momento);
+  // false = se le agenda una cita para la fecha y hora elegidas
+  const [atiendeAhora, setAtiendeAhora] = useState(true);
   const [error, setError] = useState(null);
   const [currentStep, setCurrentStep] = useState(0);
 
@@ -270,6 +276,17 @@ const PatientRegistration = () => {
     }
     
     // Validaciones del lado del cliente
+    if (!atiendeAhora) {
+      if (!formData.fecha || !formData.hora) {
+        showMessage('Elegí la fecha y un horario libre para la cita', 'error');
+        return;
+      }
+      if (esPasado(formData.fecha, formData.hora)) {
+        showMessage(MSG_FECHA_PASADA, 'error');
+        return;
+      }
+    }
+
     if (!formData.cedula || formData.cedula.length < 7) {
       showMessage('La cédula debe tener al menos 7 dígitos', 'error');
       return;
@@ -352,9 +369,37 @@ const PatientRegistration = () => {
     setError(null);
     
     try {
-      const response = await axios.post(buildApiUrl('pacientes'), formData);
-      
+      const datosPaciente = atiendeAhora
+        ? { ...formData, fecha: fechaLocalHoy(), hora: horaLocalAhora() }
+        : formData;
+      const response = await axios.post(buildApiUrl('pacientes'), datosPaciente);
+
       if (response.data) {
+        // La consulta del alta queda como cita: ahora mismo, o agendada
+        const motivoCita = formData.consulta?.trim() || 'Primera consulta';
+        let avisoCita = '';
+        try {
+          if (atiendeAhora) {
+            await axios.post(
+              buildApiUrl(`historia-clinica/paciente/${response.data.id}/consulta-sin-turno`),
+              { motivo: motivoCita }
+            );
+            avisoCita = ' y su consulta de hoy quedó registrada';
+          } else {
+            await axios.post(buildApiUrl('citas'), {
+              paciente: { id: response.data.id },
+              fecha: formData.fecha,
+              hora: formData.hora,
+              motivo: motivoCita,
+              usuarioId: parseInt(localStorage.getItem('userId')),
+            });
+            avisoCita = ` con cita el ${formData.fecha.split('-').reverse().join('/')} a las ${formData.hora}`;
+          }
+          fetchAppointments();
+        } catch (errorCita) {
+          avisoCita = `, pero no se pudo crear la cita: ${mensajeBackend(errorCita, 'error desconocido')}`;
+        }
+
         // Limpiar el formulario después de un registro exitoso
         setFormData({
           nombre: '',
@@ -372,7 +417,7 @@ const PatientRegistration = () => {
         // Limpiar estados de validación
         setCedulaDuplicada(false);
         setPacienteExistente(null);
-        showMessage('Paciente registrado exitosamente');
+        showMessage(`Paciente registrado${avisoCita}`, avisoCita.includes('no se pudo') ? 'error' : 'success');
         
         // Actualizar la lista de pacientes inmediatamente
         await fetchPacientes();
@@ -448,7 +493,7 @@ const PatientRegistration = () => {
       
          } catch (error) {
        // Mostrar mensaje de error dentro del modal
-       setModalMessage('Error al crear la cita. Por favor, intente nuevamente.');
+       setModalMessage(mensajeBackend(error, 'Error al crear la cita. Por favor, intente nuevamente.'));
        setModalMessageType('error');
      }
   };
@@ -521,7 +566,7 @@ const PatientRegistration = () => {
       
          } catch (error) {
        // Mostrar mensaje de error dentro del modal
-       setModalMessage('Error al actualizar la cita. Por favor, intente nuevamente.');
+       setModalMessage(mensajeBackend(error, 'Error al actualizar la cita. Por favor, intente nuevamente.'));
        setModalMessageType('error');
      }
   };
@@ -862,14 +907,36 @@ const PatientRegistration = () => {
             <div className="patient-form-section">
               <h3 className="patient-form-section-title">Información de la Consulta</h3>
               <div className="patient-form-row">
-                <div className="patient-form-group">
-                  <label className="patient-form-label">Fecha</label>
-                  <input type="date" name="fecha" value={formData.fecha} onChange={handleChange} className="patient-form-input" required />
+                <div className="patient-form-group patient-form-ahora">
+                  <label className="patient-form-checkbox">
+                    <input
+                      type="checkbox"
+                      checked={atiendeAhora}
+                      onChange={(e) => setAtiendeAhora(e.target.checked)}
+                    />
+                    Se atiende ahora
+                  </label>
+                  <small className="patient-form-ayuda">
+                    {atiendeAhora
+                      ? 'La consulta queda registrada como cita de hoy.'
+                      : 'Se agenda una cita para la fecha y hora elegidas.'}
+                  </small>
                 </div>
-                <div className="patient-form-group">
-                  <label className="patient-form-label">Hora</label>
-                  <input type="time" name="hora" value={formData.hora} onChange={handleChange} className="patient-form-input" required />
-                </div>
+                {!atiendeAhora && (
+                  <>
+                    <div className="patient-form-group">
+                      <label className="patient-form-label">Fecha</label>
+                      <input type="date" name="fecha" value={formData.fecha} min={fechaLocalHoy()}
+                        onChange={(e) => { handleChange(e); setFormData((prev) => ({ ...prev, hora: '' })); }}
+                        className="patient-form-input" required />
+                    </div>
+                    <div className="patient-form-group">
+                      <label className="patient-form-label">Hora</label>
+                      <HoraTurnoSelect fecha={formData.fecha} value={formData.hora} onChange={handleChange}
+                        className="patient-form-input" required />
+                    </div>
+                  </>
+                )}
                 <div className="patient-form-group">
                   <label className="patient-form-label">Tipo de Consulta</label>
                   <select name="tipoConsulta" value={formData.tipoConsulta} onChange={handleChange} className="patient-form-input" required>
@@ -962,11 +1029,9 @@ const PatientRegistration = () => {
                 </div>
                 <div className="form-group">
                   <label>Hora:</label>
-                  <input
-                    type="time"
-                    name="hora"
+                  <HoraTurnoSelect
+                    fecha={agendaFormData.fecha}
                     value={agendaFormData.hora}
-                    min={agendaFormData.fecha === fechaLocalHoy() ? horaLocalAhora() : undefined}
                     onChange={handleAgendaChange}
                     required
                   />
@@ -1075,11 +1140,11 @@ const PatientRegistration = () => {
                 </div>
                 <div className="form-group">
                   <label>Hora:</label>
-                  <input
-                    type="time"
-                    name="hora"
+                  <HoraTurnoSelect
+                    fecha={editFormData.fecha}
                     value={editFormData.hora}
                     onChange={handleEditChange}
+                    excluirCitaId={citaToEdit?.id}
                     required
                   />
                 </div>

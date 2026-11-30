@@ -995,3 +995,24 @@
 .calendar-container .fc .fc-day-past .fc-daygrid-day-number {
   color: #94a3b8;
 }
+
+/* Alta de paciente: "Se atiende ahora" */
+.patient-form-ahora {
+  justify-content: center;
+}
+.patient-form-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.patient-form-checkbox input {
+  width: 18px;
+  height: 18px;
+}
+.patient-form-ayuda {
+  color: #64748b;
+  font-size: 0.8rem;
+  margin-top: 4px;
+}

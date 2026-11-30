@@ -82,7 +82,7 @@ public class HistoriaClinicaService {
      * Paciente atendido sin turno: crea una cita para ahora, así la historia
      * queda ligada a una consulta y aparece en la agenda.
      */
-    public ConsultaHistoriaDTO crearConsultaSinTurno(Long pacienteId) {
+    public ConsultaHistoriaDTO crearConsultaSinTurno(Long pacienteId, String motivo) {
         Paciente paciente = pacienteRepository.findById(pacienteId)
                 .orElseThrow(() -> new IllegalArgumentException("El paciente no existe"));
         LocalDateTime ahora = ahora();
@@ -90,7 +90,7 @@ public class HistoriaClinicaService {
         cita.setPaciente(paciente);
         cita.setFecha(ahora.toLocalDate());
         cita.setHora(ahora.toLocalTime().truncatedTo(ChronoUnit.MINUTES));
-        cita.setMotivo("Atención sin turno");
+        cita.setMotivo(motivo != null && !motivo.isBlank() ? motivo.trim() : "Atención sin turno");
         cita.setOrigen(OrigenCita.APP);
         Long usuarioIdActual = SecurityUtils.getUsuarioIdActual();
         if (usuarioIdActual != null) {

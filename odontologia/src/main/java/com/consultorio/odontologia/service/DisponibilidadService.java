@@ -47,7 +47,16 @@ public class DisponibilidadService {
     }
 
     public List<LocalTime> turnosLibres(Long usuarioId, LocalDate fecha) {
-        LocalDateTime limite = ahora().plusMinutes(anticipacionMinutos);
+        return turnosLibres(usuarioId, fecha, anticipacionMinutos, null);
+    }
+
+    /**
+     * Turnos libres de la agenda. anticipacion: minutos desde ahora que ya no se
+     * ofrecen (el bot usa un margen; la app, 0). excluirCitaId: la cita que se está
+     * editando no ocupa su propio turno.
+     */
+    public List<LocalTime> turnosLibres(Long usuarioId, LocalDate fecha, int anticipacion, Long excluirCitaId) {
+        LocalDateTime limite = ahora().plusMinutes(anticipacion);
         if (fecha.isBefore(limite.toLocalDate())) {
             return List.of();
         }
@@ -56,7 +65,9 @@ public class DisponibilidadService {
         if (horarios.isEmpty()) {
             return List.of();
         }
-        List<Cita> citas = citaRepository.findByUsuarioIdAndFecha(usuarioId, fecha);
+        List<Cita> citas = citaRepository.findByUsuarioIdAndFecha(usuarioId, fecha).stream()
+                .filter(c -> excluirCitaId == null || !c.getId().equals(excluirCitaId))
+                .toList();
 
         TreeSet<LocalTime> libres = new TreeSet<>();
         for (HorarioAtencion horario : horarios) {
@@ -93,6 +104,22 @@ public class DisponibilidadService {
         }
         return fechas;
     }
+
+    /**
+     * true si una cita a esa hora pisa otra del mismo doctor ese día. Cada cita
+     * ocupa la duración del turno de sus horarios de atención (30 min si no tiene).
+     */
+    public boolean haySuperposicion(Long usuarioId, LocalDate fecha, LocalTime hora, Long excluirCitaId) {
+        int duracion = horarioRepository.findByUsuarioIdAndDiaSemana(usuarioId, fecha.getDayOfWeek()).stream()
+                .map(HorarioAtencion::getDuracionMinutos)
+                .findFirst().orElse(DURACION_POR_DEFECTO);
+        List<Cita> citas = citaRepository.findByUsuarioIdAndFecha(usuarioId, fecha).stream()
+                .filter(c -> excluirCitaId == null || !c.getId().equals(excluirCitaId))
+                .toList();
+        return seSuperpone(hora, duracion, citas);
+    }
+
+    private static final int DURACION_POR_DEFECTO = 30;
 
     // Las citas no guardan duración: se asume que ocupan lo mismo que un turno de la franja
     private boolean seSuperpone(LocalTime turno, int duracion, List<Cita> citas) {

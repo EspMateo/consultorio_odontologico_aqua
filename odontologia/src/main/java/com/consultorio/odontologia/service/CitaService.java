@@ -37,6 +37,11 @@ public class CitaService {
     @Autowired
     private HistoriaClinicaRepository historiaClinicaRepository;
 
+    @Autowired
+    private DisponibilidadService disponibilidadService;
+
+    private static final String MSG_OCUPADO = "Ese horario ya está ocupado por otra cita. Elegí otro turno.";
+
     @Value("${app.zona-horaria:America/Montevideo}")
     private String zonaHoraria;
 
@@ -59,6 +64,9 @@ public class CitaService {
         LocalTime hora = LocalTime.parse(citaDTO.getHora());
         if (esPasado(fecha, hora)) {
             throw new ErrorNegocio(HttpStatus.BAD_REQUEST, MSG_FECHA_PASADA);
+        }
+        if (disponibilidadService.haySuperposicion(usuario.getId(), fecha, hora, null)) {
+            throw new ErrorNegocio(HttpStatus.CONFLICT, MSG_OCUPADO);
         }
 
         Cita cita = new Cita();
@@ -115,6 +123,9 @@ public class CitaService {
         boolean movida = !fecha.equals(cita.getFecha()) || !hora.withSecond(0).withNano(0).equals(cita.getHora().withSecond(0).withNano(0));
         if (movida && esPasado(fecha, hora)) {
             throw new ErrorNegocio(HttpStatus.BAD_REQUEST, MSG_FECHA_PASADA);
+        }
+        if (movida && disponibilidadService.haySuperposicion(usuario.getId(), fecha, hora, id)) {
+            throw new ErrorNegocio(HttpStatus.CONFLICT, MSG_OCUPADO);
         }
 
         cita.setPaciente(paciente);

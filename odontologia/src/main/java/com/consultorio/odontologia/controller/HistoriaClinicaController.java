@@ -131,9 +131,11 @@ public class HistoriaClinicaController {
 
     // Paciente atendido sin turno: crea una cita para ahora
     @PostMapping("/paciente/{pacienteId}/consulta-sin-turno")
-    public ResponseEntity<?> crearConsultaSinTurno(@PathVariable Long pacienteId) {
+    public ResponseEntity<?> crearConsultaSinTurno(@PathVariable Long pacienteId,
+                                                   @RequestBody(required = false) Map<String, String> body) {
         try {
-            return ResponseEntity.ok(historiaClinicaService.crearConsultaSinTurno(pacienteId));
+            String motivo = body != null ? body.get("motivo") : null;
+            return ResponseEntity.ok(historiaClinicaService.crearConsultaSinTurno(pacienteId, motivo));
         } catch (Exception e) {
             Map<String, String> error = new HashMap<>();
             error.put("error", e.getMessage());
