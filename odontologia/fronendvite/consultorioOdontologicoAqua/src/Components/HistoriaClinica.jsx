@@ -22,6 +22,20 @@ const irASeccion = (id) => {
   document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 };
 
+
+// "2026-11-30" -> "30/11/2026". new Date("2026-11-30") la toma como UTC y en
+// Uruguay muestra el día anterior; por eso se arma a mano.
+const formatearFecha = (fecha) => {
+  const [a, m, d] = String(fecha).slice(0, 10).split('-');
+  return `${d}/${m}/${a}`;
+};
+
+const fechaLocalHoy = () => {
+  const d = new Date();
+  const dos = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())}`;
+};
+
 const HistoriaClinica = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -166,7 +180,12 @@ const HistoriaClinica = () => {
   const cargarFechasDisponibles = async () => {
     try {
       const response = await axios.get(buildApiUrl(`historia-clinica/paciente/${pacienteSeleccionado.id}/fechas`));
-      setFechasDisponibles(response.data);
+      const fechas = Array.isArray(response.data) ? response.data : [];
+      setFechasDisponibles(fechas);
+      // Abrir la más reciente (vienen ordenadas de la más nueva a la más vieja)
+      if (fechas.length > 0) {
+        setFechaSeleccionada((actual) => actual || fechas[0]);
+      }
       clearMessage();
     } catch (error) {
       const errorMsg = error.response?.data?.error || error.message || 'Error al cargar fechas disponibles';
@@ -482,7 +501,7 @@ const HistoriaClinica = () => {
       
       // Si no hay fecha seleccionada, seleccionar la fecha actual
       if (!fechaSeleccionada) {
-        const today = new Date().toISOString().split('T')[0];
+        const today = fechaLocalHoy();
         setFechaSeleccionada(today);
       }
       
@@ -625,16 +644,22 @@ const HistoriaClinica = () => {
             )}
 
             <div className="form-group">
-              <label>Fechas Disponibles:</label>
+              <label>Historias anteriores:</label>
               <select 
                 value={fechaSeleccionada} 
-                onChange={(e) => setFechaSeleccionada(e.target.value)}
+                onChange={(e) => {
+                  const fecha = e.target.value;
+                  setFechaSeleccionada(fecha);
+                  if (!fecha) limpiarDatos(); // "Nueva historia": formulario en blanco
+                }}
                 className="form-select"
               >
-                <option value="">Seleccionar fecha</option>
-                {fechasDisponibles.map(fecha => (
+                <option value="">
+                  {fechasDisponibles.length > 0 ? 'Nueva historia (en blanco)' : 'Sin historias guardadas'}
+                </option>
+                {fechasDisponibles.map((fecha, i) => (
                   <option key={fecha} value={fecha}>
-                    {new Date(fecha).toLocaleDateString()}
+                    {formatearFecha(fecha)}{i === 0 ? ' (la más reciente)' : ''}
                   </option>
                 ))}
               </select>
