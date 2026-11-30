@@ -31,7 +31,7 @@ public class Usuario {
     // se devuelve en las respuestas, para no filtrar la contraseña.
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     @NotBlank(message = "La contraseña es obligatoria")
-    @Size(min = 6, message = "La contraseña debe tener al menos 6 caracteres")
+    @Size(min = 5, message = "La contraseña debe tener al menos 5 caracteres")
     private String password;
 
     @NotBlank(message = "El nombre es obligatorio")

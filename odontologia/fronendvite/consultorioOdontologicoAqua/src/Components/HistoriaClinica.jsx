@@ -6,6 +6,22 @@ import './styles/HistoriaClinica.css';
 import PlanTratamiento from './PlanTratamiento';
 import DiagnosticoPronostico from './DiagnosticoPronostico';
 
+
+// Secciones del formulario, en orden, para la barra de navegación
+const SECCIONES_HC = [
+  { id: 'hc-motivo', titulo: 'Motivo' },
+  { id: 'hc-antecedentes', titulo: 'Antecedentes' },
+  { id: 'hc-higiene', titulo: 'Higiene' },
+  { id: 'hc-consumo', titulo: 'Hábitos' },
+  { id: 'hc-apreciacion', titulo: 'Apreciación' },
+  { id: 'hc-regional', titulo: 'Examen regional' },
+  { id: 'hc-local', titulo: 'Examen local' },
+];
+
+const irASeccion = (id) => {
+  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
+
 const HistoriaClinica = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -416,6 +432,13 @@ const HistoriaClinica = () => {
       return;
     }
 
+    if (!formData.antecedentesFamiliares?.trim()) {
+      showMessage('Los antecedentes son obligatorios. Si no tiene, escriba "Sin antecedentes".', 'error');
+      irASeccion('hc-antecedentes');
+      document.getElementById('hc-antecedentes-texto')?.focus({ preventScroll: true });
+      return;
+    }
+
     setLoading(true);
     try {
       const historiaClinicaData = {
@@ -479,6 +502,13 @@ const HistoriaClinica = () => {
   const handleModificar = async () => {
     if (!historiaActual) {
       showMessage('No hay datos para modificar', 'error');
+      return;
+    }
+
+    if (!formData.antecedentesFamiliares?.trim()) {
+      showMessage('Los antecedentes son obligatorios. Si no tiene, escriba "Sin antecedentes".', 'error');
+      irASeccion('hc-antecedentes');
+      document.getElementById('hc-antecedentes-texto')?.focus({ preventScroll: true });
       return;
     }
 
@@ -631,8 +661,18 @@ const HistoriaClinica = () => {
             </div>
           )}
 
+
+          {/* Navegación entre secciones */}
+          <nav className="hc-secciones-nav" aria-label="Secciones de la historia clínica">
+            {SECCIONES_HC.map(({ id, titulo }) => (
+              <button key={id} type="button" className="hc-secciones-btn" onClick={() => irASeccion(id)}>
+                {titulo}
+              </button>
+            ))}
+          </nav>
+
           {/* Información Personal */}
-          <div className="section">
+          <div className="section" id="hc-motivo">
             <h3>Información Personal</h3>
             <div className="form-group">
               <label>Motivo de consulta:</label>
@@ -646,131 +686,9 @@ const HistoriaClinica = () => {
             </div>
           </div>
 
-          {/* Hábitos */}
-          <div className="section">
-            <h3>Hábitos de Higiene</h3>
-            <div className="form-row">
-              <div className="form-group">
-                <label>Cepillado dental (veces por día):</label>
-                <input
-                  type="number"
-                  value={formData.cepilladoDental}
-                  onChange={(e) => handleInputChange('cepilladoDental', e.target.value)}
-                  min="0"
-                  className="form-input"
-                />
-              </div>
-              <div className="form-group">
-                <label>Cepillado de encías (veces por día):</label>
-                <input
-                  type="number"
-                  value={formData.cepilladoEncias}
-                  onChange={(e) => handleInputChange('cepilladoEncias', e.target.value)}
-                  min="0"
-                  className="form-input"
-                />
-              </div>
-              <div className="form-group">
-                <label>Cepillado lingual (veces por día):</label>
-                <input
-                  type="number"
-                  value={formData.cepilladoLingual}
-                  onChange={(e) => handleInputChange('cepilladoLingual', e.target.value)}
-                  min="0"
-                  className="form-input"
-                />
-              </div>
-            </div>
-            
-            <div className="checkbox-group">
-              <label className="checkbox-label">
-                <input
-                  type="checkbox"
-                  checked={formData.usaHiloDental}
-                  onChange={handleCheckboxChange('usaHiloDental')}
-                />
-                Usa Hilo dental
-              </label>
-              <label className="checkbox-label">
-                <input
-                  type="checkbox"
-                  checked={formData.higieneProtesica}
-                  onChange={handleCheckboxChange('higieneProtesica')}
-                />
-                Higiene protésica
-              </label>
-            </div>
-
-            <div className="form-group">
-              <label>Observaciones Higiénicas:</label>
-              <textarea
-                value={formData.observacionesHigienicas}
-                onChange={(e) => handleInputChange('observacionesHigienicas', e.target.value)}
-                placeholder="Campo para observaciones de higiene"
-                rows="3"
-                className="form-textarea"
-              />
-            </div>
-          </div>
-
-          {/* Hábitos y Consumo */}
-          <div className="section">
-            <h3>Hábitos y Consumo</h3>
-            <div className="checkbox-group">
-              <label className="checkbox-label">
-                <input
-                  type="checkbox"
-                  checked={formData.fumador}
-                  onChange={handleCheckboxChange('fumador')}
-                />
-                Fumador
-              </label>
-              <label className="checkbox-label">
-                <input
-                  type="checkbox"
-                  checked={formData.consumeCafe}
-                  onChange={handleCheckboxChange('consumeCafe')}
-                />
-                Consume café
-              </label>
-              <label className="checkbox-label">
-                <input
-                  type="checkbox"
-                  checked={formData.consumeTe}
-                  onChange={handleCheckboxChange('consumeTe')}
-                />
-                Consume té
-              </label>
-              <label className="checkbox-label">
-                <input
-                  type="checkbox"
-                  checked={formData.consumeMate}
-                  onChange={handleCheckboxChange('consumeMate')}
-                />
-                Consume mate
-              </label>
-              <label className="checkbox-label">
-                <input
-                  type="checkbox"
-                  checked={formData.consumeAlcohol}
-                  onChange={handleCheckboxChange('consumeAlcohol')}
-                />
-                Consume alcohol
-              </label>
-              <label className="checkbox-label">
-                <input
-                  type="checkbox"
-                  checked={formData.consumeDrogas}
-                  onChange={handleCheckboxChange('consumeDrogas')}
-                />
-                Consume drogas
-              </label>
-            </div>
-          </div>
-
           {/* Antecedentes Médicos */}
-          <div className="section">
-            <h3>Antecedentes Médicos y Familiares</h3>
+          <div className="section" id="hc-antecedentes">
+            <h3>Antecedentes <span className="campo-obligatorio">*</span></h3>
             
             <div className="checkbox-group">
               <label className="checkbox-label">
@@ -922,19 +840,143 @@ const HistoriaClinica = () => {
             )}
 
             <div className="form-group">
-              <label>Antecedentes Familiares:</label>
+              <label htmlFor="hc-antecedentes-texto">Antecedentes (obligatorio):</label>
               <textarea
+                id="hc-antecedentes-texto"
+                required
                 value={formData.antecedentesFamiliares}
                 onChange={(e) => handleInputChange('antecedentesFamiliares', e.target.value)}
-                placeholder="Describa los antecedentes familiares relevantes"
+                placeholder="Antecedentes médicos, familiares, quirúrgicos, etc. Si no tiene, escriba &quot;Sin antecedentes&quot;"
                 rows="3"
                 className="form-textarea"
               />
             </div>
           </div>
 
+          {/* Hábitos */}
+          <div className="section" id="hc-higiene">
+            <h3>Hábitos de Higiene</h3>
+            <div className="form-row">
+              <div className="form-group">
+                <label>Cepillado dental (veces por día):</label>
+                <input
+                  type="number"
+                  value={formData.cepilladoDental}
+                  onChange={(e) => handleInputChange('cepilladoDental', e.target.value)}
+                  min="0"
+                  className="form-input"
+                />
+              </div>
+              <div className="form-group">
+                <label>Cepillado de encías (veces por día):</label>
+                <input
+                  type="number"
+                  value={formData.cepilladoEncias}
+                  onChange={(e) => handleInputChange('cepilladoEncias', e.target.value)}
+                  min="0"
+                  className="form-input"
+                />
+              </div>
+              <div className="form-group">
+                <label>Cepillado lingual (veces por día):</label>
+                <input
+                  type="number"
+                  value={formData.cepilladoLingual}
+                  onChange={(e) => handleInputChange('cepilladoLingual', e.target.value)}
+                  min="0"
+                  className="form-input"
+                />
+              </div>
+            </div>
+            
+            <div className="checkbox-group">
+              <label className="checkbox-label">
+                <input
+                  type="checkbox"
+                  checked={formData.usaHiloDental}
+                  onChange={handleCheckboxChange('usaHiloDental')}
+                />
+                Usa Hilo dental
+              </label>
+              <label className="checkbox-label">
+                <input
+                  type="checkbox"
+                  checked={formData.higieneProtesica}
+                  onChange={handleCheckboxChange('higieneProtesica')}
+                />
+                Higiene protésica
+              </label>
+            </div>
+
+            <div className="form-group">
+              <label>Observaciones Higiénicas:</label>
+              <textarea
+                value={formData.observacionesHigienicas}
+                onChange={(e) => handleInputChange('observacionesHigienicas', e.target.value)}
+                placeholder="Campo para observaciones de higiene"
+                rows="3"
+                className="form-textarea"
+              />
+            </div>
+          </div>
+
+          {/* Hábitos y Consumo */}
+          <div className="section" id="hc-consumo">
+            <h3>Hábitos y Consumo</h3>
+            <div className="checkbox-group">
+              <label className="checkbox-label">
+                <input
+                  type="checkbox"
+                  checked={formData.fumador}
+                  onChange={handleCheckboxChange('fumador')}
+                />
+                Fumador
+              </label>
+              <label className="checkbox-label">
+                <input
+                  type="checkbox"
+                  checked={formData.consumeCafe}
+                  onChange={handleCheckboxChange('consumeCafe')}
+                />
+                Consume café
+              </label>
+              <label className="checkbox-label">
+                <input
+                  type="checkbox"
+                  checked={formData.consumeTe}
+                  onChange={handleCheckboxChange('consumeTe')}
+                />
+                Consume té
+              </label>
+              <label className="checkbox-label">
+                <input
+                  type="checkbox"
+                  checked={formData.consumeMate}
+                  onChange={handleCheckboxChange('consumeMate')}
+                />
+                Consume mate
+              </label>
+              <label className="checkbox-label">
+                <input
+                  type="checkbox"
+                  checked={formData.consumeAlcohol}
+                  onChange={handleCheckboxChange('consumeAlcohol')}
+                />
+                Consume alcohol
+              </label>
+              <label className="checkbox-label">
+                <input
+                  type="checkbox"
+                  checked={formData.consumeDrogas}
+                  onChange={handleCheckboxChange('consumeDrogas')}
+                />
+                Consume drogas
+              </label>
+            </div>
+          </div>
+
           {/* Apreciación General */}
-          <div className="section">
+          <div className="section" id="hc-apreciacion">
             <h3>Apreciación General</h3>
             <div className="checkbox-group">
               <label className="checkbox-label">
@@ -983,7 +1025,7 @@ const HistoriaClinica = () => {
           </div>
 
           {/* Examen Regional */}
-          <div className="section">
+          <div className="section" id="hc-regional">
             <h3>Examen Regional</h3>
             <div className="checkbox-group">
               <label className="checkbox-label">
@@ -1080,7 +1122,7 @@ const HistoriaClinica = () => {
           </div>
 
           {/* Examen Local */}
-          <div className="section">
+          <div className="section" id="hc-local">
             <h3>Examen Local</h3>
             
             {/* Continente */}

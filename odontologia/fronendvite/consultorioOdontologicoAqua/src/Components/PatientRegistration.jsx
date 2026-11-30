@@ -40,6 +40,26 @@ const generateUserColors = () => {
   };
 };
 
+
+// Fecha y hora locales (no UTC: toISOString adelanta el día a la noche en Uruguay)
+const dos = (n) => String(n).padStart(2, '0');
+const fechaLocalHoy = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())}`;
+};
+const horaLocalAhora = () => {
+  const d = new Date();
+  return `${dos(d.getHours())}:${dos(d.getMinutes())}`;
+};
+// true si la fecha (y hora, si viene) ya pasó
+const esPasado = (fecha, hora) => {
+  if (!fecha) return false;
+  const hoy = fechaLocalHoy();
+  if (fecha !== hoy) return fecha < hoy;
+  return Boolean(hora) && hora.slice(0, 5) < horaLocalAhora();
+};
+const MSG_FECHA_PASADA = 'No se pueden agendar citas en fechas u horas que ya pasaron';
+
 const PatientRegistration = () => {
   const esMovil = useEsMovil();
   // Función para obtener color por usuario
@@ -126,7 +146,7 @@ const PatientRegistration = () => {
 
   useEffect(() => {
     // Actualizar citas de hoy cuando cambien los eventos
-    const hoy = new Date().toISOString().split('T')[0];
+    const hoy = fechaLocalHoy();
     const citasHoyFiltradas = events.filter(event => {
       const eventDate = event.start.split('T')[0];
       return eventDate === hoy;
@@ -211,7 +231,7 @@ const PatientRegistration = () => {
     setModalMessage(null); // Limpiar mensajes anteriores del modal
     setAgendaFormData(prev => ({
       ...prev,
-      fecha: selectedDate || new Date().toISOString().split('T')[0]
+      fecha: selectedDate && !esPasado(selectedDate) ? selectedDate : fechaLocalHoy()
     }));
   };
 
@@ -379,6 +399,10 @@ const PatientRegistration = () => {
 
   const handleAgendaSubmit = async (e) => {
     e.preventDefault();
+    if (esPasado(agendaFormData.fecha, agendaFormData.hora)) {
+      setModalMessage(MSG_FECHA_PASADA);
+      return;
+    }
     try {
       const userId = localStorage.getItem('userId');
       const selectedPaciente = Array.isArray(pacientes) ? pacientes.find(p => p.id === parseInt(agendaFormData.pacienteId)) : null;
@@ -443,6 +467,14 @@ const PatientRegistration = () => {
 
   const handleEditSubmit = async (e) => {
     e.preventDefault();
+    // Una cita pasada se puede corregir (motivo, paciente) sin moverla,
+    // pero no se puede mover a un momento que ya pasó
+    const movida = editFormData.fecha !== citaToEdit?.start.split('T')[0]
+      || editFormData.hora?.slice(0, 5) !== citaToEdit?.start.split('T')[1]?.slice(0, 5);
+    if (movida && esPasado(editFormData.fecha, editFormData.hora)) {
+      setModalMessage(MSG_FECHA_PASADA);
+      return;
+    }
     try {
       const userId = localStorage.getItem('userId');
       const selectedPaciente = Array.isArray(pacientes) ? pacientes.find(p => p.id === parseInt(editFormData.pacienteId)) : null;
@@ -923,6 +955,7 @@ const PatientRegistration = () => {
                     type="date"
                     name="fecha"
                     value={agendaFormData.fecha}
+                    min={fechaLocalHoy()}
                     onChange={handleAgendaChange}
                     required
                   />
@@ -933,6 +966,7 @@ const PatientRegistration = () => {
                     type="time"
                     name="hora"
                     value={agendaFormData.hora}
+                    min={agendaFormData.fecha === fechaLocalHoy() ? horaLocalAhora() : undefined}
                     onChange={handleAgendaChange}
                     required
                   />
@@ -977,7 +1011,7 @@ const PatientRegistration = () => {
                     setModalMessage(null);
                     setAgendaFormData({
                       pacienteId: '',
-                      fecha: selectedDate || new Date().toISOString().split('T')[0],
+                      fecha: selectedDate && !esPasado(selectedDate) ? selectedDate : fechaLocalHoy(),
                       hora: '',
                       motivo: ''
                     });
@@ -1146,6 +1180,7 @@ const PatientRegistration = () => {
               <p>No hay citas programadas para este día.</p>
             )}
             <div className="modal-actions">
+              {!esPasado(selectedDate) && (
               <button 
                 type="button" 
                 className="btn-primary"
@@ -1157,6 +1192,7 @@ const PatientRegistration = () => {
               >
                 Agendar Nueva Cita
               </button>
+              )}
               <button 
                 type="button" 
                 className="btn-secondary" 

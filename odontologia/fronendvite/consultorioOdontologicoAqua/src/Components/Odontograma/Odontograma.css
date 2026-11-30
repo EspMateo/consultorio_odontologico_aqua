@@ -289,3 +289,18 @@
   .acciones-buttons { flex-direction: column; align-items: center; }
   .acciones-panel button { width: 100%; max-width: 220px; }
 }
+
+/* La librería recorta la grilla de dientes (overflow: hidden): en pantallas
+   angostas se corta a la derecha. Dejamos deslizarla con el dedo. */
+.odontograma-shell-wrapper .chart {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+
+@media (max-width: 768px) {
+  .odontograma-shell-wrapper .perio-fullgrid-row-label {
+    padding: 4px 6px;
+    font-size: 10px;
+  }
+}

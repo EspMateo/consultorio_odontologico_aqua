@@ -987,3 +987,11 @@
     min-height: 44px !important;
   }
 }
+
+/* Días que ya pasaron: se pueden ver sus citas pero no agendar */
+.calendar-container .fc .fc-day-past:not(.fc-col-header-cell) {
+  background: #f1f5f9;
+}
+.calendar-container .fc .fc-day-past .fc-daygrid-day-number {
+  color: #94a3b8;
+}

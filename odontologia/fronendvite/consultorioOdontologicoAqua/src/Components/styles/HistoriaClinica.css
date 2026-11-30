@@ -484,3 +484,55 @@
   .section { padding: 0.75rem; }
   .checkbox-group { grid-template-columns: 1fr; }
 }
+
+/* ── Barra para saltar entre secciones ───────────────── */
+.hc-secciones-nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  padding: 10px 4px;
+  margin: 0 0 12px;
+  background: rgba(247, 250, 253, 0.96);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid #e2e8f0;
+}
+.hc-secciones-nav::-webkit-scrollbar { display: none; }
+
+.hc-secciones-btn {
+  flex: 0 0 auto;
+  padding: 6px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  background: #fff;
+  color: #334155;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.hc-secciones-btn:hover,
+.hc-secciones-btn:focus-visible {
+  border-color: #1e88e5;
+  color: #1e88e5;
+  outline: none;
+}
+
+/* Que el título de la sección no quede tapado por la barra al saltar */
+.historia-form-section .section[id] {
+  scroll-margin-top: 64px;
+}
+
+.campo-obligatorio {
+  color: #e53935;
+}
+
+/* overflow: hidden crea un contenedor de scroll y rompe el sticky de la barra;
+   clip recorta igual pero deja que la barra quede fija */
+.historia-clinica-content {
+  overflow: clip;
+}

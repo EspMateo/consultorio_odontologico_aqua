@@ -10,9 +10,13 @@ import com.consultorio.odontologia.repository.UsuarioRepository;
 import com.consultorio.odontologia.security.SecurityUtils;
 import com.consultorio.odontologia.service.util.DTOConverter;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.time.LocalTime;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -29,6 +33,15 @@ public class CitaService {
     @Autowired
     private UsuarioRepository usuarioRepository;
 
+    @Value("${app.zona-horaria:America/Montevideo}")
+    private String zonaHoraria;
+
+    private static final String MSG_FECHA_PASADA = "No se pueden agendar citas en fechas u horas que ya pasaron";
+
+    private boolean esPasado(LocalDate fecha, LocalTime hora) {
+        return LocalDateTime.of(fecha, hora).isBefore(LocalDateTime.now(ZoneId.of(zonaHoraria)));
+    }
+
     public Cita crearCita(CitaDTO citaDTO) {
         Paciente paciente = pacienteRepository.findById(citaDTO.getPaciente().getId())
                 .orElseThrow(() -> new RuntimeException("Paciente no encontrado"));
@@ -38,10 +51,16 @@ public class CitaService {
         Usuario usuario = usuarioRepository.findById(usuarioIdActual)
                 .orElseThrow(() -> new RuntimeException("Usuario autenticado no encontrado"));
 
+        LocalDate fecha = LocalDate.parse(citaDTO.getFecha());
+        LocalTime hora = LocalTime.parse(citaDTO.getHora());
+        if (esPasado(fecha, hora)) {
+            throw new ErrorNegocio(HttpStatus.BAD_REQUEST, MSG_FECHA_PASADA);
+        }
+
         Cita cita = new Cita();
         cita.setPaciente(paciente);
-        cita.setFecha(LocalDate.parse(citaDTO.getFecha()));
-        cita.setHora(LocalTime.parse(citaDTO.getHora()));
+        cita.setFecha(fecha);
+        cita.setHora(hora);
         cita.setMotivo(citaDTO.getMotivo());
         cita.setUsuario(usuario);
 
@@ -81,9 +100,17 @@ public class CitaService {
         Usuario usuario = usuarioRepository.findById(usuarioIdActual)
                 .orElseThrow(() -> new RuntimeException("Usuario autenticado no encontrado"));
 
+        // Una cita pasada se puede corregir sin moverla, pero no moverla al pasado
+        LocalDate fecha = LocalDate.parse(citaDTO.getFecha());
+        LocalTime hora = LocalTime.parse(citaDTO.getHora());
+        boolean movida = !fecha.equals(cita.getFecha()) || !hora.withSecond(0).withNano(0).equals(cita.getHora().withSecond(0).withNano(0));
+        if (movida && esPasado(fecha, hora)) {
+            throw new ErrorNegocio(HttpStatus.BAD_REQUEST, MSG_FECHA_PASADA);
+        }
+
         cita.setPaciente(paciente);
-        cita.setFecha(LocalDate.parse(citaDTO.getFecha()));
-        cita.setHora(LocalTime.parse(citaDTO.getHora()));
+        cita.setFecha(fecha);
+        cita.setHora(hora);
         cita.setMotivo(citaDTO.getMotivo());
         cita.setUsuario(usuario);
 

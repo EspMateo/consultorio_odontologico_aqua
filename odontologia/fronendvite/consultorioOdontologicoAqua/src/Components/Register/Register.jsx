@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { buildApiUrl } from '../../config';
 import Loader from '../Loader';
+import PasswordInput from '../PasswordInput';
 import '../styles/Register.css';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -53,8 +54,8 @@ function Register() {
     if (!EMAIL_REGEX.test(form.email.trim())) {
       return 'Formato de email inválido';
     }
-    if (form.password.length < 8) {
-      return 'La contraseña debe tener al menos 8 caracteres';
+    if (form.password.length < 5) {
+      return 'La contraseña debe tener al menos 5 caracteres';
     }
     if (form.password !== form.confirmar) {
       return 'Las contraseñas no coinciden';
@@ -138,14 +139,15 @@ function Register() {
 
       {paso === 'datos' && (
         <form className="register-form" onSubmit={handleSolicitar}>
-          <input className="register-input" name="name" placeholder="Nombre"
+          <input className="register-input" name="name" placeholder="Nombre completo" autoComplete="name"
             value={form.name} onChange={handleChange} required />
           <input className="register-input" name="email" type="email" placeholder="Email"
             value={form.email} onChange={handleChange} required />
-          <input className="register-input" name="password" type="password"
-            placeholder="Contraseña (mínimo 8 caracteres)"
+          <PasswordInput className="register-input" name="password" autoComplete="new-password"
+            placeholder="Contraseña (mínimo 5 caracteres)"
             value={form.password} onChange={handleChange} required />
-          <input className="register-input" name="confirmar" type="password" placeholder="Repetir contraseña"
+          <PasswordInput className="register-input" name="confirmar" autoComplete="new-password"
+            placeholder="Repetir contraseña"
             value={form.confirmar} onChange={handleChange} required />
 
           {error && <div className="register-msg error">{error}</div>}

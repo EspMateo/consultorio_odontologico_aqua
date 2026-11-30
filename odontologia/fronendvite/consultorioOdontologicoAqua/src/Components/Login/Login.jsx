@@ -5,6 +5,7 @@ import { buildApiUrl, guardarSesion } from '../../config';
 import '../styles/Login.css';
 import Loader from '../Loader';
 import logoAqua from '../../assets/logo-aqua.png';
+import PasswordInput from '../PasswordInput';
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -149,9 +150,9 @@ export default function Login() {
             </div>
             
             <div className="input-group">
-              <input 
+              <PasswordInput
                 className={`login-input ${passwordError ? 'error' : ''}`}
-                type="password" 
+                autoComplete="current-password"
                 placeholder="Contraseña" 
                 value={password} 
                 onChange={handlePasswordChange} 

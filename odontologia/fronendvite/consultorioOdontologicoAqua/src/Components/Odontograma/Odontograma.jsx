@@ -5,6 +5,11 @@ import { buildApiUrl } from '../../config';
 import { OdontogramShell, getStatusChart, importStatus } from 'react-advanced-odontogram';
 import 'react-advanced-odontogram/style.css';
 import './Odontograma.css';
+import useEsMovil from '../../hooks/useEsMovil';
+
+// Ancho de la columna de etiquetas del estado periodontal en el celular
+// (la librería la fija en 220px inline y deja ver un solo diente).
+const ANCHO_ETIQUETAS_MOVIL = '112px';
 
 const AQUA_THEME = {
   colors: {
@@ -28,6 +33,29 @@ const Odontograma = () => {
   // cuando OdontogramShell ya está montado.
   const initialStatusRef = useRef(null);
   const hydratedRef = useRef(false);
+  const shellRef = useRef(null);
+  const esMovil = useEsMovil();
+
+  // En el celular achicamos la primera columna de la grilla periodontal.
+  // La librería escribe grid-template-columns inline y lo regenera, así que
+  // lo corregimos cada vez que cambia.
+  useEffect(() => {
+    const shell = shellRef.current;
+    if (!esMovil || !shell) return undefined;
+
+    const ajustar = () => {
+      shell.querySelectorAll('.perio-fullgrid-arch').forEach((arch) => {
+        const cols = arch.style.gridTemplateColumns;
+        if (cols && !cols.startsWith(ANCHO_ETIQUETAS_MOVIL)) {
+          arch.style.gridTemplateColumns = cols.replace(/^\S+/, ANCHO_ETIQUETAS_MOVIL);
+        }
+      });
+    };
+    ajustar();
+    const observer = new MutationObserver(ajustar);
+    observer.observe(shell, { subtree: true, childList: true, attributes: true, attributeFilter: ['style'] });
+    return () => observer.disconnect();
+  }, [esMovil, loading]);
 
   useEffect(() => {
     hydratedRef.current = false;
@@ -164,7 +192,7 @@ const Odontograma = () => {
         <h1>Odontograma{paciente ? ` — ${paciente.nombre}` : ''}</h1>
       </div>
 
-      <div className="odontograma-shell-wrapper">
+      <div className="odontograma-shell-wrapper" ref={shellRef}>
         <OdontogramShell
           language="es"
           numberingSystem="FDI"

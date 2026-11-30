@@ -60,13 +60,13 @@ public class RegistroService {
         String nombre = name == null ? "" : name.trim();
 
         if (nombre.isEmpty() || nombre.length() > 100) {
-            throw new ErrorNegocio(HttpStatus.BAD_REQUEST, "El nombre es obligatorio (máximo 100 caracteres)");
+            throw new ErrorNegocio(HttpStatus.BAD_REQUEST, "El nombre completo es obligatorio (máximo 100 caracteres)");
         }
         if (!EMAIL.matcher(emailNorm).matches()) {
             throw new ErrorNegocio(HttpStatus.BAD_REQUEST, "El email no tiene un formato válido");
         }
-        if (password == null || password.length() < 8) {
-            throw new ErrorNegocio(HttpStatus.BAD_REQUEST, "La contraseña debe tener al menos 8 caracteres");
+        if (password == null || password.length() < 5) {
+            throw new ErrorNegocio(HttpStatus.BAD_REQUEST, "La contraseña debe tener al menos 5 caracteres");
         }
         if (usuarioRepository.findByEmailIgnoreCase(emailNorm).isPresent()) {
             throw new ErrorNegocio(HttpStatus.CONFLICT, "Ese email ya tiene una cuenta. Iniciá sesión.");
