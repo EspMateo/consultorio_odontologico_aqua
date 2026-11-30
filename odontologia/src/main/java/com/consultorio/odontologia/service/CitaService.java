@@ -5,6 +5,7 @@ import com.consultorio.odontologia.entity.Cita;
 import com.consultorio.odontologia.entity.Paciente;
 import com.consultorio.odontologia.entity.Usuario;
 import com.consultorio.odontologia.repository.CitaRepository;
+import com.consultorio.odontologia.repository.HistoriaClinicaRepository;
 import com.consultorio.odontologia.repository.PacienteRepository;
 import com.consultorio.odontologia.repository.UsuarioRepository;
 import com.consultorio.odontologia.security.SecurityUtils;
@@ -32,6 +33,9 @@ public class CitaService {
 
     @Autowired
     private UsuarioRepository usuarioRepository;
+
+    @Autowired
+    private HistoriaClinicaRepository historiaClinicaRepository;
 
     @Value("${app.zona-horaria:America/Montevideo}")
     private String zonaHoraria;
@@ -85,6 +89,11 @@ public class CitaService {
     public void eliminarCita(Long id) {
         Cita cita = citaRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Cita no encontrada con ID: " + id));
+        // La historia clínica de esa cita no se borra: queda como historia sin cita
+        historiaClinicaRepository.findByCita_Id(id).ifPresent(h -> {
+            h.setCita(null);
+            historiaClinicaRepository.save(h);
+        });
         citaRepository.delete(cita);
     }
 

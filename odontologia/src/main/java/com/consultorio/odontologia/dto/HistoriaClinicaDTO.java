@@ -10,6 +10,9 @@ import java.time.LocalDateTime;
 public class HistoriaClinicaDTO {
     private Long id;
     private Long pacienteId;
+    private Long citaId;
+    private String citaFecha;
+    private String citaHora;
     private String pacienteNombre;
     private String motivoConsulta;
     private String cepilladoDental;
@@ -53,6 +56,11 @@ public class HistoriaClinicaDTO {
 
     public HistoriaClinicaDTO(HistoriaClinica historiaClinica) {
         this.id = historiaClinica.getId();
+        if (historiaClinica.getCita() != null) {
+            this.citaId = historiaClinica.getCita().getId();
+            this.citaFecha = String.valueOf(historiaClinica.getCita().getFecha());
+            this.citaHora = String.valueOf(historiaClinica.getCita().getHora()).substring(0, 5);
+        }
         this.pacienteId = historiaClinica.getPaciente() != null ? historiaClinica.getPaciente().getId() : null;
         this.pacienteNombre = historiaClinica.getPaciente() != null ? 
             historiaClinica.getPaciente().getName() + " " + historiaClinica.getPaciente().getLastname() : null;
@@ -371,4 +379,11 @@ public class HistoriaClinicaDTO {
     public void setFechaActualizacion(LocalDateTime fechaActualizacion) {
         this.fechaActualizacion = fechaActualizacion;
     }
+
+    public Long getCitaId() { return citaId; }
+    public void setCitaId(Long citaId) { this.citaId = citaId; }
+    public String getCitaFecha() { return citaFecha; }
+    public void setCitaFecha(String citaFecha) { this.citaFecha = citaFecha; }
+    public String getCitaHora() { return citaHora; }
+    public void setCitaHora(String citaHora) { this.citaHora = citaHora; }
 }

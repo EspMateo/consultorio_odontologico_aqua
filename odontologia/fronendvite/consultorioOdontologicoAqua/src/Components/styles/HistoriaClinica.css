@@ -536,3 +536,10 @@
 .historia-clinica-content {
   overflow: clip;
 }
+
+.hc-consulta-ayuda {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.78rem;
+  color: #64748b;
+}

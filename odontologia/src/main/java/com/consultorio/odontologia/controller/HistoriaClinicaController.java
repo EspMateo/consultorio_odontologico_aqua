@@ -123,6 +123,24 @@ public class HistoriaClinicaController {
         }
     }
 
+    // Consultas (citas hasta hoy) del paciente para elegir en la historia clínica
+    @GetMapping("/paciente/{pacienteId}/consultas")
+    public ResponseEntity<?> listarConsultas(@PathVariable Long pacienteId) {
+        return ResponseEntity.ok(historiaClinicaService.listarConsultas(pacienteId));
+    }
+
+    // Paciente atendido sin turno: crea una cita para ahora
+    @PostMapping("/paciente/{pacienteId}/consulta-sin-turno")
+    public ResponseEntity<?> crearConsultaSinTurno(@PathVariable Long pacienteId) {
+        try {
+            return ResponseEntity.ok(historiaClinicaService.crearConsultaSinTurno(pacienteId));
+        } catch (Exception e) {
+            Map<String, String> error = new HashMap<>();
+            error.put("error", e.getMessage());
+            return ResponseEntity.badRequest().body(error);
+        }
+    }
+
     // Obtener fechas disponibles para un paciente
     @GetMapping("/paciente/{pacienteId}/fechas")
     public ResponseEntity<?> obtenerFechasDisponibles(@PathVariable Long pacienteId) {

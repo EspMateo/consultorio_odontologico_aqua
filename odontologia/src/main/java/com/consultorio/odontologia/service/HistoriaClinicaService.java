@@ -1,18 +1,27 @@
 package com.consultorio.odontologia.service;
 
+import com.consultorio.odontologia.dto.ConsultaHistoriaDTO;
+import com.consultorio.odontologia.entity.Cita;
 import com.consultorio.odontologia.entity.HistoriaClinica;
+import com.consultorio.odontologia.entity.OrigenCita;
 import com.consultorio.odontologia.entity.Paciente;
 import com.consultorio.odontologia.entity.Usuario;
+import com.consultorio.odontologia.repository.CitaRepository;
 import com.consultorio.odontologia.repository.HistoriaClinicaRepository;
 import com.consultorio.odontologia.repository.PacienteRepository;
 import com.consultorio.odontologia.repository.UsuarioRepository;
 import com.consultorio.odontologia.security.SecurityUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
@@ -28,6 +37,69 @@ public class HistoriaClinicaService {
 
     @Autowired
     private UsuarioRepository usuarioRepository;
+
+    @Autowired
+    private CitaRepository citaRepository;
+
+    @Value("${app.zona-horaria:America/Montevideo}")
+    private String zonaHoraria;
+
+    private LocalDateTime ahora() {
+        return LocalDateTime.now(ZoneId.of(zonaHoraria));
+    }
+
+    /**
+     * Consultas del paciente para elegir en la historia clínica, de la más nueva
+     * a la más vieja: sus citas hasta hoy (con su historia, si ya tiene) y las
+     * historias viejas que no están ligadas a ninguna cita.
+     */
+    @Transactional(readOnly = true)
+    public List<ConsultaHistoriaDTO> listarConsultas(Long pacienteId) {
+        LocalDate hoy = ahora().toLocalDate();
+        List<ConsultaHistoriaDTO> consultas = new ArrayList<>();
+        List<HistoriaClinica> historias = historiaClinicaRepository.findByPacienteIdOrderByFechaCreacionDesc(pacienteId);
+
+        for (Cita cita : citaRepository.findByPacienteId(pacienteId)) {
+            if (cita.getFecha().isAfter(hoy)) continue; // todavía no ocurrió
+            Long historiaId = historias.stream()
+                    .filter(h -> h.getCita() != null && h.getCita().getId().equals(cita.getId()))
+                    .map(HistoriaClinica::getId).findFirst().orElse(null);
+            consultas.add(new ConsultaHistoriaDTO(cita.getId(), cita.getFecha().toString(),
+                    cita.getHora().toString().substring(0, 5), cita.getMotivo(), historiaId));
+        }
+        for (HistoriaClinica h : historias) {
+            if (h.getCita() != null || h.getFechaCreacion() == null) continue;
+            consultas.add(new ConsultaHistoriaDTO(null, h.getFechaCreacion().toLocalDate().toString(),
+                    h.getFechaCreacion().toLocalTime().toString().substring(0, 5),
+                    "Historia sin cita asociada", h.getId()));
+        }
+        consultas.sort(Comparator.comparing(ConsultaHistoriaDTO::fecha)
+                .thenComparing(ConsultaHistoriaDTO::hora).reversed());
+        return consultas;
+    }
+
+    /**
+     * Paciente atendido sin turno: crea una cita para ahora, así la historia
+     * queda ligada a una consulta y aparece en la agenda.
+     */
+    public ConsultaHistoriaDTO crearConsultaSinTurno(Long pacienteId) {
+        Paciente paciente = pacienteRepository.findById(pacienteId)
+                .orElseThrow(() -> new IllegalArgumentException("El paciente no existe"));
+        LocalDateTime ahora = ahora();
+        Cita cita = new Cita();
+        cita.setPaciente(paciente);
+        cita.setFecha(ahora.toLocalDate());
+        cita.setHora(ahora.toLocalTime().truncatedTo(ChronoUnit.MINUTES));
+        cita.setMotivo("Atención sin turno");
+        cita.setOrigen(OrigenCita.APP);
+        Long usuarioIdActual = SecurityUtils.getUsuarioIdActual();
+        if (usuarioIdActual != null) {
+            usuarioRepository.findById(usuarioIdActual).ifPresent(cita::setUsuario);
+        }
+        cita = citaRepository.save(cita);
+        return new ConsultaHistoriaDTO(cita.getId(), cita.getFecha().toString(),
+                cita.getHora().toString().substring(0, 5), cita.getMotivo(), null);
+    }
 
     // Obtener todas las historias clínicas
     public List<HistoriaClinica> obtenerTodas() {
@@ -93,6 +165,23 @@ public class HistoriaClinicaService {
             Usuario usuario = usuarioRepository.findById(usuarioIdActual)
                     .orElseThrow(() -> new IllegalArgumentException("Usuario autenticado no encontrado"));
             historiaClinica.setUsuario(usuario);
+        }
+
+        // Ligar a la cita: una historia por cita; si ya existe, se actualiza esa
+        if (historiaClinica.getCitaId() != null) {
+            Cita cita = citaRepository.findById(historiaClinica.getCitaId())
+                    .orElseThrow(() -> new IllegalArgumentException("La cita no existe"));
+            if (!cita.getPaciente().getId().equals(paciente.get().getId())) {
+                throw new IllegalArgumentException("La cita no corresponde a este paciente");
+            }
+            if (cita.getFecha().isAfter(ahora().toLocalDate())) {
+                throw new IllegalArgumentException("No se puede cargar la historia de una cita que todavía no ocurrió");
+            }
+            Optional<HistoriaClinica> deLaCita = historiaClinicaRepository.findByCita_Id(cita.getId());
+            if (deLaCita.isPresent()) {
+                return actualizar(deLaCita.get().getId(), historiaClinica);
+            }
+            historiaClinica.setCita(cita);
         }
 
         // Establecer timestamps

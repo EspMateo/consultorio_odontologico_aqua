@@ -15,6 +15,8 @@ public interface HistoriaClinicaRepository extends JpaRepository<HistoriaClinica
     
     // Obtener todas las historias clínicas de un paciente ordenadas por fecha
     List<HistoriaClinica> findByPacienteIdOrderByFechaCreacionDesc(Long pacienteId);
+
+    Optional<HistoriaClinica> findByCita_Id(Long citaId);
     
     // Obtener la historia clínica más reciente de un paciente
     Optional<HistoriaClinica> findFirstByPacienteIdOrderByFechaCreacionDesc(Long pacienteId);

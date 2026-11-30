@@ -1,6 +1,7 @@
 package com.consultorio.odontologia.entity;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -132,6 +133,21 @@ public class HistoriaClinica {
     @JoinColumn(name = "paciente_id")
     @JsonBackReference
     private Paciente paciente;
+
+    // Cita (consulta) a la que corresponde esta historia: una historia por cita.
+    // null en historias viejas, cargadas antes de ligarlas a citas.
+    @OneToOne
+    @JoinColumn(name = "cita_id", unique = true)
+    @JsonIgnore
+    private Cita cita;
+
+    // Para recibir la cita desde el frontend sin mandar la entidad entera
+    @Transient
+    private Long citaId;
+
+    public Long getCitaId() {
+        return cita != null ? cita.getId() : citaId;
+    }
 
     // Métodos de utilidad
     public String getFechaCreacionFormateada() {

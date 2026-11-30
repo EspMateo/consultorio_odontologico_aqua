@@ -30,11 +30,16 @@ const formatearFecha = (fecha) => {
   return `${d}/${m}/${a}`;
 };
 
-const fechaLocalHoy = () => {
-  const d = new Date();
-  const dos = (n) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())}`;
-};
+// Clave única de una consulta en el selector (cita, o historia vieja sin cita)
+const claveConsulta = (c) => (c.citaId ? `c${c.citaId}` : `h${c.historiaId}`);
+
+// Campos de antecedentes: casi nunca cambian entre consultas, así que una
+// historia nueva arranca con los de la última historia del paciente
+const CAMPOS_ANTECEDENTES = [
+  'tieneEnfermedades', 'noTieneEnfermedades', 'enfermedadesActuales',
+  'alergias', 'alergiasDetalle', 'tomaMedicamentos', 'noTomaMedicamentos',
+  'medicamentos', 'posologia', 'tomaBifosfonatos', 'enTratamiento', 'antecedentesFamiliares',
+];
 
 const HistoriaClinica = () => {
   const navigate = useNavigate();
@@ -43,13 +48,11 @@ const HistoriaClinica = () => {
   // Estados principales
   const [pacienteSeleccionado, setPacienteSeleccionado] = useState(location.state?.paciente || null);
   const [pacientes, setPacientes] = useState([]);
-  const [fechasDisponibles, setFechasDisponibles] = useState([]);
-  const [fechaSeleccionada, setFechaSeleccionada] = useState('');
+  const [consultas, setConsultas] = useState([]);
+  const [consultaSel, setConsultaSel] = useState('');
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState(null);
   const [messageType, setMessageType] = useState('info'); // 'success', 'error', 'info'
-  const [historiaActual, setHistoriaActual] = useState(null);
-  const [isModifying, setIsModifying] = useState(false);
   const [showPlanTratamiento, setShowPlanTratamiento] = useState(false);
   const [showDiagnosticoPronostico, setShowDiagnosticoPronostico] = useState(false);
 
@@ -67,12 +70,6 @@ const HistoriaClinica = () => {
         setMessageType('info');
       }, displayDuration);
     }
-  };
-
-  // Función para limpiar mensajes
-  const clearMessage = () => {
-    setMessage(null);
-    setMessageType('info');
   };
 
   // Estados del formulario
@@ -149,19 +146,12 @@ const HistoriaClinica = () => {
     }
   }, []);
 
-  // Cargar fechas cuando se selecciona un paciente
+  // Cargar las consultas (citas) cuando se selecciona un paciente
   useEffect(() => {
     if (pacienteSeleccionado?.id) {
-      cargarFechasDisponibles();
+      cargarConsultas();
     }
   }, [pacienteSeleccionado]);
-
-  // Cargar datos cuando se selecciona una fecha
-  useEffect(() => {
-    if (pacienteSeleccionado?.id && fechaSeleccionada) {
-      cargarDatosHistoriaClinica();
-    }
-  }, [fechaSeleccionada]);
 
   // Forzar re-render cuando se actualiza formData
   useEffect(() => {
@@ -177,42 +167,81 @@ const HistoriaClinica = () => {
     }
   };
 
-  const cargarFechasDisponibles = async () => {
+  // Carga las consultas del paciente y abre la pedida (o la más reciente)
+  const cargarConsultas = async (claveElegir) => {
     try {
-      const response = await axios.get(buildApiUrl(`historia-clinica/paciente/${pacienteSeleccionado.id}/fechas`));
-      const fechas = Array.isArray(response.data) ? response.data : [];
-      setFechasDisponibles(fechas);
-      // Abrir la más reciente (vienen ordenadas de la más nueva a la más vieja)
-      if (fechas.length > 0) {
-        setFechaSeleccionada((actual) => actual || fechas[0]);
+      const response = await axios.get(buildApiUrl(`historia-clinica/paciente/${pacienteSeleccionado.id}/consultas`));
+      const lista = Array.isArray(response.data) ? response.data : [];
+      setConsultas(lista);
+      const elegida = lista.find((c) => claveConsulta(c) === claveElegir) || lista[0];
+      if (elegida) {
+        await abrirConsulta(elegida);
+      } else {
+        setConsultaSel('');
+        limpiarDatos();
       }
-      clearMessage();
     } catch (error) {
-      const errorMsg = error.response?.data?.error || error.message || 'Error al cargar fechas disponibles';
+      const errorMsg = error.response?.data?.error || error.message || 'Error al cargar las consultas';
       showMessage(errorMsg, 'error');
-      setFechasDisponibles([]);
+      setConsultas([]);
     }
   };
 
-  const cargarDatosHistoriaClinica = async () => {
+  const abrirConsulta = async (consulta) => {
+    setConsultaSel(claveConsulta(consulta));
+    setLoading(true);
     try {
-      setLoading(true);
-      
-      const response = await axios.get(buildApiUrl(`historia-clinica/paciente/${pacienteSeleccionado.id}/fecha/${fechaSeleccionada}`));
-      const data = response.data;
-      
-      cargarDatosEnFormulario(data);
-      setHistoriaActual(data);
-      setIsModifying(true);
-      showMessage('Historia clínica cargada correctamente', 'success');
-      
+      if (consulta.historiaId) {
+        const response = await axios.get(buildApiUrl(`historia-clinica/${consulta.historiaId}`));
+        cargarDatosEnFormulario(response.data);
+      } else {
+        await prepararHistoriaNueva(consulta);
+      }
     } catch (error) {
-      const errorMsg = error.response?.data?.error || error.message || 'Error al cargar datos de la fecha seleccionada';
+      const errorMsg = error.response?.data?.error || error.message || 'Error al cargar la historia clínica';
       showMessage(errorMsg, 'error');
       limpiarDatos();
     } finally {
       setLoading(false);
     }
+  };
+
+  // Cita sin historia: formulario en blanco con el motivo de la cita y los
+  // antecedentes de la última historia del paciente
+  const prepararHistoriaNueva = async (consulta) => {
+    limpiarDatos();
+    try {
+      const response = await axios.get(buildApiUrl(`historia-clinica/paciente/${pacienteSeleccionado.id}/reciente`));
+      if (response.data?.id) cargarDatosEnFormulario(response.data);
+    } catch {
+      // sin historias previas: queda todo en blanco
+    }
+    setFormData((prev) => {
+      const vacio = formularioVacio();
+      CAMPOS_ANTECEDENTES.forEach((campo) => { vacio[campo] = prev[campo]; });
+      vacio.motivoConsulta = consulta.motivo && consulta.motivo !== 'Atención sin turno' ? consulta.motivo : '';
+      return vacio;
+    });
+  };
+
+  const handleConsultaChange = async (e) => {
+    const valor = e.target.value;
+    if (valor === 'sin-turno') {
+      setLoading(true);
+      try {
+        const response = await axios.post(buildApiUrl(`historia-clinica/paciente/${pacienteSeleccionado.id}/consulta-sin-turno`));
+        await cargarConsultas(claveConsulta(response.data));
+        showMessage('Se creó una cita para ahora (atención sin turno)', 'success');
+      } catch (error) {
+        const errorMsg = error.response?.data?.error || error.message || 'No se pudo crear la consulta';
+        showMessage(errorMsg, 'error');
+      } finally {
+        setLoading(false);
+      }
+      return;
+    }
+    const consulta = consultas.find((c) => claveConsulta(c) === valor);
+    if (consulta) abrirConsulta(consulta);
   };
 
   const cargarDatosEnFormulario = (data) => {
@@ -284,8 +313,7 @@ const HistoriaClinica = () => {
     });
   };
 
-  const limpiarDatos = () => {
-    setFormData({
+  const formularioVacio = () => ({
       motivoConsulta: '',
       cepilladoDental: '',
       cepilladoEncias: '',
@@ -349,15 +377,17 @@ const HistoriaClinica = () => {
         rebordesResiduales: false,
         bridasyFrenillos: false
       }
-    });
-    setHistoriaActual(null);
-    setIsModifying(false);
+  });
+
+  const limpiarDatos = () => {
+    setFormData(formularioVacio());
   };
 
   const handlePacienteChange = (pacienteId) => {
     const paciente = pacientes.find(p => p.id == pacienteId);
     setPacienteSeleccionado(paciente);
-    setFechaSeleccionada('');
+    setConsultas([]);
+    setConsultaSel('');
     limpiarDatos();
   };
 
@@ -451,6 +481,12 @@ const HistoriaClinica = () => {
       return;
     }
 
+    const consulta = consultas.find((c) => claveConsulta(c) === consultaSel);
+    if (!consulta) {
+      showMessage('Elegí la consulta (cita) a la que corresponde la historia', 'error');
+      return;
+    }
+
     if (!formData.antecedentesFamiliares?.trim()) {
       showMessage('Los antecedentes son obligatorios. Si no tiene, escriba "Sin antecedentes".', 'error');
       irASeccion('hc-antecedentes');
@@ -491,89 +527,20 @@ const HistoriaClinica = () => {
         // El doctor se asigna en el backend a partir del usuario autenticado (JWT)
       };
 
-      const response = await axios.post(buildApiUrl('historia-clinica'), historiaClinicaData);
+      // Cita: el backend crea la historia o actualiza la que ya tiene esa cita.
+      // Historia vieja sin cita: se actualiza esa misma.
+      const response = consulta.citaId
+        ? await axios.post(buildApiUrl('historia-clinica'), { ...historiaClinicaData, citaId: consulta.citaId })
+        : await axios.put(buildApiUrl(`historia-clinica/${consulta.historiaId}`), historiaClinicaData);
       
       const successMsg = response.data.message || 'Historia clínica guardada exitosamente';
       showMessage(successMsg, 'success');
       
-      // Recargar fechas disponibles
-      await cargarFechasDisponibles();
-      
-      // Si no hay fecha seleccionada, seleccionar la fecha actual
-      if (!fechaSeleccionada) {
-        const today = fechaLocalHoy();
-        setFechaSeleccionada(today);
-      }
-      
-      // Recargar los datos para mostrar el estado actual
-      if (fechaSeleccionada) {
-        await cargarDatosHistoriaClinica();
-      }
-      
+      // Recargar para que la consulta quede marcada con su historia
+      await cargarConsultas(claveConsulta(consulta));
+
     } catch (error) {
       const errorMsg = error.response?.data?.error || error.message || 'Error al guardar la historia clínica';
-      showMessage(errorMsg, 'error');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleModificar = async () => {
-    if (!historiaActual) {
-      showMessage('No hay datos para modificar', 'error');
-      return;
-    }
-
-    if (!formData.antecedentesFamiliares?.trim()) {
-      showMessage('Los antecedentes son obligatorios. Si no tiene, escriba "Sin antecedentes".', 'error');
-      irASeccion('hc-antecedentes');
-      document.getElementById('hc-antecedentes-texto')?.focus({ preventScroll: true });
-      return;
-    }
-
-    setLoading(true);
-    try {
-      const historiaClinicaData = {
-        paciente: { id: pacienteSeleccionado.id },
-        motivoConsulta: formData.motivoConsulta,
-        cepilladoDental: formData.cepilladoDental,
-        cepilladoEncias: formData.cepilladoEncias,
-        cepilladoLingual: formData.cepilladoLingual,
-        observacionesHigienicas: formData.observacionesHigienicas,
-        usaHiloDental: formData.usaHiloDental,
-        higieneProtesica: formData.higieneProtesica,
-        fumador: formData.fumador,
-        consumeCafe: formData.consumeCafe,
-        consumeTe: formData.consumeTe,
-        consumeMate: formData.consumeMate,
-        consumeAlcohol: formData.consumeAlcohol,
-        consumeDrogas: formData.consumeDrogas,
-        enfermedadesActuales: formData.tieneEnfermedades ? formData.enfermedadesActuales : '',
-        medicamentos: formData.tomaMedicamentos ? formData.medicamentos : '',
-        alergias: formData.alergias ? formData.alergiasDetalle : '',
-        posologia: formData.posologia,
-        antecedentesFamiliares: formData.antecedentesFamiliares,
-        enTratamiento: formData.enTratamiento,
-        tomaBifosfonatos: formData.tomaBifosfonatos,
-        apreciacionGeneral: buildApreciacionGeneral(),
-        apreciacionGeneralDetalle: formData.apreciacionGeneralDetalle,
-        examenRegional: buildExamenRegional(),
-        examenRegionalDetalle: formData.examenRegionalDetalle,
-        examenLocal: buildExamenLocal(),
-        examenLocalDetalle: ''
-        // El doctor se asigna en el backend a partir del usuario autenticado (JWT)
-      };
-
-      const response = await axios.put(buildApiUrl(`historia-clinica/${historiaActual.id}`), historiaClinicaData);
-      
-      const successMsg = response.data.message || 'Historia clínica modificada exitosamente';
-      showMessage(successMsg, 'success');
-      
-      // Recargar los datos para mostrar el estado actual
-      await cargarDatosHistoriaClinica();
-      
-    } catch (error) {
-      const errorMsg = error.response?.data?.error || error.message || 'Error al modificar la historia clínica';
       showMessage(errorMsg, 'error');
     } finally {
       setLoading(false);
@@ -644,25 +611,26 @@ const HistoriaClinica = () => {
             )}
 
             <div className="form-group">
-              <label>Historias anteriores:</label>
-              <select 
-                value={fechaSeleccionada} 
-                onChange={(e) => {
-                  const fecha = e.target.value;
-                  setFechaSeleccionada(fecha);
-                  if (!fecha) limpiarDatos(); // "Nueva historia": formulario en blanco
-                }}
+              <label>Consulta:</label>
+              <select
+                value={consultaSel}
+                onChange={handleConsultaChange}
                 className="form-select"
+                disabled={!pacienteSeleccionado}
               >
-                <option value="">
-                  {fechasDisponibles.length > 0 ? 'Nueva historia (en blanco)' : 'Sin historias guardadas'}
-                </option>
-                {fechasDisponibles.map((fecha, i) => (
-                  <option key={fecha} value={fecha}>
-                    {formatearFecha(fecha)}{i === 0 ? ' (la más reciente)' : ''}
+                {consultas.length === 0 && (
+                  <option value="">Sin citas hasta hoy</option>
+                )}
+                {consultas.map((c) => (
+                  <option key={claveConsulta(c)} value={claveConsulta(c)}>
+                    {formatearFecha(c.fecha)} {c.hora} · {c.motivo || 'Sin motivo'}{c.historiaId ? ' ✓' : ''}
                   </option>
                 ))}
+                <option value="sin-turno">+ Atención sin turno (ahora)</option>
               </select>
+              <small className="hc-consulta-ayuda">
+                La historia se guarda para la cita elegida. ✓ = ya tiene historia.
+              </small>
             </div>
           </div>
 
@@ -1287,20 +1255,12 @@ const HistoriaClinica = () => {
               <button 
                 className="btn-guardar" 
                 onClick={handleGuardar}
-                disabled={loading || !pacienteSeleccionado}
+                disabled={loading || !pacienteSeleccionado || !consultaSel}
               >
                 {loading ? 'Guardando...' : 'Guardar'}
               </button>
               
-              {isModifying && (
-                <button 
-                  className="btn-modificar" 
-                  onClick={handleModificar}
-                  disabled={loading}
-                >
-                  {loading ? 'Modificando...' : 'Modificar'}
-                </button>
-              )}
+
               
              <button 
                 className="btn-volver" 
