@@ -14,6 +14,18 @@ import com.consultorio.odontologia.entity.Presupuesto;
 import com.consultorio.odontologia.entity.TratamientoPresupuesto;
 import org.springframework.stereotype.Component;
 
+import com.consultorio.odontologia.dto.admin.AuditoriaDTO;
+import com.consultorio.odontologia.dto.admin.CitaSupervisionDTO;
+import com.consultorio.odontologia.dto.admin.HistoriaResumenDTO;
+import com.consultorio.odontologia.dto.admin.PacienteSupervisionDTO;
+import com.consultorio.odontologia.dto.admin.UsuarioAdminDTO;
+import com.consultorio.odontologia.entity.AuditoriaAdmin;
+import com.consultorio.odontologia.entity.HistoriaClinica;
+import com.consultorio.odontologia.entity.RegistroPendiente;
+import com.consultorio.odontologia.entity.Usuario;
+
+import java.time.LocalDate;
+import java.time.temporal.Temporal;
 import java.util.stream.Collectors;
 
 /**
@@ -121,5 +133,71 @@ public class DTOConverter {
         dto.setHoraFin(horario.getHoraFin().toString());
         dto.setDuracionMinutos(horario.getDuracionMinutos());
         return dto;
+    }
+
+    // ---------- Administración (gestión de usuarios y supervisión) ----------
+
+    public static final String ESTADO_PENDIENTE = "PENDIENTE";
+    public static final String ESTADO_ACTIVO = "ACTIVO";
+    public static final String ESTADO_INACTIVO = "INACTIVO";
+
+    public static String estadoDe(Usuario usuario) {
+        return usuario.isActivoEfectivo() ? ESTADO_ACTIVO : ESTADO_INACTIVO;
+    }
+
+    public static UsuarioAdminDTO convertirUsuarioAdminADTO(Usuario usuario) {
+        return new UsuarioAdminDTO(usuario.getId(), "USUARIO", usuario.getName(), usuario.getEmail(),
+                usuario.getRolEfectivo().name(), estadoDe(usuario), texto(usuario.getCreadoEn()),
+                texto(usuario.getUltimoLogin()), usuario.isDebeCambiarPasswordEfectivo());
+    }
+
+    public static UsuarioAdminDTO convertirRegistroPendienteADTO(RegistroPendiente registro) {
+        return new UsuarioAdminDTO(registro.getId(), "REGISTRO", registro.getName(), registro.getEmail(),
+                null, ESTADO_PENDIENTE, texto(registro.getCreado()), null, false);
+    }
+
+    public static PacienteSupervisionDTO convertirPacienteSupervisionADTO(Paciente paciente) {
+        return new PacienteSupervisionDTO(paciente.getId(), paciente.getCI(), paciente.getName(),
+                paciente.getLastname(), paciente.getEmail(), paciente.getTelephone(), paciente.getWhatsapp(),
+                paciente.getEdad());
+    }
+
+    public static CitaSupervisionDTO convertirCitaSupervisionADTO(Cita cita, Long historiaId) {
+        Paciente paciente = cita.getPaciente();
+        Usuario usuario = cita.getUsuario();
+        return new CitaSupervisionDTO(cita.getId(), texto(cita.getFecha()), texto(cita.getHora()),
+                cita.getMotivo(), cita.getOrigen() == null ? OrigenCita.APP.name() : cita.getOrigen().name(),
+                cita.getFecha().isBefore(LocalDate.now()) ? "PASADA" : "PROXIMA",
+                paciente == null ? null : paciente.getId(), nombreCompleto(paciente),
+                usuario == null ? null : usuario.getId(), usuario == null ? null : usuario.getName(),
+                cita.getRecordatorioEnviado(), historiaId);
+    }
+
+    public static HistoriaResumenDTO convertirHistoriaResumenADTO(HistoriaClinica historia) {
+        Cita cita = historia.getCita();
+        Usuario usuario = historia.getUsuario();
+        return new HistoriaResumenDTO(historia.getId(),
+                historia.getPaciente() == null ? null : historia.getPaciente().getId(),
+                nombreCompleto(historia.getPaciente()),
+                cita == null ? null : cita.getId(), cita == null ? null : texto(cita.getFecha()),
+                usuario == null ? null : usuario.getId(), usuario == null ? null : usuario.getName(),
+                historia.getMotivoConsulta(), texto(historia.getFechaCreacion()));
+    }
+
+    public static AuditoriaDTO convertirAuditoriaADTO(AuditoriaAdmin auditoria) {
+        return new AuditoriaDTO(auditoria.getId(), auditoria.getAdminId(), auditoria.getAdminEmail(),
+                texto(auditoria.getFechaHora()), auditoria.getTipoDato(), auditoria.getRecursoId());
+    }
+
+    private static String nombreCompleto(Paciente paciente) {
+        if (paciente == null) {
+            return null;
+        }
+        String apellido = paciente.getLastname() == null ? "" : " " + paciente.getLastname();
+        return (paciente.getName() == null ? "" : paciente.getName()) + apellido;
+    }
+
+    private static String texto(Temporal valor) {
+        return valor == null ? null : valor.toString();
     }
 }

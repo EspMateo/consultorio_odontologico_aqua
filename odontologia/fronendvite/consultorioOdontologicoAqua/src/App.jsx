@@ -12,7 +12,10 @@ import Periodoncia from './Components/Periodoncia/Periodoncia';
 import Periodontograma from './Components/Periodontograma/Periodontograma';
 import Presupuesto from './Components/Presupuesto/Presupuesto';
 import ControlFinanciero from './Components/ControlFinanciero/ControlFinanciero';
-import SolicitudesRegistro from './Components/Usuarios/SolicitudesRegistro';
+import AdminLayout from './Components/Admin/AdminLayout';
+import AdminUsuarios from './Components/Admin/AdminUsuarios';
+import AdminSupervision from './Components/Admin/AdminSupervision';
+import CambiarPassword from './Components/CambiarPassword/CambiarPassword';
 import HorariosAtencion from './Components/Horarios/HorariosAtencion';
 import React from 'react';
 import { HashRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
@@ -24,10 +27,32 @@ function App() {
       <Routes>
         <Route path="/" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route
+          path="/cambiar-password"
+          element={
+            <ProtectedRoute permitirCambioPassword>
+              <CambiarPassword />
+            </ProtectedRoute>
+          }
+        />
+        {/* Administrador de la aplicación: solo ADMIN */}
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute roles={['ADMIN']}>
+              <AdminLayout />
+            </ProtectedRoute>
+          }
+        >
+          <Route index element={<Navigate to="usuarios" replace />} />
+          <Route path="usuarios" element={<AdminUsuarios />} />
+          <Route path="supervision" element={<AdminSupervision />} />
+        </Route>
+        {/* Consultorio: solo usuarios normales */}
         <Route 
           path="/dashboard" 
           element={
-            <ProtectedRoute>
+            <ProtectedRoute roles={['USER']}>
               <Dashboard />
             </ProtectedRoute>
           }
@@ -41,9 +66,9 @@ function App() {
           <Route path="pacientes/periodoncia/:id" element={<Periodoncia />} />
           <Route path="pacientes/presupuesto/:id" element={<Presupuesto />} />
           <Route path="control-financiero" element={<ControlFinanciero />} />
-          <Route path="usuarios" element={<SolicitudesRegistro />} />
           <Route path="horarios" element={<HorariosAtencion />} />
         </Route>
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Router>
   );

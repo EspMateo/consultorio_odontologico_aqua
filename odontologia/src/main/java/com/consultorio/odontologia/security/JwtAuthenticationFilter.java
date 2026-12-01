@@ -24,6 +24,7 @@ import java.util.Optional;
  * Además de la firma, verifica contra la base que el usuario siga existiendo y
  * que no haya cerrado sesión después de emitido el token (tokenVersion). El rol
  * se toma de la base, así un cambio de rol aplica en el siguiente request.
+ * Un usuario dado de baja (activo=false) no queda autenticado aunque su token sea válido.
  */
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
@@ -51,7 +52,16 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 Integer ver = claims.get("ver", Integer.class);
                 Optional<Usuario> usuario = userId == null ? Optional.empty() : usuarioRepository.findById(userId);
 
-                if (usuario.isPresent() && ver != null && ver == usuario.get().getTokenVersionEfectiva()) {
+                if (usuario.isPresent() && ver != null && ver == usuario.get().getTokenVersionEfectiva()
+                        && usuario.get().isActivoEfectivo()) {
+                    // Contraseña temporal (alta manual o reseteo): solo puede usar /api/auth/** hasta cambiarla
+                    if (usuario.get().isDebeCambiarPasswordEfectivo()
+                            && !request.getRequestURI().startsWith("/api/auth/")) {
+                        response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                        response.setContentType("application/json;charset=UTF-8");
+                        response.getWriter().write("{\"error\":\"Tenés que cambiar la contraseña\",\"debeCambiarPassword\":true}");
+                        return;
+                    }
                     UsernamePasswordAuthenticationToken authentication =
                             new UsernamePasswordAuthenticationToken(
                                     usuario.get().getEmail(),

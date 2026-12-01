@@ -8,6 +8,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.*;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Entity
@@ -47,6 +48,22 @@ public class Usuario {
     @JsonIgnore
     private Integer tokenVersion;
 
+    // Baja lógica: un usuario inactivo no puede loguearse ni usar sus tokens.
+    // null en usuarios anteriores a este campo: se tratan como activos.
+    @JsonIgnore
+    private Boolean activo;
+
+    @JsonIgnore
+    private LocalDateTime creadoEn;
+
+    @JsonIgnore
+    private LocalDateTime ultimoLogin;
+
+    // Alta manual o reseteo forzado por el admin: tiene que elegir una contraseña nueva
+    @JsonIgnore
+    private Boolean debeCambiarPassword;
+
+    @JsonIgnore
     @OneToMany(mappedBy = "usuario")
     private List<HistoriaClinica> historiaClinicas;
 
@@ -86,6 +103,16 @@ public class Usuario {
     @JsonIgnore
     public Rol getRolEfectivo() {
         return rol == null ? Rol.USER : rol;
+    }
+
+    @JsonIgnore
+    public boolean isActivoEfectivo() {
+        return activo == null || activo;
+    }
+
+    @JsonIgnore
+    public boolean isDebeCambiarPasswordEfectivo() {
+        return debeCambiarPassword != null && debeCambiarPassword;
     }
 
     @JsonIgnore

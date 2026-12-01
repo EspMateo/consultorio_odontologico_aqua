@@ -62,8 +62,17 @@ public class SecurityConfig {
                         // real terminaría respondiendo 401 y el frontend cerraría la sesión
                         .requestMatchers("/error").permitAll()
 
-                        // Aprobación de cuentas y gestión de usuarios: solo admin
+                        // Supervisión: solo lectura. Únicamente GET y solo admin;
+                        // cualquier otro método se rechaza (403) aunque sea admin.
+                        .requestMatchers(HttpMethod.GET, "/api/admin/supervision/**").hasRole("ADMIN")
+                        .requestMatchers("/api/admin/supervision/**").denyAll()
+
+                        // Gestión de usuarios: solo admin
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
+
+                        // Funcionalidad del consultorio (pacientes, citas, historias, horarios...):
+                        // solo usuarios normales. El ADMIN ve los datos solo por /api/admin/supervision.
+                        .requestMatchers("/api/**").hasRole("USER")
 
                         // Todo lo demás requiere un JWT válido
                         .anyRequest().authenticated()

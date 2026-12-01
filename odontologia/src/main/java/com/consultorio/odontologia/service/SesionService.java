@@ -63,6 +63,7 @@ public class SesionService {
         response.put("name", usuario.getName());
         response.put("email", usuario.getEmail());
         response.put("rol", usuario.getRolEfectivo().name());
+        response.put("debeCambiarPassword", usuario.isDebeCambiarPasswordEfectivo());
         return response;
     }
 
@@ -79,6 +80,7 @@ public class SesionService {
             throw new ErrorNegocio(HttpStatus.UNAUTHORIZED, "Sesión vencida");
         }
         Usuario usuario = usuarioRepository.findById(rt.getUsuarioId())
+                .filter(Usuario::isActivoEfectivo)
                 .orElseThrow(() -> new ErrorNegocio(HttpStatus.UNAUTHORIZED, "Sesión vencida"));
         return emitir(usuario);
     }

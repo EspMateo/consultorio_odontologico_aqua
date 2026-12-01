@@ -4,6 +4,35 @@ Qué se subió en cada entrega. Lo más nuevo arriba.
 
 ---
 
+## 2026-12-01 — seguridad y nuevo modo ADMIN
+
+### Secretos fuera del repo
+- Toda la configuración sensible (DB, `JWT_SECRET`, mail, WhatsApp) se lee de **variables de entorno**, sin valores por defecto. Si falta una obligatoria, el backend **no arranca** y dice cuáles faltan (`ValidadorConfiguracion`).
+- Prod usa `DB_URL` / `DB_USERNAME` / `DB_PASSWORD` (antes `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`).
+- `.env.example` en el backend y en el frontend; `.env` no se versiona. Las docs ya no tienen credenciales.
+- `app.admin-email` (`ADMIN_EMAIL`) acepta varios mails separados por coma.
+
+### El ADMIN pasa a ser administrador de la aplicación
+- **Ya no usa el consultorio:** pacientes, citas, historias, horarios, etc. son solo para usuarios normales (403 para el ADMIN). Al loguearse va a `/admin`.
+- **Usuarios** (`/admin/usuarios`):
+  - Listado con filtro por estado (pendiente, activo, inactivo) y búsqueda.
+  - Aprobar/rechazar registros, alta manual, editar nombre/email/rol.
+  - **Baja lógica** (no se borra nada; no puede entrar y sus sesiones se cierran), reactivar.
+  - Resetear contraseña: se manda una temporal por mail y hay que cambiarla al entrar (`/cambiar-password`).
+  - Un admin no puede darse de baja ni quitarse el rol, y siempre queda al menos un ADMIN activo.
+- **Supervisión** (`/admin/supervision`), **solo lectura**:
+  - Resumen general, y pestañas de pacientes, citas, historias clínicas, actividad por usuario y auditoría, con tablas paginadas y filtros.
+  - En el backend solo acepta GET; cualquier otro método se rechaza.
+  - Ver el detalle de un paciente o de una historia clínica queda **auditado** (admin, fecha y hora, tipo de dato e id).
+  - Las citas canceladas no se pueden contar: cancelar una cita la borra.
+- Se guarda la fecha de alta y la del último login de cada usuario.
+
+### Para deployar
+- Aplicar `migraciones/2026-12-01_admin_usuarios_auditoria.sql` en Railway antes de deployar el backend.
+- Cargar las variables de entorno nuevas (ver `SETUP_GUIDE.md`, Paso 2).
+
+---
+
 ## 2026-11-30 — branch `feature/usuarios-ambientes`
 
 Parte de `agenteAgenda`. Commits: `9a63c11`, `26340c1`, `762125c`, `c821314`, `2338bcb`.

@@ -3,7 +3,7 @@ import { useNavigate, useLocation, Outlet } from 'react-router-dom';
 import '../styles/Dashboard.css';
 import axios from 'axios';
 import Loader from '../Loader';
-import { buildApiUrl, borrarSesionLocal, esAdmin } from '../../config';
+import { buildApiUrl, borrarSesionLocal } from '../../config';
 
 const ToothIcon = () => (
   <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -29,12 +29,6 @@ const FinanceIcon = () => (
   </svg>
 );
 
-const UsersIcon = () => (
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/>
-  </svg>
-);
-
 const ClockIcon = () => (
   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
     <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
@@ -48,9 +42,6 @@ const menuItems = [
   { id: 'horarios',           label: 'Horarios',           path: 'horarios',           icon: <ClockIcon /> },
 ];
 
-// Solo visible para el administrador
-const menuAdmin = { id: 'usuarios', label: 'Usuarios', path: 'usuarios', icon: <UsersIcon /> };
-
 const Dashboard = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -60,7 +51,6 @@ const Dashboard = () => {
   const userEmail = localStorage.getItem('userEmail') || '';
   const userInitial = userEmail.charAt(0).toUpperCase();
 
-  const itemsVisibles = esAdmin() ? [...menuItems, menuAdmin] : menuItems;
 
   const handleLogout = async () => {
     setLoading(true);
@@ -84,8 +74,6 @@ const Dashboard = () => {
       setActiveTab('control-financiero');
     } else if (path.includes('/dashboard/horarios')) {
       setActiveTab('horarios');
-    } else if (path.includes('/dashboard/usuarios')) {
-      setActiveTab('usuarios');
     } else if (path === '/dashboard' || path === '/dashboard/') {
       setActiveTab('inicio');
     }
@@ -123,7 +111,7 @@ const Dashboard = () => {
       </header>
 
       <nav className="dashboard-nav">
-        {itemsVisibles.map((item) => (
+        {menuItems.map((item) => (
           <button
             key={item.id}
             className={`nav-item ${activeTab === item.id ? 'active' : ''}`}

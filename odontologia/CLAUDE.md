@@ -45,22 +45,30 @@ Standard Spring layering: `Controller → Service → Repository (JPA)`.
 All entity↔DTO conversions go through `service/util/DTOConverter.java` — add new conversions there, not inline in services.
 
 ### Frontend routing
-Routes are defined in `src/App.jsx`. Everything under `/dashboard` is protected by `ProtectedRoute` (checks localStorage for user session). `/register` is the sign-up flow (email code + admin approval).
+Routes are defined in `src/App.jsx`. `ProtectedRoute` takes the allowed `roles` and redirects a user to their own view if the role doesn't match (it only adapts the UI; the backend enforces authorization):
+- `/admin/*` (ADMIN only): `AdminLayout` with `usuarios` (account management) and `supervision` (global read-only view).
+- `/dashboard/*` (USER only): all clinic functionality (patients, appointments, clinical history, finances, schedules).
+- `/cambiar-password`: forced password change after a manual account creation or an admin reset (temporary password).
+- `/register` is the sign-up flow (email code + admin approval).
+After login, `rutaInicio()` in `src/config.js` sends ADMIN to `/admin` and USER to `/dashboard`.
 
 ### API communication
 All frontend HTTP calls use Axios via `buildApiUrl()` from `src/config.js`. That function reads `VITE_API_URL` env var or falls back to `http://localhost:8080/api`. Do not hardcode API URLs anywhere else.
 
 ### Security
-`SecurityConfig.java` — CSRF disabled (REST API). Every endpoint requires a JWT (30 min, renewed with a refresh token) except `/api/auth/**`, the WhatsApp webhook `/api/whatsapp/webhook` (validated by Meta's HMAC signature) and the public legal pages `/privacidad.html`, `/eliminacion-datos.html`. `/api/admin/**` is ADMIN only. Passwords use BCrypt. Required env vars (DB, `JWT_SECRET`, mail, WhatsApp) are checked at startup by `ValidadorConfiguracion`; the app refuses to start if one is missing. CORS allows `localhost:5173`, `localhost:3000`, and the production Railway/Vercel domains.
+`SecurityConfig.java` — CSRF disabled (REST API). Every endpoint requires a JWT (30 min, renewed with a refresh token) except `/api/auth/**`, the WhatsApp webhook `/api/whatsapp/webhook` (validated by Meta's HMAC signature) and the public legal pages `/privacidad.html`, `/eliminacion-datos.html`. Role model: **ADMIN administers the application, it does not use the clinic**. `/api/admin/**` is ADMIN only; every other `/api/**` endpoint (patients, appointments, clinical history, schedules...) is USER only, so an ADMIN gets 403 there. `/api/admin/supervision/**` is read-only: only GET is allowed and any other method is rejected (`denyAll`) even for an ADMIN. Opening a patient or a clinical history detail from Supervision writes an `AuditoriaAdmin` row (admin, timestamp, data type, id), listed at `GET /api/admin/supervision/auditoria`. Deactivated users (`usuarios.activo = false`, logical deletion) can't log in and their JWT/refresh tokens stop working; a user with `debeCambiarPassword` can only call `/api/auth/**` until they change it. Passwords use BCrypt. Required env vars (DB, `JWT_SECRET`, mail, WhatsApp) are checked at startup by `ValidadorConfiguracion`; the app refuses to start if one is missing. CORS allows `localhost:5173`, `localhost:3000`, and the production Railway/Vercel domains.
 
 ## Database
 MySQL on `localhost:3306`, database `consultorio_aqua`.  
 Credentials and secrets come from env vars (see .env.example); never commit real values.  
-`ddl-auto=update` — schema is auto-updated on startup, no migration files.
+`ddl-auto=update` locally (schema auto-updated on startup); production uses `validate`, so schema changes need a SQL file in `migraciones/` applied before deploying.
 
 ## Key constraints
 - Web only: the Electron desktop version was removed (Nov 2026).
-- Registration: `/register` asks for full name, email and password (min 5); the email is validated with a 6-digit code and an admin approves the account (`RegistroService`).
+- Registration: `/register` asks for full name, email and password (min 5); the email is validated with a 6-digit code and an admin approves the account (`RegistroService`). Approved accounts are USER.
+- Account management (`AdminUsuarioService`, `/api/admin/usuarios`): an admin can't deactivate themselves or remove their own ADMIN role, and there must always be at least one active ADMIN. Users are never hard-deleted (keeps their appointments and clinical histories).
+- Supervision (`SupervisionService`, `/api/admin/supervision`) is GET-only and must stay read-only; conversions go in `DTOConverter`.
+- Production schema changes go in `migraciones/` (Railway uses `ddl-auto=validate`).
 - Clinical history is per appointment (`historia_clinica.cita_id`, one per cita). Appointments can't be in the past nor overlap (30-min slots from `HorarioAtencion`).
 - Changes per release are logged in `CAMBIOS.md` — add an entry when shipping.
 - Do not add Co-Authored-By or any Claude attribution to commit messages or PRs.

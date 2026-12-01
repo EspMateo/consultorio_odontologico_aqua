@@ -11,7 +11,11 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface HistoriaClinicaRepository extends JpaRepository<HistoriaClinica, Long> {
+public interface HistoriaClinicaRepository extends JpaRepository<HistoriaClinica, Long>,
+        org.springframework.data.jpa.repository.JpaSpecificationExecutor<HistoriaClinica> {
+    long countByUsuarioId(Long usuarioId);
+    List<HistoriaClinica> findTop50ByUsuarioIdOrderByFechaCreacionDesc(Long usuarioId);
+
     
     // Obtener todas las historias clínicas de un paciente ordenadas por fecha
     List<HistoriaClinica> findByPacienteIdOrderByFechaCreacionDesc(Long pacienteId);

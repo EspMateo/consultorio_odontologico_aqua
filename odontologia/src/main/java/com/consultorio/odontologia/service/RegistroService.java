@@ -193,6 +193,8 @@ public class RegistroService {
         usuario.setPassword(registro.getPasswordHash());
         usuario.setRol(rol);
         usuario.setTokenVersion(0);
+        usuario.setActivo(true);
+        usuario.setCreadoEn(LocalDateTime.now());
         usuarioRepository.save(usuario);
         registroRepository.delete(registro);
     }

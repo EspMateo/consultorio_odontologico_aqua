@@ -53,6 +53,38 @@ public class UsuarioService {
         return Optional.empty();
     }
 
+    /** Al loguearse: guarda la fecha del último login. */
+    @org.springframework.transaction.annotation.Transactional
+    public void registrarLogin(Usuario usuario) {
+        usuario.setUltimoLogin(java.time.LocalDateTime.now());
+        usuarioRepository.save(usuario);
+    }
+
+    /**
+     * Cambio de contraseña del usuario logueado (obligatorio después de un alta
+     * manual o un reseteo). Cierra el resto de sus sesiones.
+     */
+    @org.springframework.transaction.annotation.Transactional
+    public Usuario cambiarPassword(Long usuarioId, String actual, String nueva) {
+        Usuario usuario = usuarioRepository.findById(usuarioId)
+                .orElseThrow(() -> new ErrorNegocio(org.springframework.http.HttpStatus.UNAUTHORIZED, "Sesión vencida"));
+        if (actual == null || !passwordEncoder.matches(actual, usuario.getPassword())) {
+            throw new ErrorNegocio(org.springframework.http.HttpStatus.BAD_REQUEST, "La contraseña actual no es correcta.");
+        }
+        if (nueva == null || nueva.length() < 8) {
+            throw new ErrorNegocio(org.springframework.http.HttpStatus.BAD_REQUEST,
+                    "La contraseña nueva debe tener al menos 8 caracteres.");
+        }
+        if (passwordEncoder.matches(nueva, usuario.getPassword())) {
+            throw new ErrorNegocio(org.springframework.http.HttpStatus.BAD_REQUEST,
+                    "La contraseña nueva tiene que ser distinta de la actual.");
+        }
+        usuario.setPassword(passwordEncoder.encode(nueva));
+        usuario.setDebeCambiarPassword(false);
+        usuarioRepository.save(usuario);
+        return usuario;
+    }
+
     public Optional<Usuario> findById(Long id) {
         return usuarioRepository.findById(id);
     }

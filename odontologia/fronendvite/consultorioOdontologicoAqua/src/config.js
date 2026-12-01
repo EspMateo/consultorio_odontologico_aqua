@@ -18,14 +18,24 @@ export const guardarSesion = (data) => {
   localStorage.setItem('userEmail', data.email);
   localStorage.setItem('userName', data.name || '');
   localStorage.setItem('userRol', data.rol || 'USER');
+  localStorage.setItem('debeCambiarPassword', data.debeCambiarPassword ? 'true' : 'false');
 };
 
 export const borrarSesionLocal = () => {
-  ['token', 'refreshToken', 'userId', 'userEmail', 'userName', 'userRol']
+  ['token', 'refreshToken', 'userId', 'userEmail', 'userName', 'userRol', 'debeCambiarPassword']
     .forEach((clave) => localStorage.removeItem(clave));
 };
 
 export const esAdmin = () => localStorage.getItem('userRol') === 'ADMIN';
+
+export const debeCambiarPassword = () => localStorage.getItem('debeCambiarPassword') === 'true';
+
+// Vista de inicio según el rol: ADMIN administra la app, USER usa el consultorio
+export const rutaInicio = () => {
+  if (!localStorage.getItem('token')) return '/';
+  if (debeCambiarPassword()) return '/cambiar-password';
+  return esAdmin() ? '/admin' : '/dashboard';
+};
 
 // Adjuntar automáticamente el token JWT (guardado en el login) a cada request
 axios.interceptors.request.use((requestConfig) => {
@@ -75,6 +85,11 @@ axios.interceptors.response.use(
       }
       borrarSesionLocal();
       window.location.hash = '#/';
+    }
+    // Contraseña temporal: el backend no deja usar nada más hasta cambiarla
+    if (error.response?.status === 403 && error.response?.data?.debeCambiarPassword) {
+      localStorage.setItem('debeCambiarPassword', 'true');
+      window.location.hash = '#/cambiar-password';
     }
     return Promise.reject(error);
   }

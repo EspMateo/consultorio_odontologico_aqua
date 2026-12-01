@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
-import { buildApiUrl, guardarSesion } from '../../config';
+import { buildApiUrl, guardarSesion, rutaInicio } from '../../config';
 import '../styles/Login.css';
 import Loader from '../Loader';
 import logoAqua from '../../assets/logo-aqua.png';
@@ -62,7 +62,8 @@ export default function Login() {
         setPasswordError(''); // Limpiar cualquier error previo
 
         setTimeout(() => {
-          navigate('/dashboard');
+          // ADMIN -> /admin, usuario normal -> /dashboard (o cambio de contraseña si es temporal)
+          navigate(rutaInicio());
         }, 1500);
       } else {
         setLoading(false);

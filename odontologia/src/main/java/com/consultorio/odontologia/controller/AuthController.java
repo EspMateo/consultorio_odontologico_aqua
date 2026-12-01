@@ -56,6 +56,11 @@ public class AuthController {
         Optional<Usuario> userOpt = usuarioService.login(email, password);
         if (userOpt.isPresent()) {
             loginRateLimiter.registrarLoginExitoso(email);
+            if (!userOpt.get().isActivoEfectivo()) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                        .body("Tu cuenta está dada de baja. Consultá con el administrador.");
+            }
+            usuarioService.registrarLogin(userOpt.get());
             return ResponseEntity.ok(sesionService.emitir(userOpt.get()));
         }
 
@@ -82,6 +87,19 @@ public class AuthController {
             sesionService.cerrarSesionPorRefreshToken(body.get("refreshToken"));
         }
         return ResponseEntity.noContent().build();
+    }
+
+    /** Cambio de contraseña del usuario logueado: { actual, nueva }. Devuelve una sesión nueva. */
+    @PostMapping("/cambiar-password")
+    public ResponseEntity<?> cambiarPassword(@RequestBody Map<String, String> body) {
+        Long usuarioId = SecurityUtils.getUsuarioIdActual();
+        if (usuarioId == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Sesión vencida");
+        }
+        Usuario usuario = usuarioService.cambiarPassword(usuarioId, body.get("actual"), body.get("nueva"));
+        sesionService.cerrarSesion(usuarioId);
+        // cerrarSesion incrementó tokenVersion: se recarga para emitir con la versión nueva
+        return ResponseEntity.ok(sesionService.emitir(usuarioService.findById(usuario.getId()).orElseThrow()));
     }
 
     @PostMapping("/registro")
