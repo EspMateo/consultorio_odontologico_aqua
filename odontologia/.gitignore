@@ -41,3 +41,6 @@ odontologia/frontend/.env.local
 odontologia/frontend/.env.development.local
 odontologia/frontend/.env.test.local
 odontologia/frontend/.env.production.local
+
+# Logs de los procesos locales (backend/frontend)
+*.log
