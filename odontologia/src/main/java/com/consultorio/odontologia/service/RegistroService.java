@@ -49,7 +49,7 @@ public class RegistroService {
     @Autowired
     private EmailService emailService;
 
-    @Value("${app.admin-email}")
+    @Value("${app.admin-email:}")
     private String adminEmail;
 
     private final SecureRandom random = new SecureRandom();
@@ -125,7 +125,7 @@ public class RegistroService {
                     : "Código incorrecto. Pedí un código nuevo.");
         }
 
-        if (emailNorm.equals(normalizar(adminEmail))) {
+        if (!emailNorm.isEmpty() && emailNorm.equals(normalizar(adminEmail))) {
             crearUsuario(registro, Rol.ADMIN);
             return true;
         }
@@ -133,9 +133,12 @@ public class RegistroService {
         registro.setEmailVerificado(true);
         registro.setCodigoHash(null);
         registroRepository.save(registro);
-        emailService.enviarSinFallar(adminEmail, "AQUA: nueva cuenta para aprobar",
-                registro.getName() + " (" + registro.getEmail() + ") validó su mail y está esperando "
-                        + "tu aprobación.\n\nEntrá al sistema y abrí la sección \"Usuarios\" para aprobarla o rechazarla.");
+        // Se avisa a todos los administradores (y al mail de app.admin-email, si está)
+        for (String destino : mailsAdministradores()) {
+            emailService.enviarSinFallar(destino, "AQUA: nueva cuenta para aprobar",
+                    registro.getName() + " (" + registro.getEmail() + ") validó su mail y está esperando "
+                            + "tu aprobación.\n\nEntrá al sistema y abrí la sección \"Usuarios\" para aprobarla o rechazarla.");
+        }
         return false;
     }
 
@@ -220,6 +223,16 @@ public class RegistroService {
                 "Hola " + registro.getName() + ",\n\nTu código para validar el email en el sistema del "
                         + "consultorio AQUA es:\n\n    " + codigo + "\n\nVence en 15 minutos. Si no pediste "
                         + "crear una cuenta, ignorá este mail.");
+    }
+
+    private java.util.Set<String> mailsAdministradores() {
+        java.util.Set<String> mails = new java.util.LinkedHashSet<>();
+        if (adminEmail != null && !adminEmail.isBlank()) mails.add(normalizar(adminEmail));
+        usuarioRepository.findByRol(Rol.ADMIN).stream()
+                .map(Usuario::getEmail)
+                .filter(m -> m != null && !m.isBlank() && !m.endsWith(".localhost"))
+                .forEach(m -> mails.add(normalizar(m)));
+        return mails;
     }
 
     private static String normalizar(String email) {
