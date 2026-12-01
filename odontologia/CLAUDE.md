@@ -45,7 +45,7 @@ Standard Spring layering: `Controller → Service → Repository (JPA)`.
 All entity↔DTO conversions go through `service/util/DTOConverter.java` — add new conversions there, not inline in services.
 
 ### Frontend routing
-Routes are defined in `src/App.jsx`. Everything under `/dashboard` is protected by `ProtectedRoute` (checks localStorage for user session). The `/register` route is intentionally disabled and redirects to `/`.
+Routes are defined in `src/App.jsx`. Everything under `/dashboard` is protected by `ProtectedRoute` (checks localStorage for user session). `/register` is the sign-up flow (email code + admin approval).
 
 ### API communication
 All frontend HTTP calls use Axios via `buildApiUrl()` from `src/config.js`. That function reads `VITE_API_URL` env var or falls back to `http://localhost:8080/api`. Do not hardcode API URLs anywhere else.
@@ -60,4 +60,6 @@ Credentials in `application.properties` (root / ***REMOVED***).
 
 ## Key constraints
 - Web only: the Electron desktop version was removed (Nov 2026).
-- Registration UI is disabled on the frontend — new users must be created directly in the DB or via `POST /api/auth/register`.
+- Registration: `/register` asks for full name, email and password (min 5); the email is validated with a 6-digit code and an admin approves the account (`RegistroService`).
+- Clinical history is per appointment (`historia_clinica.cita_id`, one per cita). Appointments can't be in the past nor overlap (30-min slots from `HorarioAtencion`).
+- Changes per release are logged in `CAMBIOS.md` — add an entry when shipping.

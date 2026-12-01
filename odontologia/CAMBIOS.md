@@ -1,0 +1,83 @@
+# Registro de cambios
+
+Qué se subió en cada entrega. Lo más nuevo arriba.
+
+---
+
+## 2026-11-30 — branch `feature/usuarios-ambientes`
+
+Parte de `agenteAgenda`. Commits: `9a63c11`, `26340c1`, `762125c`, `c821314`, `2338bcb`.
+
+### Registro y login
+- El registro pide **nombre completo**.
+- La contraseña pide **mínimo 5 caracteres**, tanto en la web como en el backend (antes eran 8).
+- Hay un botón para **ver u ocultar la contraseña** (componente `PasswordInput`) en el registro y en el login.
+
+### Agenda y citas
+- **No se pueden agendar citas en fechas u horas que ya pasaron**: lo bloquea la web y también el backend.
+  - Una cita pasada se puede corregir sin cambiarle la fecha.
+  - En el calendario, los días pasados aparecen en gris y no muestran "Agendar Nueva Cita".
+- **Turnos de 30 minutos:**
+  - Para elegir la hora (`HoraTurnoSelect`) solo se ofrecen los turnos libres según los horarios de atención.
+  - Cada cita ocupa un turno.
+  - El backend rechaza las citas que se superponen con otra (409 "Ese horario ya está ocupado").
+  - `GET /api/citas/disponibles?fecha=` toma por defecto al usuario logueado y acepta `excluirCitaId` para cuando se edita una cita.
+- **Al dar de alta un paciente se crea su cita:**
+  - Con "Se atiende ahora" (opción por defecto), la consulta queda como una cita de este momento.
+  - Si no, se agenda una cita para la fecha y hora elegidas.
+- **Corrección:** el día de "hoy" se calcula con la hora local de Uruguay, no en UTC (antes, después de las 21 h la app ya tomaba el día siguiente).
+
+### Historia clínica
+- **Una historia por cita:**
+  - Arriba se elige la **consulta** (las citas del paciente hasta hoy) y la historia se guarda para esa cita.
+  - Las citas que ya tienen historia se marcan con ✓.
+  - Por defecto se abre la más reciente.
+- **"+ Atención sin turno (ahora)"**: crea una cita para este momento cuando el paciente vino sin turno.
+- Una cita sin historia arranca con su motivo y con los **antecedentes de la última historia** del paciente.
+- **Antecedentes:**
+  - Está más arriba (justo después del motivo).
+  - Se llama solo "Antecedentes".
+  - Es **obligatorio**.
+- **Barra de secciones** fija arriba para saltar a cada parte de la historia.
+- Si se borra una cita, su historia no se pierde: queda como "Historia sin cita asociada".
+- Queda un solo botón **Guardar**; se sacó "Modificar".
+
+### Odontograma (versión móvil)
+- La grilla de dientes se puede deslizar con el dedo (antes se cortaba).
+- En "Estado periodontal" la columna de nombres es más angosta en el celular.
+
+### Recordatorio de citas por WhatsApp
+- Cada 10 minutos el backend busca las citas de las próximas 24 horas y le avisa al paciente por WhatsApp, una sola vez por cita (`RecordatorioCitaService`).
+- Si la cita cambia de fecha u hora, se vuelve a recordar.
+- **Número usado:** el WhatsApp con el que el paciente habló con el bot o, si no tiene, su celular uruguayo (09XXXXXXX).
+- **Plantilla de Meta:**
+  - Usa la plantilla **`recordatorio_cita`** (idioma `es`, categoría UTILITY), creada en la WABA el 2026-11-30.
+  - Hasta que Meta la apruebe, los envíos fallan con #132001 y se reintentan solos.
+- **Configuración:**
+  - `RECORDATORIOS_HABILITADOS`
+  - `RECORDATORIOS_HORAS_ANTES` (24)
+  - `RECORDATORIOS_INTERVALO_MS` (600000)
+  - `WHATSAPP_PLANTILLA_RECORDATORIO`
+  - `WHATSAPP_PLANTILLA_IDIOMA`
+
+### Desarrollo
+- `npm run dev:movil` (con `.env.movil`) sirve para abrir la app desde el celular por un túnel: Vite reenvía `/api` al backend local.
+
+### Para producción (Railway, `ddl-auto=validate`)
+Aplicar antes de deployar:
+- `migraciones/2026-11-30_historia_clinica_por_cita.sql`: agrega `historia_clinica.cita_id` (única, FK a `citas`).
+- `migraciones/2026-11-30_recordatorio_citas.sql`: agrega `citas.recordatorio_enviado`.
+
+### Datos locales (solo la base de desarrollo, no van al repo)
+- Se borraron todos los pacientes y sus datos. Hay un backup previo en el scratchpad de la sesión.
+- Se crearon 3 pacientes de prueba: Lucía Fernández, Martín Rodríguez y Sofía Pereira.
+- Hay un usuario temporal `qa.movil@test.localhost` para pruebas. Se borra cuando se creen los usuarios definitivos.
+
+---
+
+## 2026-11-27 — branch `agenteAgenda`
+
+- `155d658`: bot de WhatsApp para agendar turnos y horarios de atención.
+- `95d4c76`: se eliminó la versión de escritorio (Electron); la app es solo web.
+- `6291b1a`: versión móvil (pestañas abajo, pacientes en tarjetas).
+- `0267481`: modo `dev:movil`.
