@@ -74,7 +74,22 @@ public class WhatsappClient {
                         "sections", List.of(Map.of("title", recortar(textoBoton, 24), "rows", rows)))));
     }
 
-    private void enviar(String telefono, String tipo, Map<String, Object> contenido) {
+    /**
+     * Mensaje con plantilla aprobada por Meta (obligatorio para escribirle a
+     * alguien que no habló con el bot en las últimas 24 h).
+     * @return true si Meta lo aceptó (o si WhatsApp no está configurado, en local)
+     */
+    public boolean enviarPlantilla(String telefono, String nombre, String idioma, List<String> parametros) {
+        List<Map<String, Object>> params = parametros.stream()
+                .map(p -> Map.<String, Object>of("type", "text", "text", p))
+                .toList();
+        return enviar(telefono, "template", Map.of(
+                "name", nombre,
+                "language", Map.of("code", idioma),
+                "components", List.of(Map.of("type", "body", "parameters", params))));
+    }
+
+    private boolean enviar(String telefono, String tipo, Map<String, Object> contenido) {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("messaging_product", "whatsapp");
         body.put("to", telefono);
@@ -83,7 +98,7 @@ public class WhatsappClient {
         // Sin credenciales (desarrollo local) el mensaje solo se escribe en el log
         if (accessToken.isBlank() || phoneNumberId.isBlank()) {
             log.info("[WhatsApp sin configurar] mensaje a {}: {}", telefono, contenido);
-            return;
+            return true;
         }
         try {
             http.post()
@@ -93,8 +108,10 @@ public class WhatsappClient {
                     .body(body)
                     .retrieve()
                     .toBodilessEntity();
+            return true;
         } catch (RestClientException e) {
             log.error("Error enviando mensaje de WhatsApp a {}: {}", telefono, e.getMessage());
+            return false;
         }
     }
 

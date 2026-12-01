@@ -11,6 +11,7 @@ import java.util.List;
 @Repository
 public interface CitaRepository extends JpaRepository<Cita, Long> {
     List<Cita> findByFecha(LocalDate fecha);
+    List<Cita> findByFechaBetween(LocalDate desde, LocalDate hasta);
     List<Cita> findByPacienteId(Long pacienteId);
     List<Cita> findByUsuarioIdAndFecha(Long usuarioId, LocalDate fecha);
     List<Cita> findByPacienteIdAndFechaGreaterThanEqualOrderByFechaAscHoraAsc(Long pacienteId, LocalDate fecha);

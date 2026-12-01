@@ -43,6 +43,10 @@ public class Cita {
     @Enumerated(EnumType.STRING)
     private OrigenCita origen;
 
+    // true cuando ya se mandó el recordatorio por WhatsApp (null = no)
+    @Column(name = "recordatorio_enviado")
+    private Boolean recordatorioEnviado;
+
 
     public Long getId() {
         return id;

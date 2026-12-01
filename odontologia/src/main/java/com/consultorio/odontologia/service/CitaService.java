@@ -133,6 +133,9 @@ public class CitaService {
         cita.setHora(hora);
         cita.setMotivo(citaDTO.getMotivo());
         cita.setUsuario(usuario);
+        if (movida) {
+            cita.setRecordatorioEnviado(false); // nueva fecha/hora: se vuelve a recordar
+        }
 
         return citaRepository.save(cita);
     }
