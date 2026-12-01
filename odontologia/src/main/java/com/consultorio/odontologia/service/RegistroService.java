@@ -125,7 +125,7 @@ public class RegistroService {
                     : "Código incorrecto. Pedí un código nuevo.");
         }
 
-        if (!emailNorm.isEmpty() && emailNorm.equals(normalizar(adminEmail))) {
+        if (!emailNorm.isEmpty() && mailsAdminConfig().contains(emailNorm)) {
             crearUsuario(registro, Rol.ADMIN);
             return true;
         }
@@ -227,11 +227,22 @@ public class RegistroService {
 
     private java.util.Set<String> mailsAdministradores() {
         java.util.Set<String> mails = new java.util.LinkedHashSet<>();
-        if (adminEmail != null && !adminEmail.isBlank()) mails.add(normalizar(adminEmail));
+        mails.addAll(mailsAdminConfig());
         usuarioRepository.findByRol(Rol.ADMIN).stream()
                 .map(Usuario::getEmail)
                 .filter(m -> m != null && !m.isBlank() && !m.endsWith(".localhost"))
                 .forEach(m -> mails.add(normalizar(m)));
+        return mails;
+    }
+
+    /** app.admin-email admite varios mails separados por coma. */
+    private java.util.Set<String> mailsAdminConfig() {
+        java.util.Set<String> mails = new java.util.LinkedHashSet<>();
+        if (adminEmail == null) return mails;
+        for (String m : adminEmail.split(",")) {
+            String n = normalizar(m);
+            if (!n.isEmpty()) mails.add(n);
+        }
         return mails;
     }
 

@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * Al arrancar, si ya existe un usuario con el mail de administrador
- * (app.admin-email), se asegura de que tenga rol ADMIN.
+ * (app.admin-email, varios separados por coma), se asegura de que tenga rol ADMIN.
  */
 @Component
 public class AdminBootstrap implements ApplicationRunner {
@@ -20,7 +20,7 @@ public class AdminBootstrap implements ApplicationRunner {
 
     private final UsuarioRepository usuarioRepository;
 
-    @Value("${app.admin-email}")
+    @Value("${app.admin-email:}")
     private String adminEmail;
 
     public AdminBootstrap(UsuarioRepository usuarioRepository) {
@@ -29,12 +29,15 @@ public class AdminBootstrap implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
-        usuarioRepository.findByEmailIgnoreCase(adminEmail.trim()).ifPresent(usuario -> {
-            if (usuario.getRol() != Rol.ADMIN) {
-                usuario.setRol(Rol.ADMIN);
-                usuarioRepository.save(usuario);
-                log.info("Usuario {} marcado como ADMIN", usuario.getEmail());
-            }
-        });
+        for (String mail : adminEmail.split(",")) {
+            if (mail.isBlank()) continue;
+            usuarioRepository.findByEmailIgnoreCase(mail.trim()).ifPresent(usuario -> {
+                if (usuario.getRol() != Rol.ADMIN) {
+                    usuario.setRol(Rol.ADMIN);
+                    usuarioRepository.save(usuario);
+                    log.info("Usuario {} marcado como ADMIN", usuario.getEmail());
+                }
+            });
+        }
     }
 }
