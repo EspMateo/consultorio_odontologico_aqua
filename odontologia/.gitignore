@@ -44,3 +44,9 @@ odontologia/frontend/.env.production.local
 
 # Logs de los procesos locales (backend/frontend)
 *.log
+
+# Variables de entorno locales (secretos). Solo se versiona .env.example
+.env
+.env.local
+.env.*.local
+!.env.example

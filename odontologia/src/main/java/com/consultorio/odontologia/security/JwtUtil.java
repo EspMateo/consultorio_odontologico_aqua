@@ -36,7 +36,7 @@ public class JwtUtil {
         if (secret == null || secret.isBlank()) {
             throw new IllegalStateException(
                 "Falta configurar la variable de entorno JWT_SECRET. " +
-                "Generá una con: openssl rand -base64 32"
+                "Generá una con: openssl rand -base64 64"
             );
         }
         byte[] keyBytes = Decoders.BASE64.decode(secret.trim());

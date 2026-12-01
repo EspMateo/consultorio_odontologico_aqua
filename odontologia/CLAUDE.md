@@ -51,11 +51,11 @@ Routes are defined in `src/App.jsx`. Everything under `/dashboard` is protected 
 All frontend HTTP calls use Axios via `buildApiUrl()` from `src/config.js`. That function reads `VITE_API_URL` env var or falls back to `http://localhost:8080/api`. Do not hardcode API URLs anywhere else.
 
 ### Security
-`SecurityConfig.java` — CSRF disabled (REST API). Every endpoint requires a JWT (30 min, renewed with a refresh token) except `/api/auth/**`, the WhatsApp webhook `/api/whatsapp/webhook` (validated by Meta's HMAC signature) and the public legal pages `/privacidad.html`, `/eliminacion-datos.html`. `/api/admin/**` is ADMIN only. Passwords use BCrypt. `JWT_SECRET` env var is required. CORS allows `localhost:5173`, `localhost:3000`, and the production Railway/Vercel domains.
+`SecurityConfig.java` — CSRF disabled (REST API). Every endpoint requires a JWT (30 min, renewed with a refresh token) except `/api/auth/**`, the WhatsApp webhook `/api/whatsapp/webhook` (validated by Meta's HMAC signature) and the public legal pages `/privacidad.html`, `/eliminacion-datos.html`. `/api/admin/**` is ADMIN only. Passwords use BCrypt. Required env vars (DB, `JWT_SECRET`, mail, WhatsApp) are checked at startup by `ValidadorConfiguracion`; the app refuses to start if one is missing. CORS allows `localhost:5173`, `localhost:3000`, and the production Railway/Vercel domains.
 
 ## Database
 MySQL on `localhost:3306`, database `consultorio_aqua`.  
-Credentials in `application.properties` (root / ***REMOVED***).  
+Credentials and secrets come from env vars (see .env.example); never commit real values.  
 `ddl-auto=update` — schema is auto-updated on startup, no migration files.
 
 ## Key constraints
@@ -63,3 +63,4 @@ Credentials in `application.properties` (root / ***REMOVED***).
 - Registration: `/register` asks for full name, email and password (min 5); the email is validated with a 6-digit code and an admin approves the account (`RegistroService`).
 - Clinical history is per appointment (`historia_clinica.cita_id`, one per cita). Appointments can't be in the past nor overlap (30-min slots from `HorarioAtencion`).
 - Changes per release are logged in `CAMBIOS.md` — add an entry when shipping.
+- Do not add Co-Authored-By or any Claude attribution to commit messages or PRs.

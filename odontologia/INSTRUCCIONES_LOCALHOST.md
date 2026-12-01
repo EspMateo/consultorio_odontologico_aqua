@@ -19,13 +19,9 @@ CREATE DATABASE IF NOT EXISTS consultorio_aqua;
 
 O verifica que la base de datos exista. El backend la creará automáticamente si usas `ddl-auto=update`.
 
-**Credenciales configuradas en `application-dev.properties`:**
-- Usuario: `root`
-- Contraseña: `***REMOVED***`
+**Credenciales:** no están en el repo. Copiá `.env.example` a `.env` (en esta misma carpeta, al lado del `pom.xml`) y completá `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET`, mail y WhatsApp. El backend no arranca si falta alguna obligatoria. Detalle de cada variable (y cómo cargarlas en Railway/Vercel) en `SETUP_GUIDE.md`, Paso 2.
 - Base de datos: `consultorio_aqua`
 - Puerto: `3306`
-
-Si tus credenciales son diferentes, edita `src/main/resources/application-dev.properties`.
 
 ---
 
