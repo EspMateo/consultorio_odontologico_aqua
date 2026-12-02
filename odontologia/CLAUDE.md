@@ -72,4 +72,6 @@ Credentials and secrets come from env vars (see .env.example); never commit real
 - Production schema changes go in `migraciones/` (Railway uses `ddl-auto=validate`).
 - Clinical history is per appointment (`historia_clinica.cita_id`, one per cita). Appointments can't be in the past nor overlap (30-min slots from `HorarioAtencion`).
 - Changes per release are logged in `CAMBIOS.md` — add an entry when shipping.
+- **Never commit secrets**: no passwords, tokens, API keys, JWT secrets, app secrets, SMTP credentials or URLs with user:password — not in code, `.properties`, docs, examples, tests or commit messages. They only live in env vars / the local `.env` (git-ignored); `.env.example` holds names with empty or fake values. Before committing, check the diff for secrets; if one was committed, stop and tell the user (it has to be rotated, and the history cleaned).
+- Never `git push --force` (the history was rewritten in Dec 2026 to remove leaked secrets; an old clone would push them back).
 - Do not add Co-Authored-By or any Claude attribution to commit messages or PRs.
