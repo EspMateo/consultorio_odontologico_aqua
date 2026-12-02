@@ -50,3 +50,7 @@ odontologia/frontend/.env.production.local
 .env.local
 .env.*.local
 !.env.example
+
+# Configuracion personal de Claude Code (permisos de cada maquina)
+.claude/settings.local.json
+CLAUDE.local.md
