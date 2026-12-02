@@ -36,11 +36,6 @@
   flex: 1;
 }
 
-.input-group {
-  position: relative;
-  min-height: 70px; /* Aumentado de 60px a 70px */
-  margin-bottom: 20px; /* Aumentado de 16px a 20px */
-}
 
 .register-input {
   padding: 12px 16px;
@@ -64,56 +59,9 @@
   box-shadow: 0 0 0 2px rgba(244, 67, 54, 0.2);
 }
 
-.checking-email {
-  position: absolute;
-  right: 12px;
-  top: 50%;
-  transform: translateY(-50%);
-  font-size: 0.8rem;
-  color: #666;
-  font-style: italic;
-}
 
-.email-error {
-  color: #f44336;
-  font-size: 0.75rem;
-  margin-top: 12px; /* Aumentado de 8px a 12px */
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
-  z-index: 10;
-  background: rgba(244, 67, 54, 0.1);
-  padding: 8px 12px; /* Aumentado de 6px 8px a 8px 12px */
-  border-radius: 4px;
-  border: 1px solid rgba(244, 67, 54, 0.2);
-  margin-bottom: 8px; /* Agregado para separar del campo siguiente */
-}
 
-.password-container {
-  position: relative;
-  min-height: 60px;
-  margin-bottom: 8px;
-}
 
-.password-error {
-  color: #f44336;
-  font-size: 0.75rem;
-  margin-top: 4px;
-  text-align: center;
-  background: rgba(244, 67, 54, 0.1);
-  padding: 4px 8px;
-  border-radius: 4px;
-  border: 1px solid rgba(244, 67, 54, 0.2);
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
-  z-index: 10;
-}
 
 .register-btn {
   background: linear-gradient(90deg, #1e88e5 0%, #42a5f5 100%);
