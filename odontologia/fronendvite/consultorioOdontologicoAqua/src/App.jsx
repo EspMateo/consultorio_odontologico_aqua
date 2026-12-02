@@ -16,6 +16,7 @@ import AdminLayout from './Components/Admin/AdminLayout';
 import AdminUsuarios from './Components/Admin/AdminUsuarios';
 import AdminSupervision from './Components/Admin/AdminSupervision';
 import CambiarPassword from './Components/CambiarPassword/CambiarPassword';
+import RecuperarPassword from './Components/RecuperarPassword/RecuperarPassword';
 import HorariosAtencion from './Components/Horarios/HorariosAtencion';
 import React from 'react';
 import { HashRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
@@ -27,6 +28,7 @@ function App() {
       <Routes>
         <Route path="/" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/recuperar-password" element={<RecuperarPassword />} />
         <Route
           path="/cambiar-password"
           element={

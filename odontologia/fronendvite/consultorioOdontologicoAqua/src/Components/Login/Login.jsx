@@ -166,6 +166,10 @@ export default function Login() {
               )}
             </div>
             
+            <div className="olvide-link">
+              <Link to="/recuperar-password">¿Olvidaste tu contraseña?</Link>
+            </div>
+
             <button 
               className={`login-btn ${loading ? 'loading' : ''}`}
               type="submit"

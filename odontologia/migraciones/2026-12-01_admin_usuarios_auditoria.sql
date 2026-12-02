@@ -24,3 +24,15 @@ CREATE TABLE auditoria_admin (
   INDEX idx_auditoria_admin_fecha (fecha_hora),
   INDEX idx_auditoria_admin_admin (admin_id)
 );
+
+-- "Olvidé mi contraseña": código de 6 dígitos por mail (solo se guarda el hash)
+CREATE TABLE recuperaciones_password (
+  id BIGINT NOT NULL AUTO_INCREMENT,
+  usuario_id BIGINT NOT NULL,
+  codigo_hash VARCHAR(255) NOT NULL,
+  codigo_expira DATETIME(6) NOT NULL,
+  intentos INT NOT NULL,
+  ultimo_envio DATETIME(6) NOT NULL,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_recuperaciones_password_usuario (usuario_id)
+);

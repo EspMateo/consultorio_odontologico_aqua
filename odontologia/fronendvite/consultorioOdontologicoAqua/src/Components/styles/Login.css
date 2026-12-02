@@ -230,3 +230,63 @@
   letter-spacing: 2px;
   margin: 0;
 } 
+/* Recuperar / cambiar contraseña */
+.login-form h2 {
+  margin: 0 0 8px;
+  text-align: center;
+  font-size: 1.3rem;
+  color: #1f2937;
+}
+
+.login-form > p {
+  margin: 0 0 20px;
+  text-align: center;
+  color: #555;
+  font-size: 0.9rem;
+}
+
+.link-boton {
+  background: none;
+  border: none;
+  padding: 0;
+  color: #0434bc;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.link-boton:hover:not(:disabled) {
+  color: #032687;
+  text-decoration: underline;
+}
+
+.link-boton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.olvide-link {
+  text-align: right;
+  margin: -28px 0 16px;
+  font-size: 0.85rem;
+}
+
+.olvide-link a {
+  color: #0434bc;
+  text-decoration: none;
+}
+
+.olvide-link a:hover {
+  text-decoration: underline;
+}
+
+.mensaje-exito {
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: 4px;
+  text-align: center;
+  font-size: 0.85rem;
+  color: #1d5e2c;
+  background: #e7f4ea;
+  border: 1px solid #b7dfc1;
+}

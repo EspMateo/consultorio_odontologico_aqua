@@ -48,7 +48,8 @@ All entity↔DTO conversions go through `service/util/DTOConverter.java` — add
 Routes are defined in `src/App.jsx`. `ProtectedRoute` takes the allowed `roles` and redirects a user to their own view if the role doesn't match (it only adapts the UI; the backend enforces authorization):
 - `/admin/*` (ADMIN only): `AdminLayout` with `usuarios` (account management) and `supervision` (global read-only view).
 - `/dashboard/*` (USER only): all clinic functionality (patients, appointments, clinical history, finances, schedules).
-- `/cambiar-password`: forced password change after a manual account creation or an admin reset (temporary password).
+- `/cambiar-password`: password change for the logged-in user, both voluntary ("Contraseña" button in the dashboard header, "Cambiar contraseña" in /admin) and forced after a manual account creation or an admin reset (temporary password).
+- `/recuperar-password` (public): "forgot password" — a 6-digit code is emailed (`RecuperacionPasswordService`, `/api/auth/recuperar` and `/api/auth/recuperar/confirmar`); requesting a code always answers the same so it doesn't reveal which emails have an account.
 - `/register` is the sign-up flow (email code + admin approval).
 After login, `rutaInicio()` in `src/config.js` sends ADMIN to `/admin` and USER to `/dashboard`.
 

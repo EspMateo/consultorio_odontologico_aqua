@@ -27,6 +27,11 @@ Qué se subió en cada entrega. Lo más nuevo arriba.
   - Las citas canceladas no se pueden contar: cancelar una cita la borra.
 - Se guarda la fecha de alta y la del último login de cada usuario.
 
+### Contraseñas
+- **Cambiar mi contraseña:** botón "Contraseña" en el dashboard y "Cambiar contraseña" en el panel admin. Pide la actual y la nueva (mínimo 8); cierra las otras sesiones.
+- **¿Olvidaste tu contraseña?** en el login: llega un código de 6 dígitos al mail (vence en 15 minutos, 5 intentos) y con él se elige una contraseña nueva, sin depender de un admin. La respuesta es la misma exista o no la cuenta.
+- El login ya no muestra el error de email encima del campo de contraseña.
+
 ### Para deployar
 - Aplicar `migraciones/2026-12-01_admin_usuarios_auditoria.sql` en Railway antes de deployar el backend.
 - Cargar las variables de entorno nuevas (ver `SETUP_GUIDE.md`, Paso 2).

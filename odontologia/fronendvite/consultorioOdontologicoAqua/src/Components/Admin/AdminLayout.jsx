@@ -37,6 +37,9 @@ export default function AdminLayout() {
         </nav>
         <div className="admin-sesion">
           <span className="admin-email" title={email}>{email}</span>
+          <button type="button" className="admin-btn" onClick={() => navigate('/cambiar-password')}>
+            Cambiar contraseña
+          </button>
           <button type="button" className="admin-btn" onClick={cerrarSesion} disabled={saliendo}>
             {saliendo ? 'Saliendo...' : 'Cerrar sesión'}
           </button>

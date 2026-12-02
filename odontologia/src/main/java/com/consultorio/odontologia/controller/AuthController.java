@@ -5,6 +5,7 @@ import com.consultorio.odontologia.security.LoginRateLimiter;
 import com.consultorio.odontologia.security.RateLimiter;
 import com.consultorio.odontologia.security.SecurityUtils;
 import com.consultorio.odontologia.service.ErrorNegocio;
+import com.consultorio.odontologia.service.RecuperacionPasswordService;
 import com.consultorio.odontologia.service.RegistroService;
 import com.consultorio.odontologia.service.SesionService;
 import com.consultorio.odontologia.service.UsuarioService;
@@ -36,6 +37,9 @@ public class AuthController {
 
     @Autowired
     private LoginRateLimiter loginRateLimiter;
+
+    @Autowired
+    private RecuperacionPasswordService recuperacionPasswordService;
 
     @Autowired
     private RateLimiter rateLimiter;
@@ -100,6 +104,22 @@ public class AuthController {
         sesionService.cerrarSesion(usuarioId);
         // cerrarSesion incrementó tokenVersion: se recarga para emitir con la versión nueva
         return ResponseEntity.ok(sesionService.emitir(usuarioService.findById(usuario.getId()).orElseThrow()));
+    }
+
+    /** Olvidé mi contraseña, paso 1: { email }. Responde igual exista o no la cuenta. */
+    @PostMapping("/recuperar")
+    public ResponseEntity<?> solicitarRecuperacion(@RequestBody Map<String, String> body, HttpServletRequest request) {
+        limitarEnviosPorIp(request);
+        recuperacionPasswordService.solicitar(body.get("email"));
+        return ResponseEntity.ok(Map.of("mensaje",
+                "Si el email tiene una cuenta activa, te enviamos un código de 6 dígitos."));
+    }
+
+    /** Olvidé mi contraseña, paso 2: { email, codigo, nueva } */
+    @PostMapping("/recuperar/confirmar")
+    public ResponseEntity<?> confirmarRecuperacion(@RequestBody Map<String, String> body) {
+        recuperacionPasswordService.confirmar(body.get("email"), body.get("codigo"), body.get("nueva"));
+        return ResponseEntity.ok(Map.of("mensaje", "Listo. Ya podés iniciar sesión con tu contraseña nueva."));
     }
 
     @PostMapping("/registro")

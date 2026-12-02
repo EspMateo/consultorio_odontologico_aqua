@@ -103,6 +103,9 @@ const Dashboard = () => {
           <div className="user-avatar">{userInitial}</div>
           <span className="welcome-text">Bienvenido,</span>
           <span className="user-name">{userEmail}</span>
+          <button className="password-button" onClick={() => navigate('/cambiar-password')}>
+            Contraseña
+          </button>
           <button className="logout-button" onClick={handleLogout} aria-label="Cerrar sesión">
             <span className="logout-texto">Cerrar sesión</span>
             <span className="logout-texto-corto">Salir</span>
