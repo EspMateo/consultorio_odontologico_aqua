@@ -45,6 +45,9 @@ export default function AnexosHistoria({ paciente }) {
   const [archivos, setArchivos] = useState([]);
   const [descripcion, setDescripcion] = useState('');
   const [arrastrando, setArrastrando] = useState(false);
+  // Anexo que se está por borrar (abre el modal de confirmación)
+  const [aBorrar, setABorrar] = useState(null);
+  const [borrando, setBorrando] = useState(false);
   const inputRef = useRef(null);
 
   const cargar = useCallback(async () => {
@@ -132,16 +135,31 @@ export default function AnexosHistoria({ paciente }) {
     }
   };
 
-  const eliminar = async (anexo) => {
-    if (!window.confirm(`¿Eliminar el anexo "${anexo.nombreArchivo}"?`)) return;
+  const confirmarBorrado = async () => {
+    const anexo = aBorrar;
+    setBorrando(true);
     setError('');
     try {
       await axios.delete(buildApiUrl(`anexos/${anexo.id}`));
       setAnexos((lista) => lista.filter((a) => a.id !== anexo.id));
+      setABorrar(null);
     } catch (err) {
+      setABorrar(null);
       setError(mensajeDeError(err, 'No se pudo eliminar el anexo.'));
+    } finally {
+      setBorrando(false);
     }
   };
+
+  // Escape cierra el modal
+  useEffect(() => {
+    if (!aBorrar) return undefined;
+    const alTeclear = (e) => {
+      if (e.key === 'Escape' && !borrando) setABorrar(null);
+    };
+    window.addEventListener('keydown', alTeclear);
+    return () => window.removeEventListener('keydown', alTeclear);
+  }, [aBorrar, borrando]);
 
   if (!paciente) {
     return <p className="anexos-vacio">Elegí un paciente para ver sus anexos.</p>;
@@ -226,13 +244,52 @@ export default function AnexosHistoria({ paciente }) {
               <div className="anexos-acciones">
                 <button type="button" className="anexos-btn" onClick={() => ver(a)}>Ver</button>
                 <button type="button" className="anexos-btn" onClick={() => descargar(a)}>Descargar</button>
-                <button type="button" className="anexos-btn anexos-btn-eliminar" onClick={() => eliminar(a)}>
+                <button type="button" className="anexos-btn anexos-btn-eliminar" onClick={() => setABorrar(a)}>
                   Eliminar
                 </button>
               </div>
             </li>
           ))}
         </ul>
+      )}
+
+      {aBorrar && (
+        <div className="anexos-modal-fondo" onClick={() => !borrando && setABorrar(null)}>
+          <div
+            className="anexos-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="anexos-modal-titulo"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="anexos-modal-icono" aria-hidden="true">!</div>
+            <h4 id="anexos-modal-titulo">Eliminar anexo</h4>
+            <p>
+              ¿Seguro que querés eliminar <strong>{aBorrar.nombreArchivo}</strong>?
+            </p>
+            {aBorrar.descripcion && <p className="anexos-modal-detalle">{aBorrar.descripcion}</p>}
+            <p className="anexos-modal-aviso">Esta acción no se puede deshacer.</p>
+            <div className="anexos-modal-botones">
+              <button
+                type="button"
+                className="anexos-btn"
+                onClick={() => setABorrar(null)}
+                disabled={borrando}
+                autoFocus
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                className="anexos-btn-confirmar-borrado"
+                onClick={confirmarBorrado}
+                disabled={borrando}
+              >
+                {borrando ? 'Eliminando...' : 'Eliminar'}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
