@@ -26,7 +26,7 @@
 .presupuesto-header h1 {
   margin: 0;
   font-size: 1.2rem;
-  font-weight: 800;
+  font-weight: 700;
   color: #0f172a;
   display: flex;
   align-items: center;
@@ -119,7 +119,7 @@
 .tratamientos-header h3 {
   color: #0891b2;
   font-size: 0.72rem;
-  font-weight: 800;
+  font-weight: 700;
   margin: 0;
   text-transform: uppercase;
   letter-spacing: 0.6px;
@@ -206,7 +206,7 @@
   margin: 0;
   color: #0891b2;
   font-size: 0.82rem;
-  font-weight: 800;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.3px;
 }
@@ -344,7 +344,7 @@
 }
 
 .deuda-valor {
-  font-weight: 800;
+  font-weight: 700;
   font-size: 1rem;
 }
 
@@ -388,7 +388,7 @@
 .resumen-section h3 {
   color: #0891b2;
   font-size: 0.72rem;
-  font-weight: 800;
+  font-weight: 700;
   margin: 0 0 0.75rem 0;
   text-transform: uppercase;
   letter-spacing: 0.6px;
@@ -444,7 +444,7 @@
 .resumen-valor {
   display: block;
   font-size: 1.15rem;
-  font-weight: 800;
+  font-weight: 700;
   color: #1e293b;
 }
 

@@ -25,7 +25,7 @@
 .control-financiero-header h1 {
   margin: 0;
   font-size: 1.25rem;
-  font-weight: 800;
+  font-weight: 700;
   color: #0f172a;
   display: flex;
   align-items: center;
@@ -88,7 +88,7 @@
 
 .resumen-valor {
   font-size: 1.1rem;
-  font-weight: 800;
+  font-weight: 700;
   color: #1e293b;
 }
 
@@ -200,7 +200,7 @@
   margin: 0;
   color: #0f172a;
   font-size: 0.95rem;
-  font-weight: 800;
+  font-weight: 700;
   display: flex;
   align-items: center;
   gap: 0.4rem;
@@ -266,7 +266,7 @@
   margin: 0 0 0.75rem 0;
   color: #0f172a;
   font-size: 0.82rem;
-  font-weight: 800;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.5px;
   display: flex;
@@ -411,7 +411,7 @@
 .gasto-modal-header h3 {
   margin: 0;
   font-size: 1.05rem;
-  font-weight: 800;
+  font-weight: 700;
   color: #e0f2fe;
 }
 

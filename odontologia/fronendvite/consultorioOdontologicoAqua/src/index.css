@@ -1,9 +1,9 @@
-@import '@fontsource-variable/inter';
-@import '@fontsource-variable/montserrat';
+@import '@fontsource-variable/ibm-plex-sans';
 
+/* Tipografía sobria (IBM Plex Sans) para toda la app, títulos incluidos */
 :root {
-  --font-ui: 'Inter Variable', 'Segoe UI', system-ui, sans-serif;
-  --font-display: 'Montserrat Variable', 'Inter Variable', 'Segoe UI', sans-serif;
+  --font-ui: 'IBM Plex Sans Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-display: var(--font-ui);
 }
 
 html, body {
@@ -16,7 +16,6 @@ html, body {
 
 body {
   font-family: var(--font-ui);
-  font-feature-settings: 'cv11', 'ss01';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
@@ -27,7 +26,8 @@ body {
 
 h1, h2, h3 {
   font-family: var(--font-display);
-  letter-spacing: -0.01em;
+  font-weight: 600;
+  letter-spacing: -0.005em;
 }
 
 /* Cifras alineadas en tablas, montos y fechas */

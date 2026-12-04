@@ -16,7 +16,7 @@
   min-height: 100vh;
   background: var(--adm-fondo);
   color: var(--adm-texto);
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font-ui);
   font-size: 14px;
   text-align: left;
 }

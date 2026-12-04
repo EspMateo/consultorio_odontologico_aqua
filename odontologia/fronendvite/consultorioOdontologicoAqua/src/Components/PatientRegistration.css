@@ -67,7 +67,7 @@
   color: #0f172a;
   font-size: 1.1rem;
   margin: 0;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.2px;
   display: flex;
   align-items: center;
@@ -144,7 +144,7 @@
   color: #0891b2;
   font-size: 0.72rem;
   margin: 0 0 0.5rem 0;
-  font-weight: 800;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.6px;
   display: flex;
@@ -333,7 +333,7 @@
   color: #0f172a;
   margin: 0;
   font-size: 1.05rem;
-  font-weight: 800;
+  font-weight: 700;
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -393,7 +393,7 @@
 .calendar-container .fc-toolbar-title {
   text-transform: capitalize;
   font-size: 1rem !important;
-  font-weight: 800 !important;
+  font-weight: 700 !important;
   color: #0f172a !important;
 }
 
@@ -529,7 +529,7 @@
   color: #0f172a;
   font-size: 0.82rem;
   margin: 0 0 0.5rem 0;
-  font-weight: 800;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.5px;
   display: flex;
@@ -689,7 +689,7 @@
   color: #0f172a;
   margin: 0 0 1rem 0;
   font-size: 1.05rem;
-  font-weight: 800;
+  font-weight: 700;
   text-align: center;
   padding-bottom: 0.75rem;
   border-bottom: 2px solid #e0f2fe;
