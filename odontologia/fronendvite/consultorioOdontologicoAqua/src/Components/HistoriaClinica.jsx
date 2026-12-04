@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import axios from 'axios';
 import { buildApiUrl } from '../config';
@@ -22,6 +22,69 @@ const SECCIONES_HC = [
 
 const irASeccion = (id) => {
   document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
+
+// Barra de secciones con flechas para desplazarla cuando no entra en el ancho
+const NavSecciones = () => {
+  const navRef = useRef(null);
+  const [puede, setPuede] = useState({ izq: false, der: false });
+
+  const actualizar = useCallback(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+    setPuede({
+      izq: nav.scrollLeft > 2,
+      der: nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 2,
+    });
+  }, []);
+
+  useEffect(() => {
+    actualizar();
+    const nav = navRef.current;
+    const observador = new ResizeObserver(actualizar);
+    if (nav) observador.observe(nav);
+    return () => observador.disconnect();
+  }, [actualizar]);
+
+  const mover = (sentido) => {
+    const nav = navRef.current;
+    nav?.scrollBy({ left: sentido * nav.clientWidth * 0.7, behavior: 'smooth' });
+  };
+
+  return (
+    <div className="hc-secciones-barra">
+      <button
+        type="button"
+        className="hc-secciones-flecha"
+        onClick={() => mover(-1)}
+        disabled={!puede.izq}
+        aria-label="Secciones anteriores"
+      >
+        ‹
+      </button>
+      <nav
+        ref={navRef}
+        className="hc-secciones-nav"
+        aria-label="Secciones de la historia clínica"
+        onScroll={actualizar}
+      >
+        {SECCIONES_HC.map(({ id, titulo }) => (
+          <button key={id} type="button" className="hc-secciones-btn" onClick={() => irASeccion(id)}>
+            {titulo}
+          </button>
+        ))}
+      </nav>
+      <button
+        type="button"
+        className="hc-secciones-flecha"
+        onClick={() => mover(1)}
+        disabled={!puede.der}
+        aria-label="Más secciones"
+      >
+        ›
+      </button>
+    </div>
+  );
 };
 
 
@@ -658,13 +721,7 @@ const HistoriaClinica = () => {
 
 
           {/* Navegación entre secciones */}
-          <nav className="hc-secciones-nav" aria-label="Secciones de la historia clínica">
-            {SECCIONES_HC.map(({ id, titulo }) => (
-              <button key={id} type="button" className="hc-secciones-btn" onClick={() => irASeccion(id)}>
-                {titulo}
-              </button>
-            ))}
-          </nav>
+          <NavSecciones />
 
           {/* Información Personal */}
           <div className="section" id="hc-motivo">
