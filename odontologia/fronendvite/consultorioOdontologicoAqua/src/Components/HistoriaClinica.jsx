@@ -5,6 +5,7 @@ import { buildApiUrl } from '../config';
 import './styles/HistoriaClinica.css';
 import PlanTratamiento from './PlanTratamiento';
 import DiagnosticoPronostico from './DiagnosticoPronostico';
+import AnexosHistoria from './Anexos/AnexosHistoria';
 
 
 // Secciones del formulario, en orden, para la barra de navegación
@@ -16,6 +17,7 @@ const SECCIONES_HC = [
   { id: 'hc-apreciacion', titulo: 'Apreciación' },
   { id: 'hc-regional', titulo: 'Examen regional' },
   { id: 'hc-local', titulo: 'Examen local' },
+  { id: 'hc-anexos', titulo: 'Anexos' },
 ];
 
 const irASeccion = (id) => {
@@ -1247,6 +1249,13 @@ const HistoriaClinica = () => {
                 </label>
               </div>
             )}
+          </div>
+
+          {/* Anexos: archivos del paciente (PDF, radiografías...). Se guardan al subirlos,
+              no dependen del botón Guardar de la historia. */}
+          <div className="section" id="hc-anexos">
+            <h3>Anexos</h3>
+            <AnexosHistoria paciente={pacienteSeleccionado} />
           </div>
 
           {/* Botones */}

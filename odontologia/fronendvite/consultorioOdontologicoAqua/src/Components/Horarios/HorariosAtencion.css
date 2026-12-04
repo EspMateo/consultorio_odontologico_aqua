@@ -127,8 +127,42 @@
   cursor: pointer;
 }
 
+/* Edición de un horario existente */
+.horarios-form-editando {
+  outline: 2px solid #06b6d4;
+}
+
+.horarios-fila-editando td {
+  background: #ecfeff;
+}
+
+.horarios-acciones {
+  white-space: nowrap;
+}
+
+.horarios-editar,
+.horarios-cancelar {
+  background: white;
+  border: 1px solid #a5f3fc;
+  color: #0e7490;
+  border-radius: 8px;
+  padding: 7px 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.horarios-editar {
+  margin-right: 8px;
+}
+
+.horarios-cancelar {
+  border-color: #cbd5e1;
+  color: #475569;
+}
+
 @media (max-width: 640px) {
   .horarios-form label,
+  .horarios-cancelar,
   .horarios-agregar {
     flex: 1 1 100%;
   }
@@ -167,10 +201,15 @@
 
   .horarios-tabla th:nth-child(4),
   .horarios-tabla td:nth-child(4) {
-    width: 76px;
+    width: 128px;
     text-align: right;
   }
 
+  .horarios-editar {
+    margin-right: 4px;
+  }
+
+  .horarios-editar,
   .horarios-eliminar {
     padding: 6px 8px;
     font-size: 0.75rem;

@@ -1,0 +1,175 @@
+.anexos {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.anexos-error {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.anexos-zona {
+  border: 2px dashed #a5f3fc;
+  background: #f0fdff;
+  border-radius: 12px;
+  padding: 20px;
+  text-align: center;
+  color: #0e7490;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.anexos-zona:hover,
+.anexos-zona-activa {
+  background: #cffafe;
+  border-color: #06b6d4;
+}
+
+.anexos-zona small {
+  display: block;
+  margin-top: 4px;
+  color: #64748b;
+}
+
+.anexos-subir {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.anexos-subir input {
+  flex: 1 1 260px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 0.95rem;
+}
+
+.anexos-btn-subir {
+  background: linear-gradient(135deg, #06b6d4, #0891b2);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 18px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.anexos-btn-subir:disabled,
+.anexos-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.anexos-btn {
+  background: white;
+  border: 1px solid #cbd5e1;
+  color: #334155;
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.anexos-btn-eliminar {
+  border-color: #fecaca;
+  color: #dc2626;
+}
+
+.anexos-vacio {
+  color: #64748b;
+  margin: 4px 0;
+}
+
+.anexos-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.anexos-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.anexos-icono {
+  flex: 0 0 44px;
+  height: 44px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: white;
+  background: #64748b;
+}
+
+.anexos-icono-pdf { background: #dc2626; }
+.anexos-icono-img { background: #0891b2; }
+.anexos-icono-dcm { background: #7c3aed; }
+.anexos-icono-doc { background: #2563eb; }
+
+.anexos-datos {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.anexos-nombre {
+  background: none;
+  border: none;
+  padding: 0;
+  text-align: left;
+  font-weight: 600;
+  color: #0f172a;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.anexos-nombre:hover {
+  color: #0891b2;
+  text-decoration: underline;
+}
+
+.anexos-descripcion {
+  color: #334155;
+  font-size: 0.9rem;
+}
+
+.anexos-datos small {
+  color: #64748b;
+}
+
+.anexos-acciones {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+  .anexos-item {
+    flex-wrap: wrap;
+  }
+
+  .anexos-acciones {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}

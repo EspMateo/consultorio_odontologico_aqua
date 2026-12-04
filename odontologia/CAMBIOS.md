@@ -4,6 +4,20 @@ Qué se subió en cada entrega. Lo más nuevo arriba.
 
 ---
 
+## 2026-12-04 — editar horarios y anexos de la historia clínica
+
+### Horarios de atención
+- Botón **Editar** en cada horario: carga el horario en el formulario, que pasa a "Guardar cambios" / "Cancelar". Nuevo `PUT /api/horarios/{id}` con las mismas validaciones (sin superponerse con los otros horarios del mismo día).
+
+### Anexos de la historia clínica
+- Nueva sección **Anexos** al final de la historia clínica: subir (click o arrastrar, varios a la vez, con descripción opcional), ver, descargar y eliminar archivos del paciente.
+- Se aceptan PDF, imágenes (JPG, PNG, TIFF, HEIC...), DICOM (`.dcm`), Word y TXT, hasta 20 MB cada uno.
+- Los anexos son del paciente (no de una consulta) y se guardan en la base (`anexos_paciente`, LONGBLOB), porque el disco de Railway no es persistente. Si se borra el paciente se borran sus anexos.
+- API: `GET/POST /api/anexos/paciente/{pacienteId}`, `GET /api/anexos/{id}/archivo`, `DELETE /api/anexos/{id}` (solo USER).
+- **Deploy:** aplicar `migraciones/2026-12-04_anexos_paciente.sql` antes de subir el backend.
+
+---
+
 ## 2026-12-01 — seguridad y nuevo modo ADMIN
 
 ### Secretos fuera del repo

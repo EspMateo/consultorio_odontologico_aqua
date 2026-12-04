@@ -45,6 +45,23 @@ public class HorarioAtencionService {
         Usuario usuario = usuarioRepository.findById(usuarioId)
                 .orElseThrow(() -> new ErrorNegocio(HttpStatus.NOT_FOUND, "Usuario no encontrado"));
 
+        HorarioAtencion horario = new HorarioAtencion();
+        horario.setUsuario(usuario);
+        aplicarDatos(horario, dto, null);
+        return DTOConverter.convertirHorarioAtencionADTO(horarioRepository.save(horario));
+    }
+
+    public HorarioAtencionDTO actualizar(Long id, HorarioAtencionDTO dto) {
+        HorarioAtencion horario = horarioRepository.findById(id)
+                .orElseThrow(() -> new ErrorNegocio(HttpStatus.NOT_FOUND, "Horario no encontrado"));
+        verificarPermiso(horario.getUsuario().getId());
+        aplicarDatos(horario, dto, id);
+        return DTOConverter.convertirHorarioAtencionADTO(horarioRepository.save(horario));
+    }
+
+    // Valida día y horas, controla que no se superponga con otro horario del
+    // mismo doctor (salvo el que se está editando) y copia los datos.
+    private void aplicarDatos(HorarioAtencion horario, HorarioAtencionDTO dto, Long idExcluido) {
         DayOfWeek dia;
         LocalTime inicio;
         LocalTime fin;
@@ -59,19 +76,17 @@ public class HorarioAtencionService {
             throw new ErrorNegocio(HttpStatus.BAD_REQUEST, "La hora de inicio debe ser anterior a la de fin");
         }
 
-        boolean seSuperpone = horarioRepository.findByUsuarioIdAndDiaSemana(usuarioId, dia).stream()
+        boolean seSuperpone = horarioRepository.findByUsuarioIdAndDiaSemana(horario.getUsuario().getId(), dia).stream()
+                .filter(h -> !h.getId().equals(idExcluido))
                 .anyMatch(h -> h.getHoraInicio().isBefore(fin) && inicio.isBefore(h.getHoraFin()));
         if (seSuperpone) {
             throw new ErrorNegocio(HttpStatus.CONFLICT, "Ese horario se superpone con otro del mismo día");
         }
 
-        HorarioAtencion horario = new HorarioAtencion();
-        horario.setUsuario(usuario);
         horario.setDiaSemana(dia);
         horario.setHoraInicio(inicio);
         horario.setHoraFin(fin);
         horario.setDuracionMinutos(dto.getDuracionMinutos());
-        return DTOConverter.convertirHorarioAtencionADTO(horarioRepository.save(horario));
     }
 
     public void eliminar(Long id) {

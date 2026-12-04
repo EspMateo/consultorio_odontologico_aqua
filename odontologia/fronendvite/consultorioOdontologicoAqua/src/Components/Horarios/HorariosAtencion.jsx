@@ -28,6 +28,8 @@ export default function HorariosAtencion() {
   const [form, setForm] = useState(FORM_INICIAL);
   const [cargando, setCargando] = useState(true);
   const [guardando, setGuardando] = useState(false);
+  // id del horario que se está editando (null = el formulario agrega uno nuevo)
+  const [editandoId, setEditandoId] = useState(null);
   const [error, setError] = useState('');
 
   const cargar = async () => {
@@ -53,21 +55,40 @@ export default function HorariosAtencion() {
     return porDefecto;
   };
 
-  const agregar = async (e) => {
+  const guardar = async (e) => {
     e.preventDefault();
     setGuardando(true);
     setError('');
+    const datos = { ...form, duracionMinutos: Number(form.duracionMinutos) };
     try {
-      await axios.post(buildApiUrl('horarios'), {
-        ...form,
-        duracionMinutos: Number(form.duracionMinutos),
-      });
+      if (editandoId) {
+        await axios.put(buildApiUrl(`horarios/${editandoId}`), datos);
+        cancelarEdicion();
+      } else {
+        await axios.post(buildApiUrl('horarios'), datos);
+      }
       await cargar();
     } catch (err) {
       setError(mensajeDeError(err, 'No se pudo guardar el horario.'));
     } finally {
       setGuardando(false);
     }
+  };
+
+  const editar = (horario) => {
+    setError('');
+    setEditandoId(horario.id);
+    setForm({
+      diaSemana: horario.diaSemana,
+      horaInicio: hhmm(horario.horaInicio),
+      horaFin: hhmm(horario.horaFin),
+      duracionMinutos: horario.duracionMinutos,
+    });
+  };
+
+  const cancelarEdicion = () => {
+    setEditandoId(null);
+    setForm(FORM_INICIAL);
   };
 
   const eliminar = async (horario) => {
@@ -78,6 +99,7 @@ export default function HorariosAtencion() {
     try {
       await axios.delete(buildApiUrl(`horarios/${horario.id}`));
       setHorarios((lista) => lista.filter((h) => h.id !== horario.id));
+      if (editandoId === horario.id) cancelarEdicion();
     } catch (err) {
       setError(mensajeDeError(err, 'No se pudo eliminar el horario.'));
     }
@@ -97,7 +119,7 @@ export default function HorariosAtencion() {
 
       {error && <div className="horarios-error">{error}</div>}
 
-      <form className="horarios-form" onSubmit={agregar}>
+      <form className={`horarios-form${editandoId ? ' horarios-form-editando' : ''}`} onSubmit={guardar}>
         <label>
           Día
           <select value={form.diaSemana} onChange={cambiar('diaSemana')}>
@@ -120,8 +142,13 @@ export default function HorariosAtencion() {
             onChange={cambiar('duracionMinutos')} required />
         </label>
         <button type="submit" className="horarios-agregar" disabled={guardando}>
-          {guardando ? 'Guardando...' : 'Agregar'}
+          {guardando ? 'Guardando...' : editandoId ? 'Guardar cambios' : 'Agregar'}
         </button>
+        {editandoId && (
+          <button type="button" className="horarios-cancelar" onClick={cancelarEdicion} disabled={guardando}>
+            Cancelar
+          </button>
+        )}
       </form>
 
       {cargando ? (
@@ -142,11 +169,12 @@ export default function HorariosAtencion() {
           </thead>
           <tbody>
             {horarios.map((h) => (
-              <tr key={h.id}>
+              <tr key={h.id} className={h.id === editandoId ? 'horarios-fila-editando' : undefined}>
                 <td>{nombreDia(h.diaSemana)}</td>
                 <td>{hhmm(h.horaInicio)} a {hhmm(h.horaFin)}</td>
                 <td>{h.duracionMinutos} min</td>
                 <td className="horarios-acciones">
+                  <button className="horarios-editar" onClick={() => editar(h)}>Editar</button>
                   <button className="horarios-eliminar" onClick={() => eliminar(h)}>Eliminar</button>
                 </td>
               </tr>

@@ -32,6 +32,11 @@ public class HorarioAtencionController {
         return ResponseEntity.ok(horarioService.crear(dto));
     }
 
+    @PutMapping("/{id}")
+    public ResponseEntity<HorarioAtencionDTO> actualizar(@PathVariable Long id, @Valid @RequestBody HorarioAtencionDTO dto) {
+        return ResponseEntity.ok(horarioService.actualizar(id, dto));
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> eliminar(@PathVariable Long id) {
         horarioService.eliminar(id);

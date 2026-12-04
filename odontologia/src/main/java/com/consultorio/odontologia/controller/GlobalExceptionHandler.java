@@ -6,6 +6,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -36,5 +37,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ErrorNegocio.class)
     public ResponseEntity<String> handleErrorNegocio(ErrorNegocio ex) {
         return ResponseEntity.status(ex.getStatus()).body(ex.getMessage());
+    }
+
+    // Anexo más grande que spring.servlet.multipart.max-file-size
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<String> handleArchivoGrande(MaxUploadSizeExceededException ex) {
+        return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE).body("El archivo supera los 20 MB");
     }
 }
