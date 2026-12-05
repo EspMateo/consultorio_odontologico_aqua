@@ -70,6 +70,9 @@ public class SecurityConfig {
                         // Gestión de usuarios: solo admin
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
 
+                        // "Mi perfil": cualquier usuario logueado, sea USER o ADMIN
+                        .requestMatchers("/api/perfil", "/api/perfil/**").hasAnyRole("USER", "ADMIN")
+
                         // Funcionalidad del consultorio (pacientes, citas, historias, horarios...):
                         // solo usuarios normales. El ADMIN ve los datos solo por /api/admin/supervision.
                         .requestMatchers("/api/**").hasRole("USER")

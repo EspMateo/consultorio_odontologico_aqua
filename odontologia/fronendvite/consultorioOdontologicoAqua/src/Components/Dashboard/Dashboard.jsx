@@ -49,7 +49,16 @@ const Dashboard = () => {
   const [loading, setLoading] = useState(false);
 
   const userEmail = localStorage.getItem('userEmail') || '';
-  const userInitial = userEmail.charAt(0).toUpperCase();
+  const [userName, setUserName] = useState(localStorage.getItem('userName') || '');
+  const nombreVisible = userName || userEmail;
+  const userInitial = nombreVisible.charAt(0).toUpperCase();
+
+  // "Mi perfil" avisa cuando se cambia el nombre, para refrescar el encabezado
+  React.useEffect(() => {
+    const refrescar = () => setUserName(localStorage.getItem('userName') || '');
+    window.addEventListener('perfil-actualizado', refrescar);
+    return () => window.removeEventListener('perfil-actualizado', refrescar);
+  }, []);
 
 
   const handleLogout = async () => {
@@ -74,6 +83,8 @@ const Dashboard = () => {
       setActiveTab('control-financiero');
     } else if (path.includes('/dashboard/horarios')) {
       setActiveTab('horarios');
+    } else if (path.includes('/dashboard/perfil')) {
+      setActiveTab('perfil');
     } else if (path === '/dashboard' || path === '/dashboard/') {
       setActiveTab('inicio');
     }
@@ -100,11 +111,14 @@ const Dashboard = () => {
         </div>
 
         <div className="user-info">
-          <div className="user-avatar">{userInitial}</div>
-          <span className="welcome-text">Bienvenido,</span>
-          <span className="user-name">{userEmail}</span>
-          <button className="password-button" onClick={() => navigate('/cambiar-password')}>
-            Contraseña
+          <button
+            type="button"
+            className={`perfil-button ${activeTab === 'perfil' ? 'active' : ''}`}
+            onClick={() => navigate('/dashboard/perfil')}
+            title="Mi perfil"
+          >
+            <span className="user-avatar">{userInitial}</span>
+            <span className="user-name">{nombreVisible}</span>
           </button>
           <button className="logout-button" onClick={handleLogout} aria-label="Cerrar sesión">
             <span className="logout-texto">Cerrar sesión</span>

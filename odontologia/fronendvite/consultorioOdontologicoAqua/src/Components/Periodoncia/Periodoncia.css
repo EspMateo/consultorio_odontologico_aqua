@@ -8,7 +8,7 @@
   margin: 0 auto;
   padding: 1.25rem 1.5rem;
   font-family: var(--font-ui);
-  background: #dbeafe;
+  background: #f1f5f9;
   min-height: 100%;
   box-sizing: border-box;
 }
@@ -38,16 +38,17 @@
   display: inline-block;
   width: 4px;
   height: 22px;
-  background: linear-gradient(135deg, #06b6d4, #0891b2);
+  background: #0891b2;
   border-radius: 2px;
+  display: none;
 }
 
 /* ── Main content card ───────────────────── */
 .periodoncia-content {
   background: white;
-  border-radius: 12px;
+  border-radius: 4px;
   padding: 1.25rem 1.5rem;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.07);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
   border: 1px solid #e2e8f0;
 }
 
@@ -84,7 +85,7 @@
 .form-input {
   padding: 0.45rem 0.65rem;
   border: 1.5px solid #e2e8f0;
-  border-radius: 8px;
+  border-radius: 4px;
   font-size: 0.85rem;
   font-family: inherit;
   transition: all 0.2s;
@@ -108,7 +109,7 @@
   padding: 0.85rem 1rem;
   background: #fafbfc;
   border: 1px solid #e2e8f0;
-  border-radius: 10px;
+  border-radius: 4px;
 }
 
 .tipo-ficha-section h3 {
@@ -127,8 +128,9 @@
   content: '';
   width: 3px;
   height: 12px;
-  background: linear-gradient(135deg, #06b6d4, #0891b2);
+  background: #0891b2;
   border-radius: 2px;
+  display: none;
 }
 
 .tipo-ficha-options {
@@ -143,7 +145,7 @@
   gap: 0.5rem;
   padding: 0.45rem 0.9rem;
   background: white;
-  border-radius: 8px;
+  border-radius: 4px;
   cursor: pointer;
   transition: all 0.2s;
   border: 1.5px solid #e2e8f0;
@@ -213,7 +215,7 @@
   padding: 0.85rem 1rem;
   background: #fafbfc;
   border: 1px solid #e2e8f0;
-  border-radius: 10px;
+  border-radius: 4px;
 }
 
 .indice-placa-section h3,
@@ -234,8 +236,9 @@
   content: '';
   width: 3px;
   height: 12px;
-  background: linear-gradient(135deg, #06b6d4, #0891b2);
+  background: #0891b2;
   border-radius: 2px;
+  display: none;
 }
 
 /* ── Odontogram grid ─────────────────────── */
@@ -245,7 +248,7 @@
   /* Espacio extra abajo para el número de cada diente (posición absoluta) */
   padding: 1.5rem 1rem 2.5rem;
   background: white;
-  border-radius: 8px;
+  border-radius: 4px;
   border: 1px solid #e2e8f0;
   overflow-x: auto;
   overflow-y: hidden;
@@ -425,7 +428,7 @@
   gap: 0.3rem;
   padding: 0.65rem 1.25rem;
   background: #f0f9ff;
-  border-radius: 10px;
+  border-radius: 4px;
   border: 1.5px solid #bae6fd;
   min-width: 160px;
 }
@@ -462,7 +465,7 @@
   padding: 0.85rem 1rem;
   background: #fafbfc;
   border: 1px solid #e2e8f0;
-  border-radius: 10px;
+  border-radius: 4px;
 }
 
 .observaciones-section h3 {
@@ -481,15 +484,16 @@
   content: '';
   width: 3px;
   height: 12px;
-  background: linear-gradient(135deg, #06b6d4, #0891b2);
+  background: #0891b2;
   border-radius: 2px;
+  display: none;
 }
 
 .observaciones-textarea {
   width: 100%;
   padding: 0.55rem 0.75rem;
   border: 1.5px solid #e2e8f0;
-  border-radius: 8px;
+  border-radius: 4px;
   font-family: inherit;
   font-size: 0.85rem;
   resize: vertical;
@@ -520,7 +524,7 @@
 
 .message {
   padding: 0.65rem 1rem;
-  border-radius: 8px;
+  border-radius: 4px;
   margin-bottom: 0.85rem;
   font-weight: 600;
   font-size: 0.85rem;
@@ -562,7 +566,7 @@
 .btn-volver {
   padding: 0.6rem 1.5rem;
   border: none;
-  border-radius: 9px;
+  border-radius: 4px;
   font-weight: 700;
   font-size: 0.85rem;
   cursor: pointer;
@@ -573,14 +577,13 @@
 }
 
 .btn-nuevo-guardar {
-  background: linear-gradient(135deg, #06b6d4, #0891b2);
+  background: #0891b2;
   color: white;
-  box-shadow: 0 3px 10px rgba(6, 182, 212, 0.4);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
 }
 .btn-nuevo-guardar:hover:not(:disabled) {
-  background: linear-gradient(135deg, #22d3ee, #06b6d4);
-  transform: translateY(-2px);
-  box-shadow: 0 5px 16px rgba(6, 182, 212, 0.5);
+  background: #06b6d4;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
 }
 .btn-nuevo-guardar:disabled {
   background: #cbd5e1;
@@ -590,14 +593,13 @@
 }
 
 .btn-modificar {
-  background: linear-gradient(135deg, #f59e0b, #d97706);
+  background: #d97706;
   color: white;
-  box-shadow: 0 3px 10px rgba(245, 158, 11, 0.35);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
 }
 .btn-modificar:hover:not(:disabled) {
-  background: linear-gradient(135deg, #fbbf24, #f59e0b);
-  transform: translateY(-2px);
-  box-shadow: 0 5px 16px rgba(245, 158, 11, 0.5);
+  background: #f59e0b;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
 }
 .btn-modificar:disabled {
   background: #cbd5e1;
@@ -607,14 +609,13 @@
 }
 
 .btn-periodontograma {
-  background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+  background: #7c3aed;
   color: white;
-  box-shadow: 0 3px 10px rgba(139, 92, 246, 0.35);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
 }
 .btn-periodontograma:hover:not(:disabled) {
-  background: linear-gradient(135deg, #a78bfa, #8b5cf6);
-  transform: translateY(-2px);
-  box-shadow: 0 5px 16px rgba(139, 92, 246, 0.5);
+  background: #8b5cf6;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
 }
 .btn-periodontograma:disabled {
   background: #cbd5e1;
@@ -631,7 +632,6 @@
 .btn-volver:hover {
   background: #e2e8f0;
   color: #1e293b;
-  transform: translateY(-1px);
 }
 
 /* keep old .btn-guardar alias for safety */

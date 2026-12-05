@@ -2,7 +2,7 @@
 .dashboard-container {
   min-height: 100vh;
   height: 100vh;
-  background-color: #dbeafe;
+  background-color: #f1f5f9;
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -12,13 +12,13 @@
 
 /* ── Header ────────────────────────────────────────────────── */
 .dashboard-header {
-  background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+  background: #1e3a5f;
   padding: 0 1.5rem;
   height: 56px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
   position: fixed;
   top: 0;
   left: 0;
@@ -38,9 +38,9 @@
   justify-content: center;
   width: 36px;
   height: 36px;
-  background: linear-gradient(135deg, #06b6d4, #0891b2);
-  border-radius: 10px;
-  box-shadow: 0 2px 8px rgba(6, 182, 212, 0.4);
+  background: #0891b2;
+  border-radius: 4px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
   flex-shrink: 0;
 }
 
@@ -71,7 +71,7 @@
 .user-avatar {
   width: 32px;
   height: 32px;
-  background: linear-gradient(135deg, #06b6d4, #0891b2);
+  background: #0891b2;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -80,7 +80,7 @@
   font-size: 0.75rem;
   color: white;
   flex-shrink: 0;
-  box-shadow: 0 2px 6px rgba(6, 182, 212, 0.35);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
 }
 
 .welcome-text {
@@ -103,7 +103,7 @@
   color: #fca5a5;
   border: 1px solid rgba(239, 68, 68, 0.3);
   padding: 0.35rem 0.85rem;
-  border-radius: 6px;
+  border-radius: 4px;
   font-weight: 600;
   font-size: 0.8rem;
   cursor: pointer;
@@ -111,28 +111,32 @@
   white-space: nowrap;
 }
 
-.password-button {
-  background: rgba(255, 255, 255, 0.12);
-  color: inherit;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  padding: 0.35rem 0.85rem;
-  border-radius: 6px;
-  font-weight: 600;
-  font-size: 0.8rem;
+.perfil-button {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  padding: 0.25rem 0.6rem 0.25rem 0.3rem;
+  font-family: inherit;
   cursor: pointer;
-  transition: all 0.2s;
-  white-space: nowrap;
+  transition: background 0.2s, border-color 0.2s;
 }
 
-.password-button:hover {
-  background: rgba(255, 255, 255, 0.25);
+.perfil-button:hover,
+.perfil-button.active {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.2);
 }
+
+
 
 .logout-button:hover {
   background: #ef4444;
   color: white;
   border-color: #ef4444;
-  box-shadow: 0 2px 8px rgba(239, 68, 68, 0.35);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
 }
 
 /* ── Nav ───────────────────────────────────────────────────── */
@@ -147,7 +151,7 @@
   left: 0;
   right: 0;
   z-index: 999;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
   height: 44px;
   align-items: stretch;
 }
@@ -188,7 +192,7 @@
   flex: 1;
   width: 100%;
   box-sizing: border-box;
-  background-color: #dbeafe;
+  background-color: #f1f5f9;
   min-height: calc(100vh - 100px);
   height: calc(100vh - 100px);
   overflow-y: auto;
@@ -198,8 +202,8 @@
 .content-section {
   background-color: #ffffff;
   padding: 2rem;
-  border-radius: 0.75rem;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  border-radius: 4px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
   margin-bottom: 1.5rem;
 }
 
@@ -275,7 +279,7 @@
     padding: 0 0 env(safe-area-inset-bottom);
     border-bottom: none;
     border-top: 1px solid #e2e8f0;
-    box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
   }
 
   .nav-item {

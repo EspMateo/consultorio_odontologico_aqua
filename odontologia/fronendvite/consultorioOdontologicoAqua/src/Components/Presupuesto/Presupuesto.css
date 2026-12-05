@@ -8,7 +8,7 @@
   margin: 0 auto;
   padding: 1.25rem 1.5rem;
   font-family: var(--font-ui);
-  background: #dbeafe;
+  background: #f1f5f9;
   min-height: 100%;
   box-sizing: border-box;
 }
@@ -38,16 +38,17 @@
   display: inline-block;
   width: 4px;
   height: 22px;
-  background: linear-gradient(135deg, #06b6d4, #0891b2);
+  background: #0891b2;
   border-radius: 2px;
+  display: none;
 }
 
 /* ── Content card ────────────────────────── */
 .presupuesto-content {
   background: white;
-  border-radius: 12px;
+  border-radius: 4px;
   padding: 1.25rem 1.5rem;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.07);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
   border: 1px solid #e2e8f0;
 }
 
@@ -82,7 +83,7 @@
 .form-input {
   padding: 0.45rem 0.65rem;
   border: 1.5px solid #e2e8f0;
-  border-radius: 8px;
+  border-radius: 4px;
   font-size: 0.85rem;
   font-family: inherit;
   transition: all 0.2s;
@@ -132,16 +133,17 @@
   content: '';
   width: 3px;
   height: 12px;
-  background: linear-gradient(135deg, #06b6d4, #0891b2);
+  background: #0891b2;
   border-radius: 2px;
+  display: none;
 }
 
 .btn-agregar-tratamiento {
-  background: linear-gradient(135deg, #10b981, #059669);
+  background: #059669;
   color: white;
   border: none;
   padding: 0.45rem 1rem;
-  border-radius: 8px;
+  border-radius: 4px;
   font-weight: 700;
   font-size: 0.82rem;
   cursor: pointer;
@@ -149,21 +151,20 @@
   display: flex;
   align-items: center;
   gap: 0.35rem;
-  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
   font-family: inherit;
 }
 
 .btn-agregar-tratamiento:hover {
-  background: linear-gradient(135deg, #34d399, #10b981);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+  background: #10b981;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
 }
 
 /* ── Empty state ─────────────────────────── */
 .no-tratamientos {
   background: #fafbfc;
   border: 2px dashed #bae6fd;
-  border-radius: 10px;
+  border-radius: 4px;
   padding: 1.5rem;
   text-align: center;
   color: #64748b;
@@ -185,7 +186,7 @@
 .tratamiento-item {
   background: #fafbfc;
   border: 1.5px solid #e2e8f0;
-  border-radius: 10px;
+  border-radius: 4px;
   padding: 0.85rem;
   position: relative;
   transition: border-color 0.2s;
@@ -294,7 +295,7 @@
 .btn-pagado {
   padding: 0.35rem 0.9rem;
   border: 1.5px solid;
-  border-radius: 16px;
+  border-radius: 4px;
   font-weight: 700;
   font-size: 0.78rem;
   cursor: pointer;
@@ -304,14 +305,13 @@
 }
 
 .btn-pagado.pagado {
-  background: linear-gradient(135deg, #10b981, #059669);
+  background: #059669;
   border-color: #10b981;
   color: white;
 }
 
 .btn-pagado.pagado:hover {
-  background: linear-gradient(135deg, #34d399, #10b981);
-  transform: translateY(-1px);
+  background: #10b981;
 }
 
 .btn-pagado.no-pagado {
@@ -322,7 +322,6 @@
 
 .btn-pagado.no-pagado:hover {
   background: #fef2f2;
-  transform: translateY(-1px);
 }
 
 /* ── Debt display ────────────────────────── */
@@ -332,7 +331,7 @@
   gap: 0.5rem;
   padding: 0.4rem 0.75rem;
   background: white;
-  border-radius: 8px;
+  border-radius: 4px;
   border: 1px solid #e2e8f0;
   width: fit-content;
 }
@@ -358,7 +357,7 @@
   gap: 3px;
   padding: 0.5rem 0.65rem;
   background: white;
-  border-radius: 6px;
+  border-radius: 4px;
   border: 1px solid #e2e8f0;
   margin-top: 0.35rem;
 }
@@ -403,8 +402,9 @@
   content: '';
   width: 3px;
   height: 12px;
-  background: linear-gradient(135deg, #06b6d4, #0891b2);
+  background: #0891b2;
   border-radius: 2px;
+  display: none;
 }
 
 .resumen-grid {
@@ -419,7 +419,7 @@
 .resumen-item {
   background: #fafbfc;
   border: 1.5px solid #e2e8f0;
-  border-radius: 10px;
+  border-radius: 4px;
   padding: 0.75rem 1.1rem;
   text-align: center;
   flex: 1;
@@ -458,7 +458,7 @@
 /* ── Messages ────────────────────────────── */
 .message {
   padding: 0.65rem 1rem;
-  border-radius: 8px;
+  border-radius: 4px;
   margin-bottom: 0.85rem;
   font-weight: 600;
   font-size: 0.85rem;
@@ -499,7 +499,7 @@
 .btn-volver {
   padding: 0.6rem 1.75rem;
   border: none;
-  border-radius: 9px;
+  border-radius: 4px;
   font-weight: 700;
   font-size: 0.85rem;
   cursor: pointer;
@@ -511,26 +511,24 @@
 }
 
 .btn-guardar {
-  background: linear-gradient(135deg, #06b6d4, #0891b2);
+  background: #0891b2;
   color: white;
-  box-shadow: 0 3px 10px rgba(6, 182, 212, 0.4);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
 }
 
 .btn-guardar:hover:not(:disabled) {
-  background: linear-gradient(135deg, #22d3ee, #06b6d4);
-  transform: translateY(-2px);
-  box-shadow: 0 5px 16px rgba(6, 182, 212, 0.5);
+  background: #06b6d4;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
 }
 
 .btn-modificar {
-  background: linear-gradient(135deg, #f59e0b, #d97706);
+  background: #d97706;
   color: white;
-  box-shadow: 0 3px 10px rgba(245, 158, 11, 0.35);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
 }
 
 .btn-modificar:hover:not(:disabled) {
-  background: linear-gradient(135deg, #fbbf24, #f59e0b);
-  transform: translateY(-2px);
+  background: #f59e0b;
 }
 
 .btn-volver {
@@ -542,7 +540,6 @@
 .btn-volver:hover:not(:disabled) {
   background: #e2e8f0;
   color: #1e293b;
-  transform: translateY(-1px);
 }
 
 .btn-guardar:disabled,

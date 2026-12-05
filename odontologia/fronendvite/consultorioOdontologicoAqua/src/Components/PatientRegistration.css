@@ -10,7 +10,7 @@
   max-width: 100%;
   min-height: calc(100vh - 100px);
   height: calc(100vh - 100px);
-  background: #dbeafe;
+  background: #f1f5f9;
   box-sizing: border-box;
   overflow: hidden;
   width: 100%;
@@ -79,14 +79,15 @@
   display: inline-block;
   width: 4px;
   height: 20px;
-  background: linear-gradient(135deg, #06b6d4, #0891b2);
+  background: #0891b2;
   border-radius: 2px;
+  display: none;
 }
 
 /* ── Form messages ───────────────────────── */
 .form-message {
   padding: 0.65rem 1rem;
-  border-radius: 8px;
+  border-radius: 4px;
   margin-bottom: 0.75rem;
   font-weight: 600;
   font-size: 0.82rem;
@@ -127,7 +128,7 @@
 
 .patient-form-section {
   border: 1px solid #e2e8f0;
-  border-radius: 10px;
+  border-radius: 4px;
   padding: 0.75rem;
   background: #fafbfc;
   width: 100%;
@@ -137,7 +138,7 @@
 
 .patient-form-section:hover {
   border-color: #67e8f9;
-  box-shadow: 0 2px 10px rgba(6, 182, 212, 0.1);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
 }
 
 .patient-form-section-title {
@@ -156,8 +157,9 @@
   content: '';
   width: 3px;
   height: 12px;
-  background: linear-gradient(135deg, #06b6d4, #0891b2);
+  background: #0891b2;
   border-radius: 2px;
+  display: none;
 }
 
 .patient-form-row {
@@ -196,7 +198,7 @@
 .patient-form-input {
   padding: 0.35rem 0.5rem;
   border: 1.5px solid #e2e8f0;
-  border-radius: 7px;
+  border-radius: 4px;
   font-size: 0.8rem;
   transition: all 0.2s;
   width: 100%;
@@ -242,7 +244,7 @@
   background: #fefce8;
   color: #92400e;
   padding: 0.4rem 0.6rem;
-  border-radius: 6px;
+  border-radius: 4px;
   margin-top: 0.25rem;
   font-size: 0.72rem;
   border: 1px solid #fcd34d;
@@ -264,25 +266,24 @@
 }
 
 .patient-form-button {
-  background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);
+  background: #0891b2;
   color: white;
   border: none;
   padding: 0.65rem 2rem;
-  border-radius: 9px;
+  border-radius: 4px;
   font-weight: 700;
   font-size: 0.85rem;
   cursor: pointer;
   transition: all 0.2s;
-  box-shadow: 0 4px 14px rgba(6, 182, 212, 0.4);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
   text-transform: uppercase;
   letter-spacing: 0.5px;
   min-width: 180px;
 }
 
 .patient-form-button:hover:not(:disabled) {
-  transform: translateY(-2px);
   box-shadow: 0 6px 20px rgba(6, 182, 212, 0.55);
-  background: linear-gradient(135deg, #22d3ee 0%, #06b6d4 100%);
+  background: #06b6d4;
 }
 
 .patient-form-button:active:not(:disabled) {
@@ -308,7 +309,7 @@
   background: #f1f5f9;
   color: #1e293b;
   border-color: #94a3b8;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
   transform: none;
 }
 
@@ -344,8 +345,9 @@
   display: inline-block;
   width: 4px;
   height: 18px;
-  background: linear-gradient(135deg, #06b6d4, #0891b2);
+  background: #0891b2;
   border-radius: 2px;
+  display: none;
 }
 
 .calendar-actions {
@@ -355,30 +357,29 @@
 }
 
 .agendar-cita-btn {
-  background: linear-gradient(135deg, #06b6d4, #0891b2);
+  background: #0891b2;
   color: white;
   border: none;
   padding: 0.45rem 1rem;
-  border-radius: 7px;
+  border-radius: 4px;
   font-weight: 700;
   cursor: pointer;
   transition: all 0.2s;
   font-size: 0.75rem;
-  box-shadow: 0 3px 10px rgba(6, 182, 212, 0.35);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
   text-transform: uppercase;
   letter-spacing: 0.4px;
   white-space: nowrap;
 }
 
 .agendar-cita-btn:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 5px 16px rgba(6, 182, 212, 0.5);
-  background: linear-gradient(135deg, #22d3ee, #06b6d4);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+  background: #06b6d4;
 }
 
 /* ── Calendar container ──────────────────── */
 .calendar-container {
-  border-radius: 10px;
+  border-radius: 4px;
   overflow: hidden;
   width: 100%;
   box-sizing: border-box;
@@ -402,7 +403,7 @@
   border: 1px solid #cbd5e1 !important;
   color: #475569 !important;
   font-weight: 600 !important;
-  border-radius: 6px !important;
+  border-radius: 4px!important;
   padding: 0.3rem 0.6rem !important;
   transition: all 0.2s !important;
   font-size: 0.72rem !important;
@@ -426,8 +427,33 @@
 }
 
 .calendar-container .fc-daygrid-day.fc-day-today {
-  background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%) !important;
+  background: #bae6fd !important;
   border-color: #06b6d4 !important;
+}
+
+/* Vista Mes: los días con citas se marcan con un tono y la cantidad; el detalle se ve al hacer click */
+.calendar-container .fc-daygrid-day.tiene-citas {
+  background: #ecfeff !important;
+  cursor: pointer;
+}
+
+.calendar-container .fc-daygrid-day.tiene-citas .fc-daygrid-day-number {
+  display: flex !important;
+  align-items: center;
+  gap: 6px;
+}
+
+.calendar-container .dia-citas-cantidad {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: #0891b2;
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
 }
 
 .calendar-container .fc-daygrid-day-number {
@@ -439,7 +465,7 @@
 
 .calendar-container .fc-event {
   border: none !important;
-  border-radius: 4px !important;
+  border-radius: 4px!important;
   font-weight: 700 !important;
   padding: 1px 3px !important;
   margin: 1px !important;
@@ -479,7 +505,7 @@
   margin: 0.5rem 0 0.5rem 0;
   padding: 0.4rem 0.6rem;
   background: #f8fafc;
-  border-radius: 6px;
+  border-radius: 4px;
   border: 1px solid #e2e8f0;
   flex-shrink: 0;
 }
@@ -520,7 +546,7 @@
   margin-top: 0.75rem;
   padding: 0.75rem;
   background: #f8fafc;
-  border-radius: 10px;
+  border-radius: 4px;
   border: 1px solid #e2e8f0;
   flex-shrink: 0;
 }
@@ -541,8 +567,9 @@
   content: '';
   width: 3px;
   height: 14px;
-  background: linear-gradient(135deg, #06b6d4, #0891b2);
+  background: #0891b2;
   border-radius: 2px;
+  display: none;
 }
 
 .citas-hoy-list {
@@ -565,7 +592,7 @@
   align-items: center;
   gap: 0.5rem;
   padding: 0.4rem 0.5rem;
-  border-radius: 7px;
+  border-radius: 4px;
   background: white;
   border: 1px solid #e2e8f0;
   transition: all 0.2s;
@@ -575,7 +602,7 @@
 
 .cita-hoy-item:hover {
   border-color: #67e8f9;
-  box-shadow: 0 2px 8px rgba(6, 182, 212, 0.1);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
 }
 
 .cita-hora {
@@ -639,7 +666,7 @@
   letter-spacing: 0.3px;
   cursor: pointer;
   padding: 0.2rem 0.5rem;
-  border-radius: 5px;
+  border-radius: 4px;
   transition: all 0.2s;
   line-height: 1.4;
   white-space: nowrap;
@@ -655,7 +682,7 @@
   text-align: center;
   padding: 1.25rem;
   background: white;
-  border-radius: 8px;
+  border-radius: 4px;
   border: 2px dashed #e2e8f0;
   font-size: 0.8rem;
 }
@@ -674,7 +701,7 @@
 
 .modal-content {
   background: white;
-  border-radius: 12px;
+  border-radius: 4px;
   padding: 1.25rem;
   max-width: 460px;
   width: 92%;
@@ -717,7 +744,7 @@
   width: 100%;
   padding: 0.4rem 0.6rem;
   border: 1.5px solid #e2e8f0;
-  border-radius: 7px;
+  border-radius: 4px;
   font-size: 0.8rem;
   transition: all 0.2s;
   background: white;
@@ -754,7 +781,7 @@
 /* ── Modal messages ──────────────────────── */
 .modal-message {
   padding: 0.75rem 1rem;
-  border-radius: 8px;
+  border-radius: 4px;
   margin-bottom: 0.75rem;
   font-weight: 600;
   font-size: 0.85rem;
@@ -776,22 +803,21 @@
 
 /* ── Buttons ─────────────────────────────── */
 .btn-primary {
-  background: linear-gradient(135deg, #06b6d4, #0891b2);
+  background: #0891b2;
   color: white;
   border: none;
   padding: 0.45rem 1rem;
-  border-radius: 7px;
+  border-radius: 4px;
   font-weight: 700;
   cursor: pointer;
   transition: all 0.2s;
-  box-shadow: 0 2px 8px rgba(6, 182, 212, 0.3);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
   font-size: 0.8rem;
 }
 
 .btn-primary:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 14px rgba(6, 182, 212, 0.45);
-  background: linear-gradient(135deg, #22d3ee, #06b6d4);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+  background: #06b6d4;
 }
 
 .btn-secondary {
@@ -799,7 +825,7 @@
   color: #475569;
   border: 1.5px solid #e2e8f0;
   padding: 0.45rem 1rem;
-  border-radius: 7px;
+  border-radius: 4px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s;
@@ -813,21 +839,20 @@
 }
 
 .btn-danger {
-  background: linear-gradient(135deg, #ef4444, #dc2626);
+  background: #dc2626;
   color: white;
   border: none;
   padding: 0.45rem 1rem;
-  border-radius: 7px;
+  border-radius: 4px;
   font-weight: 700;
   cursor: pointer;
   transition: all 0.2s;
-  box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
   font-size: 0.8rem;
 }
 
 .btn-danger:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 14px rgba(239, 68, 68, 0.45);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
 }
 
 /* ── Delete confirm ──────────────────────── */
@@ -838,7 +863,7 @@
 .cita-to-delete {
   background: #fef2f2;
   border: 1px solid #fecaca;
-  border-radius: 8px;
+  border-radius: 4px;
   padding: 0.65rem;
   margin: 0.5rem 0;
 }
@@ -859,14 +884,14 @@
   align-items: flex-start;
   padding: 0.5rem 0.65rem;
   border: 1px solid #e2e8f0;
-  border-radius: 8px;
+  border-radius: 4px;
   background: #f8fafc;
   transition: all 0.2s;
 }
 
 .cita-item:hover {
   border-color: #67e8f9;
-  box-shadow: 0 2px 8px rgba(6, 182, 212, 0.1);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
 }
 
 .cita-item-content { flex: 1; min-width: 0; }
@@ -900,7 +925,7 @@
   background: #fef2f2;
   color: #dc2626;
   padding: 0.65rem;
-  border-radius: 8px;
+  border-radius: 4px;
   margin-bottom: 0.75rem;
   border: 1px solid #fecaca;
   font-weight: 600;
@@ -912,7 +937,7 @@
   background: #fef2f2;
   color: #dc2626;
   padding: 0.65rem;
-  border-radius: 8px;
+  border-radius: 4px;
   margin-bottom: 0.75rem;
   font-size: 0.82rem;
   border: 1px solid #fca5a5;
@@ -962,7 +987,7 @@
   .main-container > .form-section,
   .calendar-section {
     min-height: 0;
-    border-radius: 12px;
+    border-radius: 4px;
     border: none;
     padding: 1rem;
   }

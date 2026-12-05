@@ -36,10 +36,9 @@ export default function AdminLayout() {
           <NavLink to="/admin/supervision" className={({ isActive }) => (isActive ? 'activo' : '')}>Supervisión</NavLink>
         </nav>
         <div className="admin-sesion">
-          <span className="admin-email" title={email}>{email}</span>
-          <button type="button" className="admin-btn" onClick={() => navigate('/cambiar-password')}>
-            Cambiar contraseña
-          </button>
+          <NavLink to="/admin/perfil" className={({ isActive }) => `admin-email${isActive ? ' activo' : ''}`} title="Mi perfil">
+            {email}
+          </NavLink>
           <button type="button" className="admin-btn" onClick={cerrarSesion} disabled={saliendo}>
             {saliendo ? 'Saliendo...' : 'Cerrar sesión'}
           </button>

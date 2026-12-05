@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import FullCalendar from '@fullcalendar/react';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import interactionPlugin from '@fullcalendar/interaction';
@@ -217,6 +217,18 @@ const PatientRegistration = () => {
       // Error silencioso para citas
     }
   };
+
+  // Cantidad de citas por día (YYYY-MM-DD) para marcar los días en la vista Mes
+  const citasPorDia = useMemo(() => {
+    const conteo = {};
+    events.forEach(event => {
+      const dia = event.start.split('T')[0];
+      conteo[dia] = (conteo[dia] || 0) + 1;
+    });
+    return conteo;
+  }, [events]);
+
+  const fechaDeCelda = (date) => `${date.getFullYear()}-${dos(date.getMonth() + 1)}-${dos(date.getDate())}`;
 
   const handleDateClick = (clickInfo) => {
     const clickedDate = clickInfo.dateStr;
@@ -732,6 +744,23 @@ const PatientRegistration = () => {
             dayMaxEvents={true}
             weekends={true}
             events={events}
+            views={{ dayGridMonth: { eventDisplay: 'none' } }}
+            dayCellClassNames={(arg) =>
+              arg.view.type === 'dayGridMonth' && citasPorDia[fechaDeCelda(arg.date)] ? ['tiene-citas'] : []
+            }
+            dayCellContent={(arg) => {
+              const cantidad = arg.view.type === 'dayGridMonth' ? citasPorDia[fechaDeCelda(arg.date)] : 0;
+              return (
+                <>
+                  {cantidad > 0 && (
+                    <span className="dia-citas-cantidad" title={`${cantidad} cita${cantidad > 1 ? 's' : ''}`}>
+                      {cantidad}
+                    </span>
+                  )}
+                  <span>{arg.dayNumberText}</span>
+                </>
+              );
+            }}
             dateClick={handleDateClick}
             locale="es"
             buttonText={{

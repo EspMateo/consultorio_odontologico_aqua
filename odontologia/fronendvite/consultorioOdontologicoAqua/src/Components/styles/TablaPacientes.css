@@ -9,7 +9,7 @@
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  background: #dbeafe;
+  background: #f1f5f9;
   min-height: 100%;
 }
 
@@ -29,9 +29,9 @@
   align-items: center;
   background: white;
   padding: 0.85rem 1rem;
-  border-radius: 10px;
+  border-radius: 4px;
   border: 1px solid #e2e8f0;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
   width: 100%;
   box-sizing: border-box;
 }
@@ -39,7 +39,7 @@
 .search-input {
   flex: 1;
   padding: 0.5rem 0.75rem;
-  border-radius: 8px;
+  border-radius: 4px;
   border: 1.5px solid #e2e8f0;
   font-size: 0.875rem;
   transition: all 0.2s;
@@ -61,22 +61,21 @@
 
 .search-button {
   padding: 0.5rem 1.25rem;
-  background: linear-gradient(135deg, #06b6d4, #0891b2);
+  background: #0891b2;
   color: white;
   border: none;
-  border-radius: 8px;
+  border-radius: 4px;
   cursor: pointer;
   font-weight: 700;
   font-size: 0.85rem;
   transition: all 0.2s;
-  box-shadow: 0 2px 8px rgba(6, 182, 212, 0.35);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
   white-space: nowrap;
 }
 
 .search-button:hover {
-  background: linear-gradient(135deg, #22d3ee, #06b6d4);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 14px rgba(6, 182, 212, 0.45);
+  background: #06b6d4;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
 }
 
 .search-button:active {
@@ -89,8 +88,8 @@
   border-collapse: separate;
   border-spacing: 0;
   background: white;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.07);
-  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+  border-radius: 4px;
   overflow: hidden;
   border: 1px solid #e2e8f0;
 }
@@ -104,8 +103,8 @@
 }
 
 .tabla-pacientes th {
-  background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
-  color: #e0f2fe;
+  background: #f1f5f9;
+  color: #334155;
   font-weight: 700;
   text-transform: uppercase;
   font-size: 0.68rem;
@@ -113,6 +112,7 @@
   position: sticky;
   top: 0;
   z-index: 10;
+  border-bottom: 1px solid #e2e8f0;
 }
 
 /* first col accent */
@@ -186,7 +186,7 @@
 .btn-eliminar,
 .btn-pdf {
   padding: 0.28rem 0.65rem;
-  border-radius: 20px;
+  border-radius: 4px;
   cursor: pointer;
   font-size: 0.68rem;
   font-weight: 700;
@@ -216,7 +216,7 @@
   background: #0f172a;
   border-color: #0f172a;
   color: white;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.35);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
 }
 
 .btn-eliminar {
@@ -227,7 +227,7 @@
   background: #dc2626;
   border-color: #dc2626;
   color: white;
-  box-shadow: 0 2px 8px rgba(220, 38, 38, 0.35);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
 }
 
 .btn-eliminar:disabled {
@@ -319,8 +319,8 @@
   .tabla-pacientes tr {
     background: #ffffff;
     border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+    border-radius: 4px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
     padding: 0.75rem 0.9rem;
     margin-bottom: 0.75rem;
     display: grid;

@@ -3,6 +3,7 @@ import Login from './Components/Login/Login';
 import Register from './Components/Register/Register';
 import Dashboard from './Components/Dashboard/Dashboard';
 import ProtectedRoute from './Components/ProtectedRoute/ProtectedRoute';
+import Perfil from './Components/Perfil/Perfil';
 import EditarPaciente from './Components/EditarPaciente';
 import HistoriaClinica from './Components/HistoriaClinica';
 import TablaPacientes from './Components/TablaPacientes';
@@ -49,6 +50,7 @@ function App() {
           <Route index element={<Navigate to="usuarios" replace />} />
           <Route path="usuarios" element={<AdminUsuarios />} />
           <Route path="supervision" element={<AdminSupervision />} />
+          <Route path="perfil" element={<Perfil />} />
         </Route>
         {/* Consultorio: solo usuarios normales */}
         <Route 
@@ -69,6 +71,7 @@ function App() {
           <Route path="pacientes/presupuesto/:id" element={<Presupuesto />} />
           <Route path="control-financiero" element={<ControlFinanciero />} />
           <Route path="horarios" element={<HorariosAtencion />} />
+          <Route path="perfil" element={<Perfil />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

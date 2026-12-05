@@ -85,6 +85,23 @@ public class UsuarioService {
         return usuario;
     }
 
+    /** El usuario logueado cambia su nombre visible desde "Mi perfil". */
+    @org.springframework.transaction.annotation.Transactional
+    public Usuario actualizarNombre(Long usuarioId, String nombre) {
+        Usuario usuario = usuarioRepository.findById(usuarioId)
+                .orElseThrow(() -> new ErrorNegocio(org.springframework.http.HttpStatus.UNAUTHORIZED, "Sesión vencida"));
+        String limpio = nombre == null ? "" : nombre.trim();
+        if (limpio.isEmpty()) {
+            throw new ErrorNegocio(org.springframework.http.HttpStatus.BAD_REQUEST, "El nombre es obligatorio.");
+        }
+        if (limpio.length() > 100) {
+            throw new ErrorNegocio(org.springframework.http.HttpStatus.BAD_REQUEST,
+                    "El nombre no puede tener más de 100 caracteres.");
+        }
+        usuario.setName(limpio);
+        return usuarioRepository.save(usuario);
+    }
+
     public Optional<Usuario> findById(Long id) {
         return usuarioRepository.findById(id);
     }

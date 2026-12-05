@@ -16,7 +16,7 @@
 /* Modal principal */
 .plan-tratamiento-modal {
   background: white;
-  border-radius: 15px;
+  border-radius: 4px;
   width: 90%;
   max-width: 800px;
   max-height: 90vh;
@@ -27,7 +27,7 @@
 
 /* Header del modal */
 .plan-tratamiento-header {
-  background: linear-gradient(135deg, #0f172a, #1e3a5f);
+  background: #1e3a5f;
   color: white;
   padding: 1.5rem 2rem;
   display: flex;
@@ -77,20 +77,19 @@
 }
 
 .btn-nuevo-tratamiento {
-  background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+  background: #1e3a5f;
   color: white;
   border: none;
   padding: 1rem 2rem;
-  border-radius: 10px;
+  border-radius: 4px;
   font-weight: 600;
   font-size: 1rem;
   cursor: pointer;
   transition: all 0.3s ease;
-  box-shadow: 0 4px 15px rgba(15, 23, 42, 0.4);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
 }
 
 .btn-nuevo-tratamiento:hover:not(:disabled) {
-  transform: translateY(-2px);
   box-shadow: 0 6px 20px rgba(15, 23, 42, 0.6);
 }
 
@@ -120,9 +119,9 @@
 .tratamiento-actual-card {
   background: #f8fafc;
   border: 2px solid #e2e8f0;
-  border-radius: 15px;
+  border-radius: 4px;
   padding: 1.5rem;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
 }
 
 .tratamientos-activos-lista {
@@ -154,7 +153,7 @@
 
 .estado {
   padding: 0.5rem 1rem;
-  border-radius: 20px;
+  border-radius: 4px;
   font-weight: 600;
   font-size: 0.9rem;
   text-transform: uppercase;
@@ -176,7 +175,7 @@
   color: #1e3a5f;
   border: 1.5px solid #94a3b8;
   padding: 0.5rem 1rem;
-  border-radius: 8px;
+  border-radius: 4px;
   font-weight: 600;
   font-size: 0.9rem;
   cursor: pointer;
@@ -187,8 +186,7 @@
   background: #0f172a;
   border-color: #0f172a;
   color: white;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.3);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
 }
 
 .btn-editar-tratamiento:disabled {
@@ -198,21 +196,20 @@
 }
 
 .btn-completar-tratamiento {
-  background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+  background: #1e3a5f;
   color: white;
   border: none;
   padding: 0.5rem 1rem;
-  border-radius: 8px;
+  border-radius: 4px;
   font-weight: 600;
   font-size: 0.9rem;
   cursor: pointer;
   transition: all 0.3s ease;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.3);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
 }
 
 .btn-completar-tratamiento:hover:not(:disabled) {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.4);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
 }
 
 .btn-completar-tratamiento:disabled {
@@ -235,7 +232,7 @@
 .no-tratamiento {
   background: #f3f4f6;
   border: 2px dashed #d1d5db;
-  border-radius: 15px;
+  border-radius: 4px;
   padding: 2rem;
   text-align: center;
   color: #6b7280;
@@ -267,14 +264,13 @@
 .tratamiento-item {
   background: #f8fafc;
   border: 1px solid #e2e8f0;
-  border-radius: 10px;
+  border-radius: 4px;
   padding: 1rem;
   transition: all 0.3s ease;
 }
 
 .tratamiento-item:hover {
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  transform: translateY(-2px);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
 }
 
 .tratamiento-item-header {
@@ -326,7 +322,7 @@
 
 .nuevo-tratamiento-content {
   background: white;
-  border-radius: 15px;
+  border-radius: 4px;
   width: 90%;
   max-width: 600px;
   max-height: 90vh;
@@ -336,7 +332,7 @@
 }
 
 .nuevo-tratamiento-header {
-  background: linear-gradient(135deg, #0f172a, #1e3a5f);
+  background: #1e3a5f;
   color: white;
   padding: 1.5rem 2rem;
   display: flex;
@@ -375,7 +371,7 @@
   width: 100%;
   padding: 0.75rem 1rem;
   border: 2px solid #e5e7eb;
-  border-radius: 10px;
+  border-radius: 4px;
   font-size: 1rem;
   transition: all 0.3s ease;
   background: white;
@@ -414,7 +410,7 @@
 .btn-cancelar {
   padding: 0.75rem 1.5rem;
   border: none;
-  border-radius: 10px;
+  border-radius: 4px;
   font-weight: 600;
   font-size: 1rem;
   cursor: pointer;
@@ -423,24 +419,22 @@
 }
 
 .btn-guardar {
-  background: linear-gradient(135deg, #0f172a, #1e3a5f);
+  background: #1e3a5f;
   color: white;
-  box-shadow: 0 4px 15px rgba(15, 23, 42, 0.35);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
 }
 
 .btn-guardar:hover:not(:disabled) {
-  transform: translateY(-2px);
   box-shadow: 0 6px 20px rgba(15, 23, 42, 0.5);
 }
 
 .btn-cancelar {
   background: #6b7280;
   color: white;
-  box-shadow: 0 4px 15px rgba(107, 114, 128, 0.4);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
 }
 
 .btn-cancelar:hover:not(:disabled) {
-  transform: translateY(-2px);
   box-shadow: 0 6px 20px rgba(107, 114, 128, 0.6);
 }
 
@@ -460,7 +454,7 @@
   margin-bottom: 2rem;
   padding: 1.5rem;
   background: #f0f9ff;
-  border-radius: 12px;
+  border-radius: 4px;
   border-left: 4px solid #06b6d4;
 }
 
@@ -496,7 +490,7 @@
 .detalle-info .estado {
   margin-left: 0.5rem;
   padding: 0.25rem 0.75rem;
-  border-radius: 15px;
+  border-radius: 4px;
   font-size: 0.8rem;
   font-weight: 600;
   text-transform: uppercase;
@@ -506,11 +500,11 @@
 /* Mensajes */
 .message {
   padding: 1rem 1.5rem;
-  border-radius: 10px;
+  border-radius: 4px;
   font-weight: 600;
   margin: 1rem 2rem;
   text-align: center;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
   animation: slideIn 0.3s ease-out;
   position: relative;
   z-index: 1000;
@@ -518,7 +512,7 @@
 }
 
 .message.success {
-  background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+  background: #a7f3d0;
   color: #065f46;
   border: 2px solid #10b981;
   border-left: 5px solid #10b981;
@@ -526,7 +520,7 @@
 }
 
 .message.error {
-  background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+  background: #fecaca;
   color: #dc2626;
   border: 2px solid #ef4444;
   border-left: 5px solid #ef4444;
@@ -534,7 +528,7 @@
 }
 
 .message.info {
-  background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+  background: #bfdbfe;
   color: #1e40af;
   border: 2px solid #3b82f6;
   border-left: 5px solid #3b82f6;
@@ -554,7 +548,7 @@
   justify-content: center;
   align-items: center;
   z-index: 1000;
-  border-radius: 15px;
+  border-radius: 4px;
 }
 
 .loading-spinner {
@@ -617,7 +611,7 @@
 
 .message-modal {
   background: white;
-  border-radius: 15px;
+  border-radius: 4px;
   width: 90%;
   max-width: 500px;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
@@ -638,7 +632,7 @@
 }
 
 .message-modal-header {
-  background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+  background: #e2e8f0;
   padding: 1.5rem 2rem 1rem;
   display: flex;
   justify-content: space-between;
@@ -671,20 +665,19 @@
 }
 
 .btn-aceptar {
-  background: linear-gradient(135deg, #0f172a, #1e3a5f);
+  background: #1e3a5f;
   color: white;
   border: none;
   padding: 0.75rem 2rem;
-  border-radius: 8px;
+  border-radius: 4px;
   font-weight: 600;
   font-size: 1rem;
   cursor: pointer;
   transition: all 0.3s ease;
-  box-shadow: 0 4px 15px rgba(15, 23, 42, 0.35);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
 }
 
 .btn-aceptar:hover {
-  transform: translateY(-2px);
   box-shadow: 0 6px 20px rgba(15, 23, 42, 0.5);
 }
 

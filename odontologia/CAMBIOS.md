@@ -4,6 +4,23 @@ Qué se subió en cada entrega. Lo más nuevo arriba.
 
 ---
 
+## 2026-12-05 — estilo más sobrio, calendario y Mi perfil
+
+### Estilo
+- Toda la app con un look más serio: esquinas casi rectas (máx. 4px), sin degradados, sombras suaves, sin "saltitos" al pasar el mouse, sin barritas de color decorativas y fondo gris neutro.
+- Control Financiero: encabezados de tabla claros, tarjetas de resumen sin borde de color, títulos sin mayúsculas.
+- Historia clínica: se quitó el texto de ayuda bajo el selector de cita.
+
+### Calendario (Inicio)
+- En la vista **Mes** los días con citas se marcan con un tono y la cantidad de citas; el detalle se ve al hacer click en el día. Semana y Día siguen mostrando cada cita.
+
+### Mi perfil
+- El botón "Contraseña" del encabezado se reemplazó por el nombre/avatar, que lleva a **Mi perfil** (`/dashboard/perfil`, y `/admin/perfil` para el admin).
+- Se puede cambiar el nombre; el mail se muestra pero no se edita. Desde ahí se accede a "Cambiar contraseña".
+- API: `GET/PUT /api/perfil` (USER y ADMIN). Sin cambios de base.
+
+---
+
 ## 2026-12-04 — editar horarios y anexos de la historia clínica
 
 ### Horarios de atención
