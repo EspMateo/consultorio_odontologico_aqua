@@ -693,9 +693,6 @@ const HistoriaClinica = () => {
                 ))}
                 <option value="sin-turno">+ Atención sin turno (ahora)</option>
               </select>
-              <small className="hc-consulta-ayuda">
-                La historia se guarda para la cita elegida. ✓ = ya tiene historia.
-              </small>
             </div>
           </div>
 
