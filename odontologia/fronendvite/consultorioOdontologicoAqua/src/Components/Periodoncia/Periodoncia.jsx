@@ -102,6 +102,9 @@ const Periodoncia = () => {
     try {
       const response = await axios.get(buildApiUrl(`periodoncia/paciente/${selectedPaciente}/fechas`));
       setFechasDisponibles(response.data);
+      // Desde el historial de la historia clínica: abre el registro de esa fecha
+      const fechaPedida = location.state?.fecha;
+      if (fechaPedida && response.data.includes(fechaPedida)) setFechaSeleccionada(fechaPedida);
     } catch (error) {
       setFechasDisponibles([]);
     }
@@ -408,7 +411,7 @@ const Periodoncia = () => {
                 <option value="">Seleccionar fecha</option>
                 {fechasDisponibles.map(fecha => (
                   <option key={fecha} value={fecha}>
-                    {new Date(fecha).toLocaleDateString()}
+                    {String(fecha).split('-').reverse().join('/')}
                   </option>
                 ))}
               </select>

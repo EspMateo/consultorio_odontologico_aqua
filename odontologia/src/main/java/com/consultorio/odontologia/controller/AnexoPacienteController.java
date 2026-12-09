@@ -23,15 +23,17 @@ public class AnexoPacienteController {
     private AnexoPacienteService anexoService;
 
     @GetMapping("/paciente/{pacienteId}")
-    public ResponseEntity<List<AnexoPacienteDTO>> listar(@PathVariable Long pacienteId) {
-        return ResponseEntity.ok(anexoService.listar(pacienteId));
+    public ResponseEntity<List<AnexoPacienteDTO>> listar(@PathVariable Long pacienteId,
+                                                         @RequestParam(required = false) String categoria) {
+        return ResponseEntity.ok(anexoService.listar(pacienteId, categoria));
     }
 
     @PostMapping(value = "/paciente/{pacienteId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<AnexoPacienteDTO> subir(@PathVariable Long pacienteId,
                                                   @RequestParam("archivo") MultipartFile archivo,
-                                                  @RequestParam(value = "descripcion", required = false) String descripcion) {
-        return ResponseEntity.ok(anexoService.subir(pacienteId, archivo, descripcion));
+                                                  @RequestParam(value = "descripcion", required = false) String descripcion,
+                                                  @RequestParam(value = "categoria", required = false) String categoria) {
+        return ResponseEntity.ok(anexoService.subir(pacienteId, archivo, descripcion, categoria));
     }
 
     // ?descargar=true lo baja como adjunto; si no, se muestra en el navegador

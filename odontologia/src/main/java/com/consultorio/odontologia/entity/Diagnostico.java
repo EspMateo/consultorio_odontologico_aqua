@@ -16,7 +16,8 @@ import java.time.LocalDate;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class Diagnostico {
+@EntityListeners(com.consultorio.odontologia.service.RegistroActividadListener.class)
+public class Diagnostico implements DelPaciente {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

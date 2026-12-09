@@ -7,7 +7,8 @@ import java.util.Map;
 
 @Entity
 @Table(name = "periodoncia")
-public class Periodoncia {
+@EntityListeners(com.consultorio.odontologia.service.RegistroActividadListener.class)
+public class Periodoncia implements DelPaciente {
     
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

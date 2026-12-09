@@ -21,7 +21,8 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 @NoArgsConstructor
-public class AnexoPaciente {
+@EntityListeners(com.consultorio.odontologia.service.RegistroActividadListener.class)
+public class AnexoPaciente implements DelPaciente {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -49,6 +50,10 @@ public class AnexoPaciente {
 
     @Column(name = "descripcion", length = 500)
     private String descripcion;
+
+    // null = anexo de la historia clínica; si no, la sección que lo muestra (ver AnexoPacienteService.CATEGORIAS)
+    @Column(name = "categoria", length = 40)
+    private String categoria;
 
     @Column(name = "fecha_subida", nullable = false)
     private LocalDateTime fechaSubida;

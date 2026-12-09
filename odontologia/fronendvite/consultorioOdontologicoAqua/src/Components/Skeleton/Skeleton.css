@@ -91,3 +91,9 @@ span.sk {
     animation: none;
   }
 }
+
+/* Bloque sin forma conocida (gráficos, tablas largas, texto libre) */
+.sk-bloque {
+  display: block;
+  width: 100%;
+}

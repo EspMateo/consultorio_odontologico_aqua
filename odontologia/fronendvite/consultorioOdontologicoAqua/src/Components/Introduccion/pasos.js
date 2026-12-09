@@ -50,6 +50,16 @@ export const PASOS_PACIENTES = [
 
 export const PASOS_HISTORIA_CLINICA = [
   {
+    selector: '#hc-historial',
+    titulo: 'Historial',
+    texto: 'Todas las historias del paciente, de la más nueva a la más vieja: fecha, qué se le hizo, áreas trabajadas y quién lo atendió. Las áreas salen solas de lo que se guardó ese día en cada ficha; tocá una para abrir esa pestaña en esa fecha. Tocá una fila para ver el detalle; "Ver" la abre completa en el formulario.',
+  },
+  {
+    selector: '#hc-trabajo',
+    titulo: 'Trabajo realizado',
+    texto: 'Escribí qué se le hizo al paciente en esta consulta. Es lo que se resume en el historial.',
+  },
+  {
     selector: '.paciente-fecha-row',
     titulo: 'Paciente y consulta',
     texto: 'Cada historia clínica corresponde a una cita. Elegí la consulta; con "+ Atención sin turno" se crea una cita para ahora.',
@@ -214,4 +224,14 @@ export const PASOS_ENDODONCIA = [
   { selector: '.endo-seccion-radiografico', titulo: 'Examen radiográfico', texto: 'Cómo se ve la cámara pulpar en la radiografía, y el nombre de cada conducto con su descripción. "Agregar fila" suma más si hacen falta; las filas vacías no se guardan.' },
   { selector: '.endo-seccion-tejidos', titulo: 'Tejidos perirradiculares', texto: 'Normal, ensanche de ligamento u otros (con texto).' },
   { selector: '.endo-acciones', titulo: 'Guardar', texto: 'Guarda la ficha. Eliminar aparece cuando estás viendo una ficha guardada.' },
+];
+
+export const PASOS_ORTODONCIA = [
+  { selector: '.orto-estudio-fotos', titulo: 'Fotos', texto: 'Subí las fotos del paciente arrastrándolas o con un click. Las primeras se ven en miniatura; tocá una para verla grande y pasar a las demás con las flechas.' },
+  { selector: '.orto-estudio-imagenologia', titulo: 'Imagenología', texto: 'Radiografías y otros estudios por imagen, con la misma forma de subir y ver.' },
+  { selector: '.orto-seccion-0', titulo: 'Preparación / pretratamiento', texto: 'Texto libre con lo que haga falta antes de instalar la aparatología.' },
+  { selector: '.orto-seccion-1', titulo: 'Instalación', texto: 'El tipo de brackets y los arcos que se colocan.' },
+  { selector: '.orto-seccion-2', titulo: 'Fases', texto: 'Para cada fase del tratamiento, el arco usado; la primera tiene además un campo de observaciones.' },
+  { selector: '.orto-seccion-5', titulo: 'Contenciones', texto: 'Las contenciones indicadas al terminar.' },
+  { selector: '.endo-acciones', titulo: 'Guardar', texto: 'Guarda la ficha de ortodoncia del paciente. Los archivos se guardan solos al subirlos.' },
 ];

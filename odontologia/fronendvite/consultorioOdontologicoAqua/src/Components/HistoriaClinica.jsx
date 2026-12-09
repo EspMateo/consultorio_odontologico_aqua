@@ -6,12 +6,15 @@ import './styles/HistoriaClinica.css';
 import PlanTratamiento from './PlanTratamiento';
 import DiagnosticoPronostico from './DiagnosticoPronostico';
 import AnexosHistoria from './Anexos/AnexosHistoria';
+import HistorialHistorias from './Historial/HistorialHistorias';
+import { AREAS_TRABAJADAS } from './Historial/areasTrabajadas';
 import BotonIntroduccion from './Introduccion/Introduccion';
 import { PASOS_HISTORIA_CLINICA } from './Introduccion/pasos';
 
 
 // Secciones del formulario, en orden, para la barra de navegación
 const SECCIONES_HC = [
+  { id: 'hc-trabajo', titulo: 'Trabajo realizado' },
   { id: 'hc-motivo', titulo: 'Motivo' },
   { id: 'hc-antecedentes', titulo: 'Antecedentes' },
   { id: 'hc-higiene', titulo: 'Higiene' },
@@ -141,6 +144,7 @@ const HistoriaClinica = () => {
 
   // Estados del formulario
   const [formData, setFormData] = useState({
+    trabajoRealizado: '',
     motivoConsulta: '',
     cepilladoDental: '',
     cepilladoEncias: '',
@@ -291,6 +295,30 @@ const HistoriaClinica = () => {
     });
   };
 
+  // "Ver" en el historial: abre esa historia en el formulario
+  const verHistoria = async (historia) => {
+    const consulta = consultas.find((c) => c.historiaId === historia.id);
+    if (!consulta) return;
+    await abrirConsulta(consulta);
+    irASeccion('hc-trabajo');
+  };
+
+  // Área del historial: abre esa pestaña en la fecha de la consulta
+  const abrirArea = (area, fecha) => {
+    const ruta = AREAS_TRABAJADAS[area]?.ruta;
+    if (ruta) {
+      navigate(`/dashboard/pacientes/${ruta}/${pacienteSeleccionado.id}`, {
+        state: { paciente: pacienteSeleccionado, fecha },
+      });
+    } else if (area === 'DIAGNOSTICO') {
+      setShowDiagnosticoPronostico(true);
+    } else if (area === 'PLAN_TRATAMIENTO') {
+      setShowPlanTratamiento(true);
+    } else if (area === 'ANEXOS') {
+      irASeccion('hc-anexos');
+    }
+  };
+
   const handleConsultaChange = async (e) => {
     const valor = e.target.value;
     if (valor === 'sin-turno') {
@@ -314,6 +342,7 @@ const HistoriaClinica = () => {
   const cargarDatosEnFormulario = (data) => {
     // Asignar datos directamente como en Periodoncia
     setFormData({
+      trabajoRealizado: data.trabajoRealizado || '',
       motivoConsulta: data.motivoConsulta || '',
       cepilladoDental: data.cepilladoDental || '',
       cepilladoEncias: data.cepilladoEncias || '',
@@ -381,7 +410,8 @@ const HistoriaClinica = () => {
   };
 
   const formularioVacio = () => ({
-      motivoConsulta: '',
+      trabajoRealizado: '',
+        motivoConsulta: '',
       cepilladoDental: '',
       cepilladoEncias: '',
       cepilladoLingual: '',
@@ -565,6 +595,7 @@ const HistoriaClinica = () => {
     try {
       const historiaClinicaData = {
         paciente: { id: pacienteSeleccionado.id },
+        trabajoRealizado: formData.trabajoRealizado,
         motivoConsulta: formData.motivoConsulta,
         cepilladoDental: formData.cepilladoDental,
         cepilladoEncias: formData.cepilladoEncias,
@@ -653,6 +684,17 @@ const HistoriaClinica = () => {
         )}
         
         <div className="historia-form-section">
+          {/* Historial de todas las historias del paciente */}
+          {pacienteSeleccionado && (
+            <HistorialHistorias
+              pacienteId={pacienteSeleccionado.id}
+              recargar={consultas}
+              actualId={consultas.find((c) => claveConsulta(c) === consultaSel)?.historiaId}
+              onVer={verHistoria}
+              onArea={abrirArea}
+            />
+          )}
+
           {/* Selección de paciente y fecha */}
           <div className="paciente-fecha-row">
             {!pacienteSeleccionado && (
@@ -723,6 +765,22 @@ const HistoriaClinica = () => {
 
           {/* Navegación entre secciones */}
           <NavSecciones />
+
+          {/* Qué se le hizo en esta consulta */}
+          <div className="section" id="hc-trabajo">
+            <h3>Trabajo realizado</h3>
+            <div className="form-group">
+              <label htmlFor="hc-trabajo-texto">Qué se le hizo al paciente en esta consulta:</label>
+              <textarea
+                id="hc-trabajo-texto"
+                value={formData.trabajoRealizado}
+                onChange={(e) => handleInputChange('trabajoRealizado', e.target.value)}
+                rows="3"
+                maxLength={5000}
+                className="form-textarea"
+              />
+            </div>
+          </div>
 
           {/* Información Personal */}
           <div className="section" id="hc-motivo">

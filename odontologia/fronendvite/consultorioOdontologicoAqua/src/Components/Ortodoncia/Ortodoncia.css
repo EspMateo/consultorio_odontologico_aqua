@@ -1,0 +1,42 @@
+/* Ortodoncia usa la base de Endodoncia.css (contenedor, secciones, botones) */
+.orto-estudios {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.orto-estudio {
+  min-width: 0;
+}
+
+.orto-estudio h4 {
+  margin: 0 0 0.5rem;
+  color: #0f172a;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.orto-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.orto-campo > span {
+  color: #334155;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.orto-texto {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+  font-family: inherit;
+}
+
+@media (max-width: 900px) {
+  .orto-estudios {
+    grid-template-columns: 1fr;
+  }
+}

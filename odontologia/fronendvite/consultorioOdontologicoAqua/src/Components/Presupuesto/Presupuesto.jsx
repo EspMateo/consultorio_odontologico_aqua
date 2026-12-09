@@ -85,7 +85,8 @@ const Presupuesto = () => {
       
       // Si hay presupuestos, cargar automáticamente el primero
       if (response.data && response.data.length > 0) {
-        const primerPresupuesto = response.data[0];
+        // Desde el historial de la historia clínica se abre el presupuesto de esa fecha
+        const primerPresupuesto = response.data.find((p) => p.fechaRegistro === location.state?.fecha) || response.data[0];
         setPresupuestoActual(primerPresupuesto);
         setTratamientos(primerPresupuesto.tratamientos || []);
         setFechaPresupuesto(primerPresupuesto.fechaRegistro);

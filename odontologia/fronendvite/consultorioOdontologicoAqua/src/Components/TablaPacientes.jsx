@@ -21,6 +21,7 @@ const OTRAS_FICHAS = [
 const FICHAS_DE_TRATAMIENTO = {
   periodoncia: 'periodoncia',
   endodoncia: 'endodoncia',
+  ortodoncia: 'ortodoncia',
 };
 
 function BotonFichas({ paciente, onAbrir }) {

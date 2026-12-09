@@ -42,6 +42,9 @@ public class HistoriaClinicaDTO {
     private String examenLocalDetalle;
     private Object examenRegionalDetalles;
     private Object continenteDetalles;
+    private String trabajoRealizado;
+    // Áreas con cambios guardados el día de la consulta (ActividadPacienteService)
+    private java.util.List<String> areasTrabajadas;
     private Long usuarioId;
     private String usuarioNombre;
     
@@ -92,6 +95,7 @@ public class HistoriaClinicaDTO {
         this.examenLocalDetalle = historiaClinica.getExamenLocalDetalle();
         this.examenRegionalDetalles = historiaClinica.getExamenRegionalDetalles();
         this.continenteDetalles = historiaClinica.getContinenteDetalles();
+        this.trabajoRealizado = historiaClinica.getTrabajoRealizado();
         this.usuarioId = historiaClinica.getUsuario() != null ? historiaClinica.getUsuario().getId() : null;
         this.usuarioNombre = historiaClinica.getUsuario() != null ? 
             historiaClinica.getUsuario().getName():"no name";
@@ -106,6 +110,22 @@ public class HistoriaClinicaDTO {
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public String getTrabajoRealizado() {
+        return trabajoRealizado;
+    }
+
+    public void setTrabajoRealizado(String trabajoRealizado) {
+        this.trabajoRealizado = trabajoRealizado;
+    }
+
+    public java.util.List<String> getAreasTrabajadas() {
+        return areasTrabajadas;
+    }
+
+    public void setAreasTrabajadas(java.util.List<String> areasTrabajadas) {
+        this.areasTrabajadas = areasTrabajadas;
     }
 
     public Long getPacienteId() {

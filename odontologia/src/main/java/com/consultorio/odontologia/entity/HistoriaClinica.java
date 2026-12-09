@@ -115,6 +115,9 @@ public class HistoriaClinica {
     @Column(nullable = true)
     private String continenteDetalles;
 
+    // Qué se le hizo al paciente en esta consulta (lo escribe el odontólogo)
+    @Column(name = "trabajo_realizado", columnDefinition = "TEXT")
+    private String trabajoRealizado;
     // Timestamps
     @CreationTimestamp
     @Column(name = "fecha_creacion", nullable = false, updatable = false)

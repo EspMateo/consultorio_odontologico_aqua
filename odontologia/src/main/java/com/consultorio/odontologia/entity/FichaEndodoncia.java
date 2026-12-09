@@ -22,7 +22,8 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 @NoArgsConstructor
-public class FichaEndodoncia {
+@EntityListeners(com.consultorio.odontologia.service.RegistroActividadListener.class)
+public class FichaEndodoncia implements DelPaciente {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

@@ -4,6 +4,27 @@ Qué se subió en cada entrega. Lo más nuevo arriba.
 
 ---
 
+## 2026-12-09 — historial en la historia clínica, ficha de ortodoncia y carga con skeleton
+
+### Historia clínica: historial y trabajo realizado
+- Arriba de la historia clínica, una tabla con todas las historias del paciente (fecha, trabajo realizado, áreas trabajadas, profesional). Tocar una fila amplía el detalle de esa historia; "Ver" la abre completa en el formulario.
+- Las áreas trabajadas no se marcan a mano: se registran solas cuando se guarda cada ficha del paciente (odontograma, periodontograma, periodoncia, endodoncia, ortodoncia y sus archivos, diagnóstico, plan de tratamiento, presupuesto, anexos) y el historial muestra las del día de cada consulta. Periodoncia, presupuesto y diagnóstico cuentan en su propia fecha; el resto, el día en que se guardó.
+- Tocar un área del historial abre esa pestaña en esa fecha: periodoncia y presupuesto con el registro de ese día, endodoncia con la ficha creada o modificada ese día; diagnóstico y plan de tratamiento abren su ventana y anexos baja a esa sección.
+- Sección nueva "Trabajo realizado": texto con qué se le hizo al paciente en la consulta.
+- Periodoncia: el selector de fechas mostraba el día anterior (zona horaria); ahora muestra la fecha guardada.
+- **Base de datos:** columna nueva `historia_clinica.trabajo_realizado` y tabla nueva `actividad_paciente`, que la migración llena con las fechas reales de lo ya guardado (los tratamientos no, porque su fecha es la de inicio planificada). En producción aplicar `migraciones/2026-12-09_historia_trabajo_realizado.sql` después de `2026-12-09_fichas_ortodoncia.sql` y antes de deployar el backend.
+
+### Ortodoncia (nuevo)
+- Pantalla `/dashboard/pacientes/ortodoncia/:id`, una ficha por paciente: estudios complementarios (fotos e imagenología, con subida de archivos, miniaturas de las primeras 8 imágenes y visor dentro de la página), preparación / pretratamiento, instalación (tipo de brackets, arcos), primera fase de alineación y nivelamiento (arco y observaciones), segunda fase de cierre de espacios (arco), tercera fase de asentamiento (arco) y contenciones. Todo en texto libre.
+- Se abre desde la tabla de pacientes cuando el paciente tiene un tratamiento activo "Ortodoncia".
+- API nueva `/api/ortodoncia/paciente/{id}` (GET y PUT). Los anexos aceptan una `categoria` (`ORTODONCIA_FOTOS`, `ORTODONCIA_IMAGENOLOGIA`); los de la historia clínica siguen sin categoría y no muestran los de ortodoncia.
+- **Base de datos:** tabla nueva `fichas_ortodoncia` y columna `anexos_paciente.categoria`. En producción aplicar `migraciones/2026-12-09_fichas_ortodoncia.sql` antes de deployar el backend.
+
+### Carga con skeleton
+- Historia clínica, odontograma, presupuesto, periodoncia, endodoncia, ortodoncia y editar paciente muestran su skeleton la primera vez que se abren en la sesión, como las pestañas principales.
+
+---
+
 ## 2026-12-09 — ficha de endodoncia, plan de tratamiento y tabla de pacientes
 
 ### Endodoncia (nuevo)

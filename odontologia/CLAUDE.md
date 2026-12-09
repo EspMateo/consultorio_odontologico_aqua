@@ -35,6 +35,8 @@ npm run lint             # ESLint
 - `Odontograma` → tooth-by-tooth chart
 - `Periodontograma` / `Periodoncia` → periodontal data
 - `FichaEndodoncia` → endodontic record per tooth (FDI number); multi-choice fields stored as comma-separated codes validated in `FichaEndodonciaService`
+- `FichaOrtodoncia` → one orthodontic record per patient (free text); its photos/imaging are `AnexoPaciente` rows with a `categoria` (null = clinical-history attachments)
+- `ActividadPaciente` → which area had saved changes for a patient on which day; written automatically by `RegistroActividadListener` (JPA listener on every `DelPaciente` entity) and shown in the clinical-history timeline by the date of each appointment. Add new per-patient entities to `ActividadPacienteService.areaDe`
 - `Diagnostico` → diagnoses
 - `Tratamiento` → treatments
 - `Presupuesto` → budget (links `Tratamiento` via `TratamientoPresupuesto` join entity)

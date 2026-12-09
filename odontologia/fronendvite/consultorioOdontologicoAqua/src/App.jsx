@@ -13,6 +13,7 @@ import Periodoncia from './Components/Periodoncia/Periodoncia';
 import Periodontograma from './Components/Periodontograma/Periodontograma';
 import Presupuesto from './Components/Presupuesto/Presupuesto';
 import Endodoncia from './Components/Endodoncia/Endodoncia';
+import Ortodoncia from './Components/Ortodoncia/Ortodoncia';
 import ControlFinanciero from './Components/ControlFinanciero/ControlFinanciero';
 import AdminLayout from './Components/Admin/AdminLayout';
 import AdminUsuarios from './Components/Admin/AdminUsuarios';
@@ -71,6 +72,7 @@ function App() {
           <Route path="pacientes/periodoncia/:id" element={<Periodoncia />} />
           <Route path="pacientes/presupuesto/:id" element={<Presupuesto />} />
           <Route path="pacientes/endodoncia/:id" element={<Endodoncia />} />
+          <Route path="pacientes/ortodoncia/:id" element={<Ortodoncia />} />
           <Route path="control-financiero" element={<ControlFinanciero />} />
           <Route path="horarios" element={<HorariosAtencion />} />
           <Route path="perfil" element={<Perfil />} />

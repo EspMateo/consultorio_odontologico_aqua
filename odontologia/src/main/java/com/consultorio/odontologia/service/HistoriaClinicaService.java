@@ -1,5 +1,7 @@
 package com.consultorio.odontologia.service;
 
+import com.consultorio.odontologia.dto.HistoriaClinicaDTO;
+
 import com.consultorio.odontologia.dto.ConsultaHistoriaDTO;
 import com.consultorio.odontologia.entity.Cita;
 import com.consultorio.odontologia.entity.HistoriaClinica;
@@ -23,6 +25,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @Service
@@ -184,6 +187,8 @@ public class HistoriaClinicaService {
             historiaClinica.setCita(cita);
         }
 
+        historiaClinica.setTrabajoRealizado(limpiarTrabajo(historiaClinica.getTrabajoRealizado()));
+
         // Establecer timestamps
         historiaClinica.setFechaCreacion(LocalDateTime.now());
         historiaClinica.setFechaActualizacion(LocalDateTime.now());
@@ -192,6 +197,32 @@ public class HistoriaClinicaService {
     }
 
     // Actualizar historia clínica existente
+    static final int MAXIMO_TRABAJO = 5000;
+
+    @Autowired
+    private ActividadPacienteService actividadService;
+
+    /** Historias del paciente con las áreas que tuvieron cambios el día de cada consulta. */
+    public List<HistoriaClinicaDTO> listarConAreas(Long pacienteId) {
+        Map<LocalDate, List<String>> areas = actividadService.areasPorFecha(pacienteId);
+        return obtenerPorPaciente(pacienteId).stream().map(h -> {
+            HistoriaClinicaDTO dto = new HistoriaClinicaDTO(h);
+            LocalDate fecha = h.getCita() != null ? h.getCita().getFecha()
+                    : h.getFechaCreacion() != null ? h.getFechaCreacion().toLocalDate() : null;
+            dto.setAreasTrabajadas(fecha == null ? List.of() : areas.getOrDefault(fecha, List.of()));
+            return dto;
+        }).toList();
+    }
+
+    static String limpiarTrabajo(String trabajo) {
+        if (trabajo == null || trabajo.isBlank()) return null;
+        String limpio = trabajo.trim();
+        if (limpio.length() > MAXIMO_TRABAJO) {
+            throw new IllegalArgumentException("El trabajo realizado supera los " + MAXIMO_TRABAJO + " caracteres");
+        }
+        return limpio;
+    }
+
     public HistoriaClinica actualizar(Long id, HistoriaClinica historiaClinica) {
         Optional<HistoriaClinica> existente = historiaClinicaRepository.findById(id);
         if (existente.isEmpty()) {
@@ -229,6 +260,7 @@ public class HistoriaClinicaService {
         actualizada.setExamenLocal(historiaClinica.getExamenLocal());
         actualizada.setExamenLocalDetalle(historiaClinica.getExamenLocalDetalle());
         actualizada.setContinenteDetalles(historiaClinica.getContinenteDetalles());
+        actualizada.setTrabajoRealizado(limpiarTrabajo(historiaClinica.getTrabajoRealizado()));
         
         // Actualizar timestamp
         actualizada.setFechaActualizacion(LocalDateTime.now());

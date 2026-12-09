@@ -17,7 +17,8 @@ import java.util.List;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class Presupuesto {
+@EntityListeners(com.consultorio.odontologia.service.RegistroActividadListener.class)
+public class Presupuesto implements DelPaciente {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

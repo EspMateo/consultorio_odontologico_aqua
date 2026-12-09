@@ -53,11 +53,7 @@ public class HistoriaClinicaController {
     @GetMapping("/paciente/{pacienteId}/todas")
     public ResponseEntity<?> obtenerPorPaciente(@PathVariable Long pacienteId) {
         try {
-            List<HistoriaClinica> historias = historiaClinicaService.obtenerPorPaciente(pacienteId);
-            List<HistoriaClinicaDTO> dtos = historias.stream()
-                .map(HistoriaClinicaDTO::new)
-                .collect(Collectors.toList());
-            return ResponseEntity.ok(dtos);
+            return ResponseEntity.ok(historiaClinicaService.listarConAreas(pacienteId));
         } catch (Exception e) {
             Map<String, String> error = new HashMap<>();
             error.put("error", "Error al obtener historias clínicas: " + e.getMessage());

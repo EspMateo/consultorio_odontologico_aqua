@@ -39,6 +39,31 @@ const bajarBlob = async (anexo) => {
   return URL.createObjectURL(new Blob([res.data], { type: anexo.tipoContenido }));
 };
 
+// Con muchas imágenes solo las primeras llevan vista previa, para no bajar todas
+const MAXIMO_MINIATURAS = 8;
+
+function Miniatura({ anexo }) {
+  const [url, setUrl] = useState(null);
+  useEffect(() => {
+    let cancelado = false;
+    let creada = null;
+    bajarBlob(anexo)
+      .then((u) => {
+        creada = u;
+        if (cancelado) URL.revokeObjectURL(u);
+        else setUrl(u);
+      })
+      .catch(() => {});
+    return () => {
+      cancelado = true;
+      if (creada) URL.revokeObjectURL(creada);
+    };
+  }, [anexo]);
+  return url
+    ? <img className="anexos-miniatura" src={url} alt="" />
+    : <span className="anexos-miniatura anexos-miniatura-cargando" />;
+}
+
 const mensajeDeError = (err, porDefecto) => {
   const data = err.response?.data;
   if (typeof data === 'string' && data) return data;
@@ -49,8 +74,10 @@ const mensajeDeError = (err, porDefecto) => {
 /**
  * Anexos de la historia clínica del paciente: PDF, radiografías, fotos y
  * estudios. Son del paciente (no de una consulta en particular).
+ * Con `categoria` muestra y sube solo los archivos de esa sección (ej. las fotos
+ * de ortodoncia); `miniaturas` muestra una vista previa de las imágenes.
  */
-export default function AnexosHistoria({ paciente }) {
+export default function AnexosHistoria({ paciente, categoria = null, miniaturas = false }) {
   const [anexos, setAnexos] = useState([]);
   const [cargando, setCargando] = useState(false);
   const [subiendo, setSubiendo] = useState(false);
@@ -70,14 +97,16 @@ export default function AnexosHistoria({ paciente }) {
     setCargando(true);
     setError('');
     try {
-      const res = await axios.get(buildApiUrl(`anexos/paciente/${paciente.id}`));
+      const res = await axios.get(buildApiUrl(`anexos/paciente/${paciente.id}`), {
+        params: categoria ? { categoria } : undefined,
+      });
       setAnexos(res.data);
     } catch (err) {
       setError(mensajeDeError(err, 'No se pudieron cargar los anexos.'));
     } finally {
       setCargando(false);
     }
-  }, [paciente?.id]);
+  }, [paciente?.id, categoria]);
 
   useEffect(() => {
     setAnexos([]);
@@ -102,6 +131,7 @@ export default function AnexosHistoria({ paciente }) {
       const datos = new FormData();
       datos.append('archivo', archivo);
       if (descripcion.trim()) datos.append('descripcion', descripcion.trim());
+      if (categoria) datos.append('categoria', categoria);
       try {
         await axios.post(buildApiUrl(`anexos/paciente/${paciente.id}`), datos);
       } catch (err) {
@@ -266,14 +296,20 @@ export default function AnexosHistoria({ paciente }) {
       {cargando ? (
         <p className="anexos-vacio">Cargando anexos...</p>
       ) : anexos.length === 0 ? (
-        <p className="anexos-vacio">Este paciente todavía no tiene anexos.</p>
+        <p className="anexos-vacio">Todavía no hay archivos.</p>
       ) : (
         <ul className="anexos-lista">
-          {anexos.map((a) => (
+          {anexos.map((a, i) => (
             <li key={a.id} className="anexos-item">
-              <span className={`anexos-icono anexos-icono-${icono(a.tipoContenido).toLowerCase()}`}>
-                {icono(a.tipoContenido)}
-              </span>
+              {miniaturas && i < MAXIMO_MINIATURAS && tipoVista(a.tipoContenido) === 'imagen' ? (
+                <button type="button" className="anexos-miniatura-btn" onClick={() => ver(a)} aria-label={`Ver ${a.nombreArchivo}`}>
+                  <Miniatura anexo={a} />
+                </button>
+              ) : (
+                <span className={`anexos-icono anexos-icono-${icono(a.tipoContenido).toLowerCase()}`}>
+                  {icono(a.tipoContenido)}
+                </span>
+              )}
               <div className="anexos-datos">
                 <button type="button" className="anexos-nombre" onClick={() => ver(a)} title="Ver">
                   {a.nombreArchivo}

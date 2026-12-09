@@ -5,7 +5,11 @@ import axios from 'axios';
 import Loader from '../Loader';
 import { buildApiUrl, borrarSesionLocal } from '../../config';
 import CargaConSkeleton from '../Skeleton/CargaConSkeleton';
-import { SkeletonInicio, SkeletonPacientes, SkeletonFinanzas, SkeletonHorarios, SkeletonPerfil } from '../Skeleton/SkeletonsVistas';
+import {
+  SkeletonInicio, SkeletonPacientes, SkeletonFinanzas, SkeletonHorarios, SkeletonPerfil,
+  SkeletonHistoriaClinica, SkeletonOdontograma, SkeletonPresupuesto, SkeletonPeriodoncia,
+  SkeletonEditarPaciente, SkeletonEndodoncia, SkeletonOrtodoncia,
+} from '../Skeleton/SkeletonsVistas';
 
 const ToothIcon = () => (
   <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -51,6 +55,13 @@ const VISTAS = {
   '/dashboard/control-financiero': { vista: 'control-financiero', skeleton: <SkeletonFinanzas /> },
   '/dashboard/horarios': { vista: 'horarios', skeleton: <SkeletonHorarios /> },
   '/dashboard/perfil': { vista: 'perfil', skeleton: <SkeletonPerfil /> },
+  '/dashboard/pacientes/historia-clinica/:id': { vista: 'historia-clinica', skeleton: <SkeletonHistoriaClinica /> },
+  '/dashboard/pacientes/odontograma/:id': { vista: 'odontograma', skeleton: <SkeletonOdontograma /> },
+  '/dashboard/pacientes/presupuesto/:id': { vista: 'presupuesto', skeleton: <SkeletonPresupuesto /> },
+  '/dashboard/pacientes/periodoncia/:id': { vista: 'periodoncia', skeleton: <SkeletonPeriodoncia /> },
+  '/dashboard/pacientes/editar/:id': { vista: 'editar-paciente', skeleton: <SkeletonEditarPaciente /> },
+  '/dashboard/pacientes/endodoncia/:id': { vista: 'endodoncia', skeleton: <SkeletonEndodoncia /> },
+  '/dashboard/pacientes/ortodoncia/:id': { vista: 'ortodoncia', skeleton: <SkeletonOrtodoncia /> },
 };
 
 const Dashboard = () => {
@@ -101,7 +112,8 @@ const Dashboard = () => {
     }
   }, [location.pathname]);
 
-  const vistaActual = VISTAS[location.pathname.replace(/\/+$/, '')];
+  const ruta = location.pathname.replace(/\/+$/, '');
+  const vistaActual = VISTAS[ruta] || VISTAS[ruta.replace(/\/[^/]+$/, '/:id')];
 
   if (loading) {
     return (

@@ -2,12 +2,14 @@ package com.consultorio.odontologia.service.util;
 
 import com.consultorio.odontologia.dto.CitaDTO;
 import com.consultorio.odontologia.dto.FichaEndodonciaDTO;
+import com.consultorio.odontologia.dto.FichaOrtodonciaDTO;
 import com.consultorio.odontologia.dto.GastoDTO;
 import com.consultorio.odontologia.dto.HorarioAtencionDTO;
 import com.consultorio.odontologia.dto.PresupuestoDTO;
 import com.consultorio.odontologia.dto.TratamientoPresupuestoDTO;
 import com.consultorio.odontologia.entity.Cita;
 import com.consultorio.odontologia.entity.FichaEndodoncia;
+import com.consultorio.odontologia.entity.FichaOrtodoncia;
 import com.consultorio.odontologia.entity.Gasto;
 import com.consultorio.odontologia.entity.HorarioAtencion;
 import com.consultorio.odontologia.entity.OrigenCita;
@@ -225,6 +227,23 @@ public class DTOConverter {
         dto.setFechaCreacion(ficha.getFechaCreacion());
         dto.setFechaActualizacion(ficha.getFechaActualizacion());
         dto.setCargadoPor(ficha.getUsuario() == null ? null : ficha.getUsuario().getName());
+        return dto;
+    }
+
+    public static FichaOrtodonciaDTO convertirFichaOrtodonciaADTO(FichaOrtodoncia ficha) {
+        FichaOrtodonciaDTO dto = new FichaOrtodonciaDTO();
+        dto.setId(ficha.getId());
+        dto.setPacienteId(ficha.getPaciente().getId());
+        dto.setPreparacion(ficha.getPreparacion());
+        dto.setTipoBrackets(ficha.getTipoBrackets());
+        dto.setArcos(ficha.getArcos());
+        dto.setAlineacionArco(ficha.getAlineacionArco());
+        dto.setAlineacionObservaciones(ficha.getAlineacionObservaciones());
+        dto.setCierreEspaciosArco(ficha.getCierreEspaciosArco());
+        dto.setAsentamientoArco(ficha.getAsentamientoArco());
+        dto.setContenciones(ficha.getContenciones());
+        dto.setFechaActualizacion(ficha.getFechaActualizacion());
+        dto.setGuardadoPor(ficha.getUsuario() == null ? null : ficha.getUsuario().getName());
         return dto;
     }
 

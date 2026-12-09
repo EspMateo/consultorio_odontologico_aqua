@@ -6,7 +6,8 @@ import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "odontogramas")
-public class Odontograma {
+@EntityListeners(com.consultorio.odontologia.service.RegistroActividadListener.class)
+public class Odontograma implements DelPaciente {
     
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

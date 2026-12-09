@@ -177,6 +177,7 @@ export default function Endodoncia() {
     try {
       const res = await axios.get(buildApiUrl(`endodoncia/paciente/${id}`));
       setFichas(res.data);
+      return res.data;
     } catch (err) {
       setError(mensajeDeError(err, 'No se pudieron cargar las fichas de endodoncia.'));
     } finally {
@@ -184,9 +185,17 @@ export default function Endodoncia() {
     }
   }, [id]);
 
+  // Desde el historial de la historia clínica llega la fecha del cambio:
+  // se abre la ficha creada o modificada ese día
+  const fechaPedida = location.state?.fecha;
   useEffect(() => {
-    cargar();
-  }, [cargar]);
+    cargar().then((lista) => {
+      const delDia = fechaPedida && lista?.find((f) => [f.fechaCreacion, f.fechaActualizacion]
+        .some((fecha) => String(fecha || '').slice(0, 10) === fechaPedida));
+      if (delDia) abrir(delDia);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cargar, fechaPedida]);
 
   useEffect(() => {
     if (String(paciente?.id) === String(id)) return;

@@ -18,6 +18,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Anexos de la historia clínica de un paciente (PDF, radiografías, fotos, estudios).
@@ -44,6 +45,9 @@ public class AnexoPacienteService {
             Map.entry("docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"),
             Map.entry("txt", "text/plain"));
 
+    // Secciones fuera de la historia clínica que tienen sus propios archivos
+    static final Set<String> CATEGORIAS = Set.of("ORTODONCIA_FOTOS", "ORTODONCIA_IMAGENOLOGIA");
+
     @Autowired
     private AnexoPacienteRepository anexoRepository;
 
@@ -53,12 +57,20 @@ public class AnexoPacienteService {
     @Autowired
     private UsuarioRepository usuarioRepository;
 
-    public List<AnexoPacienteDTO> listar(Long pacienteId) {
-        return anexoRepository.listarPorPaciente(pacienteId);
+    public List<AnexoPacienteDTO> listar(Long pacienteId, String categoria) {
+        return anexoRepository.listarPorPaciente(pacienteId, validarCategoria(categoria));
+    }
+
+    static String validarCategoria(String categoria) {
+        if (categoria == null || categoria.isBlank()) return null;
+        if (!CATEGORIAS.contains(categoria)) {
+            throw new ErrorNegocio(HttpStatus.BAD_REQUEST, "Categoría de anexo no válida");
+        }
+        return categoria;
     }
 
     @Transactional
-    public AnexoPacienteDTO subir(Long pacienteId, MultipartFile archivo, String descripcion) {
+    public AnexoPacienteDTO subir(Long pacienteId, MultipartFile archivo, String descripcion, String categoria) {
         Paciente paciente = pacienteRepository.findById(pacienteId)
                 .orElseThrow(() -> new ErrorNegocio(HttpStatus.NOT_FOUND, "Paciente no encontrado"));
         if (archivo == null || archivo.isEmpty()) {
@@ -85,6 +97,7 @@ public class AnexoPacienteService {
         anexo.setTamanioBytes(archivo.getSize());
         anexo.setDescripcion(descripcion != null && !descripcion.isBlank()
                 ? descripcion.trim().substring(0, Math.min(descripcion.trim().length(), 500)) : null);
+        anexo.setCategoria(validarCategoria(categoria));
         anexo.setFechaSubida(LocalDateTime.now());
         try {
             anexo.setContenido(archivo.getBytes());

@@ -9,6 +9,14 @@ import '../Horarios/HorariosAtencion.css';
 import '../Perfil/Perfil.css';
 import '../Admin/Admin.css';
 import '../Introduccion/Introduccion.css';
+import '../styles/HistoriaClinica.css';
+import '../styles/EditarPaciente.css';
+import '../Odontograma/Odontograma.css';
+import '../Presupuesto/Presupuesto.css';
+import '../Periodoncia/Periodoncia.css';
+import '../Endodoncia/Endodoncia.css';
+import '../Anexos/AnexosHistoria.css';
+import '../Ortodoncia/Ortodoncia.css';
 import './Skeleton.css';
 
 /*
@@ -414,5 +422,210 @@ export function SkeletonAdminSupervision() {
       <TablaAdmin columnas={['CI', 'Nombre', 'Apellido', 'Email', 'WhatsApp']} />
       <div className="admin-paginador"><Sk>0 resultado(s)</Sk></div>
     </section>
+  );
+}
+
+/* ── Fichas del paciente ── */
+const Grupo = ({ etiqueta, children }) => (
+  <div className="form-group">
+    <label><Sk>{etiqueta}</Sk></label>
+    {children}
+  </div>
+);
+
+const Bloque = ({ alto }) => <span className="sk sk-bloque" style={{ height: alto }} />;
+
+export function SkeletonHistoriaClinica() {
+  return (
+    <div className="historia-clinica-container">
+      <div className="historia-clinica-header">
+        <div className="titulo-con-intro">
+          <h1><Sk>Historia Clínica — Paciente</Sk></h1>
+          <Intro />
+        </div>
+      </div>
+      <div className="historia-clinica-content">
+        <div className="historia-form-section">
+          <div className="section">
+            <h3><Sk>Historial</Sk></h3>
+            <Bloque alto="130px" />
+          </div>
+          <div className="paciente-fecha-row">
+            <Grupo etiqueta="Paciente:"><Linea ancho="60%" /></Grupo>
+            <Grupo etiqueta="Consulta:"><Selector className="form-select" /></Grupo>
+          </div>
+          <div className="acciones-botones-section">
+            <Boton className="btn-plan-tratamiento">Plan de Tratamiento</Boton>
+            <Boton className="btn-diagnostico-pronostico">Diagnóstico y Pronóstico</Boton>
+          </div>
+          {['Trabajo realizado', 'Información Personal', 'Antecedentes'].map((t) => (
+            <div key={t} className="section">
+              <h3><Sk>{t}</Sk></h3>
+              <Bloque alto="70px" />
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function SkeletonOdontograma() {
+  return (
+    <div className="odontograma-page">
+      <div className="odontograma-page-header">
+        <h1><Sk>Odontograma — Paciente</Sk></h1>
+      </div>
+      <div className="odontograma-shell-wrapper">
+        <Bloque alto="420px" />
+      </div>
+      <div className="odontograma-section">
+        <div className="observaciones-panel">
+          <h3><Sk>Observaciones</Sk></h3>
+          <Bloque alto="70px" />
+        </div>
+      </div>
+      <div className="odontograma-section">
+        <div className="acciones-panel">
+          <h3><Sk>Acciones</Sk></h3>
+          <div className="acciones-buttons">
+            <Boton className="btn-guardar">Guardar Cambios</Boton>
+            <Boton className="btn-icon-text">Recargar</Boton>
+            <Boton className="btn-volver">Volver</Boton>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Presupuesto y Periodoncia comparten estructura: encabezado, fila de campos y una tabla
+const FichaConFormulario = ({ base, titulo, campos, seccion }) => (
+  <div className={`${base}-container`}>
+    <div className={`${base}-header`}>
+      <div className="titulo-con-intro">
+        <h1><Sk>{titulo}</Sk></h1>
+        <Intro />
+      </div>
+    </div>
+    <div className={`${base}-content`}>
+      <div className="form-section">
+        <div className="form-row">
+          {campos.map((c) => (
+            <Grupo key={c} etiqueta={c}><Campo className="form-input" /></Grupo>
+          ))}
+        </div>
+        <h3><Sk>{seccion}</Sk></h3>
+        <Bloque alto="240px" />
+      </div>
+    </div>
+  </div>
+);
+
+export const SkeletonPresupuesto = () => (
+  <FichaConFormulario base="presupuesto" titulo="Presupuesto — Paciente"
+    campos={['Paciente:', 'Fecha de Presupuesto:']} seccion="Tratamientos" />
+);
+
+export const SkeletonPeriodoncia = () => (
+  <FichaConFormulario base="periodoncia" titulo="Periodoncia — Paciente"
+    campos={['Paciente:', 'Fecha de Registro:', 'Fechas Disponibles:']} seccion="Periodontograma" />
+);
+
+export function SkeletonEditarPaciente() {
+  return (
+    <div className="main-container">
+      <div className="form-section">
+        <div className="patient-form-card">
+          <div className="patient-form-header">
+            <div className="titulo-con-intro">
+              <h2 className="patient-form-title"><Sk>Editando: Paciente</Sk></h2>
+              <Intro />
+            </div>
+          </div>
+          <div className="patient-form">
+            {[['Información Personal', ['Nombre', 'Apellido', 'Sexo', 'Edad']],
+              ['Contacto', ['Cédula', 'Teléfono', 'Email']]].map(([titulo, campos]) => (
+              <div key={titulo} className="patient-form-section">
+                <h3 className="patient-form-section-title"><Sk>{titulo}</Sk></h3>
+                <div className="patient-form-row">
+                  {campos.map((c) => (
+                    <div key={c} className="patient-form-group">
+                      <label className="patient-form-label"><Sk>{c}</Sk></label>
+                      <Campo className="patient-form-input" />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function SkeletonEndodoncia() {
+  return (
+    <div className="endo-container">
+      <div className="endo-header">
+        <div className="titulo-con-intro">
+          <h1><Sk>Endodoncia — Paciente</Sk></h1>
+          <Intro />
+        </div>
+      </div>
+      <div className="endo-cuerpo">
+        <aside className="endo-fichas">
+          <Boton className="endo-btn-nueva">Nueva ficha</Boton>
+          {filas(3).map((f) => <p key={f}><Linea ancho={ancho(f, 0)} /></p>)}
+        </aside>
+        <div className="endo-form">
+          <section className="endo-seccion">
+            <label><Sk>Diente a tratar *</Sk></label>
+            <Selector className="endo-select" texto="Elegí el diente" />
+          </section>
+          {['Motivo de consulta *', 'Sensibilidad', 'Examen clínico', 'Examen radiográfico'].map((t) => (
+            <section key={t} className="endo-seccion">
+              <h3><Sk>{t}</Sk></h3>
+              <div className="endo-opciones">
+                {['Opción', 'Otra opción', 'Opción'].map((o, i) => <Boton key={i} className="endo-opcion">{o}</Boton>)}
+              </div>
+            </section>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function SkeletonOrtodoncia() {
+  return (
+    <div className="endo-container">
+      <div className="endo-header">
+        <div className="titulo-con-intro">
+          <h1><Sk>Ortodoncia — Paciente</Sk></h1>
+          <Intro />
+        </div>
+      </div>
+      <div className="endo-form orto-form">
+        <section className="endo-seccion">
+          <h3><Sk>Estudios complementarios</Sk></h3>
+          <div className="orto-estudios">
+            {['Fotos', 'Imagenología'].map((t) => (
+              <div key={t} className="orto-estudio">
+                <h4><Sk>{t}</Sk></h4>
+                <Bloque alto="90px" />
+              </div>
+            ))}
+          </div>
+        </section>
+        {['Preparación / pretratamiento', 'Instalación', 'Primera fase: alineación y nivelamiento'].map((t) => (
+          <section key={t} className="endo-seccion">
+            <h3><Sk>{t}</Sk></h3>
+            <Bloque alto="56px" />
+          </section>
+        ))}
+      </div>
+    </div>
   );
 }
