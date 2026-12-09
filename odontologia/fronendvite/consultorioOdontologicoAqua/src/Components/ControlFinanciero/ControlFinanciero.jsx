@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { buildApiUrl } from '../../config';
 import './ControlFinanciero.css';
+import BotonIntroduccion from '../Introduccion/Introduccion';
+import { PASOS_FINANZAS } from '../Introduccion/pasos';
 
 const ControlFinanciero = () => {
   // Estados principales
@@ -242,9 +244,9 @@ const ControlFinanciero = () => {
   return (
     <div className="control-financiero-container">
       <div className="control-financiero-header">
-        <div>
+        <div className="titulo-con-intro">
           <h1>Control Financiero</h1>
-          <p>Gestión y seguimiento de ingresos y gastos del período seleccionado</p>
+          <BotonIntroduccion pasos={PASOS_FINANZAS} />
         </div>
       </div>
 

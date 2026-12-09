@@ -5,6 +5,8 @@ import { buildApiUrl } from '../config';
 import MessageDisplay from './MessageDisplay';
 import { generarPdfPaciente } from '../utils/generarPdfPaciente';
 import './styles/TablaPacientes.css';
+import BotonIntroduccion from './Introduccion/Introduccion';
+import { PASOS_PACIENTES } from './Introduccion/pasos';
 
 function TablaPacientes({ usuarioId }) {
   const [pacientes, setPacientes] = useState([]);
@@ -156,6 +158,7 @@ function TablaPacientes({ usuarioId }) {
         <button onClick={handleSearch} className="search-button">
           Buscar
         </button>
+        <BotonIntroduccion pasos={PASOS_PACIENTES} />
       </div>
 
       <table className="tabla-pacientes">

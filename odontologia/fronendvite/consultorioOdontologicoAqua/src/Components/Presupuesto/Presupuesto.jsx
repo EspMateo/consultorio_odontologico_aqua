@@ -3,6 +3,8 @@ import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import axios from 'axios';
 import { buildApiUrl } from '../../config';
 import './Presupuesto.css';
+import BotonIntroduccion from '../Introduccion/Introduccion';
+import { PASOS_PRESUPUESTO } from '../Introduccion/pasos';
 
 const Presupuesto = () => {
   const navigate = useNavigate();
@@ -277,7 +279,10 @@ const Presupuesto = () => {
   return (
     <div className="presupuesto-container">
       <div className="presupuesto-header">
-        <h1>Presupuesto{nombrePaciente}</h1>
+        <div className="titulo-con-intro">
+          <h1>Presupuesto{nombrePaciente}</h1>
+          <BotonIntroduccion pasos={PASOS_PRESUPUESTO} />
+        </div>
       </div>
       
       <div className="presupuesto-content">

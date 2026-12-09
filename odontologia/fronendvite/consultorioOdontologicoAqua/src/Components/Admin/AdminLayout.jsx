@@ -1,8 +1,17 @@
 import React, { useState } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { buildApiUrl, borrarSesionLocal } from '../../config';
 import './Admin.css';
+import CargaConSkeleton from '../Skeleton/CargaConSkeleton';
+import { SkeletonAdminUsuarios, SkeletonAdminSupervision, SkeletonPerfil } from '../Skeleton/SkeletonsVistas';
+
+// Secciones que muestran su skeleton la primera vez que se abren en la sesión
+const VISTAS = {
+  '/admin/usuarios': { vista: 'admin-usuarios', skeleton: <SkeletonAdminUsuarios /> },
+  '/admin/supervision': { vista: 'admin-supervision', skeleton: <SkeletonAdminSupervision /> },
+  '/admin/perfil': { vista: 'admin-perfil', skeleton: <SkeletonPerfil /> },
+};
 
 /**
  * Layout del administrador de la aplicación: gestión de cuentas y supervisión
@@ -10,6 +19,8 @@ import './Admin.css';
  */
 export default function AdminLayout() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const vistaActual = VISTAS[location.pathname.replace(/\/+$/, '')];
   const [saliendo, setSaliendo] = useState(false);
   const email = localStorage.getItem('userEmail') || '';
 
@@ -45,7 +56,9 @@ export default function AdminLayout() {
         </div>
       </header>
       <main className="admin-main">
-        <Outlet />
+        <CargaConSkeleton key={location.pathname} vista={vistaActual?.vista} skeleton={vistaActual?.skeleton}>
+          <Outlet />
+        </CargaConSkeleton>
       </main>
     </div>
   );

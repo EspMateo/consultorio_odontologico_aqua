@@ -43,3 +43,32 @@ code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
     monospace;
 }
+
+/* Odontograma y periodontograma: sin el subtítulo de la librería
+   ("En español. Usando numeración FDI – ISO 3950. En modo claro.") */
+.odontogram-root .topbar .subtitle {
+  display: none;
+}
+
+/* Título de la librería ("React Advanced Odontogram") reemplazado por "Odontograma" */
+.odontogram-root .topbar .title {
+  font-size: 0;
+}
+
+.odontogram-root .topbar .title::after {
+  content: 'Odontograma';
+  font-size: 1rem;
+}
+
+/* Sin el selector de idioma: la app es solo en español */
+.odontogram-root .topbar-actions > .topbar-group:has(> .btn-theme[aria-label="Idioma"]) {
+  display: none;
+}
+
+/* Sin el botón de modo oscuro: la app es solo en modo claro */
+.odontogram-root .topbar-actions > .btn-theme:is(
+  [aria-label="Modo oscuro"], [aria-label="Modo claro"],
+  [aria-label="Dark mode"], [aria-label="Light mode"]
+) {
+  display: none;
+}

@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { reiniciarVistasCargadas } from './Components/Skeleton/vistasCargadas';
 
 // URL de la API: VITE_API_URL (Vercel / .env) o el backend local en desarrollo
 const getApiBaseUrl = () => import.meta.env.VITE_API_URL || 'http://localhost:8080/api';
@@ -22,6 +23,7 @@ export const guardarSesion = (data) => {
 };
 
 export const borrarSesionLocal = () => {
+  reiniciarVistasCargadas();
   ['token', 'refreshToken', 'userId', 'userEmail', 'userName', 'userRol', 'debeCambiarPassword']
     .forEach((clave) => localStorage.removeItem(clave));
 };

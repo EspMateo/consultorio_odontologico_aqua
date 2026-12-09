@@ -2,6 +2,8 @@ import React, { useCallback, useEffect, useState } from 'react';
 import axios from 'axios';
 import { buildApiUrl } from '../../config';
 import { formatearFecha, mensajeDeError } from './adminUtils';
+import BotonIntroduccion from '../Introduccion/Introduccion';
+import { PASOS_ADMIN_USUARIOS } from '../Introduccion/pasos';
 
 const ESTADOS = [
   { valor: '', etiqueta: 'Todos' },
@@ -138,7 +140,10 @@ export default function AdminUsuarios() {
   return (
     <section>
       <div className="admin-titulo">
-        <h1>Usuarios</h1>
+        <div className="titulo-con-intro">
+          <h1>Usuarios</h1>
+          <BotonIntroduccion pasos={PASOS_ADMIN_USUARIOS} />
+        </div>
         <button type="button" className="admin-btn primario" onClick={() => setForm({ ...FORM_VACIO })}>
           Nuevo usuario
         </button>

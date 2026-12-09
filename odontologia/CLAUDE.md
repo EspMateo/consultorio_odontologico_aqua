@@ -76,4 +76,5 @@ Credentials and secrets come from env vars (see .env.example); never commit real
 - Never `git push --force` (the history was rewritten in Dec 2026 to remove leaked secrets; an old clone would push them back).
 - Do not add Co-Authored-By or any Claude attribution to commit messages or PRs.
 - No emojis anywhere user-facing (UI text, CSS `content`, emails, WhatsApp bot messages): the owner finds them too "AI-looking". Use plain words instead (e.g. "Fecha:" rather than a calendar icon).
+- No descriptive subtitles under page titles ("Gestión y seguimiento de..."). Explanations go in the page's introduction tour instead: every screen has a `BotonIntroduccion` next to its title (`src/Components/Introduccion/`, steps in `pasos.js`); add one when creating a new screen.
 - No success messages after saving/updating/deleting ("... guardado exitosamente", "Cambios guardados", etc.): on success just clear any previous message, close the modal or navigate. Only show errors, and info the user actually needs (e.g. "le enviamos una contraseña temporal por mail").

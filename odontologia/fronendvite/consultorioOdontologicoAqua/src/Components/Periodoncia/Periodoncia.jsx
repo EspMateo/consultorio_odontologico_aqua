@@ -3,6 +3,8 @@ import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import axios from 'axios';
 import { buildApiUrl } from '../../config';
 import './Periodoncia.css';
+import BotonIntroduccion from '../Introduccion/Introduccion';
+import { PASOS_PERIODONCIA } from '../Introduccion/pasos';
 
 const Periodoncia = () => {
   const navigate = useNavigate();
@@ -360,7 +362,10 @@ const Periodoncia = () => {
   return (
     <div className="periodoncia-container">
       <div className="periodoncia-header">
-        <h1>Periodoncia{nombrePaciente}</h1>
+        <div className="titulo-con-intro">
+          <h1>Periodoncia{nombrePaciente}</h1>
+          <BotonIntroduccion pasos={PASOS_PERIODONCIA} />
+        </div>
       </div>
       
       <div className="periodoncia-content">

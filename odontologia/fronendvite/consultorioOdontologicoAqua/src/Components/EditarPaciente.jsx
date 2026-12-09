@@ -5,6 +5,8 @@ import { buildApiUrl } from '../config';
 import MessageDisplay from './MessageDisplay';
 import './PatientRegistration.css';
 import './styles/EditarPaciente.css';
+import BotonIntroduccion from './Introduccion/Introduccion';
+import { PASOS_EDITAR_PACIENTE } from './Introduccion/pasos';
 
 const EditarPaciente = () => {
   const { id } = useParams();
@@ -186,10 +188,12 @@ const EditarPaciente = () => {
       <div className="form-section">
         <div className="patient-form-card">
           <div className="patient-form-header">
-            <h2 className="patient-form-title">
-              {formData.nombre ? `Editando: ${formData.nombre} ${formData.apellido}` : 'Editar Paciente'}
-            </h2>
-            <p className="patient-form-subtitle">Modifique los datos del paciente y guarde los cambios</p>
+            <div className="titulo-con-intro">
+              <h2 className="patient-form-title">
+                {formData.nombre ? `Editando: ${formData.nombre} ${formData.apellido}` : 'Editar Paciente'}
+              </h2>
+              <BotonIntroduccion pasos={PASOS_EDITAR_PACIENTE} />
+            </div>
           </div>
           
           {error && (

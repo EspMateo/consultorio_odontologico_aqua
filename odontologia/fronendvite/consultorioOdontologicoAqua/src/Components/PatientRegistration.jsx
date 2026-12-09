@@ -7,6 +7,8 @@ import HoraTurnoSelect from './HoraTurnoSelect';
 import { buildApiUrl } from '../config';
 import useEsMovil from '../hooks/useEsMovil';
 import './PatientRegistration.css';
+import BotonIntroduccion from './Introduccion/Introduccion';
+import { PASOS_INICIO } from './Introduccion/pasos';
 
 const steps = [
   { key: 'personal', label: 'Información Personal' },
@@ -697,6 +699,7 @@ const PatientRegistration = () => {
         <div className="calendar-header">
           <h2>Calendario de Citas</h2>
           <div className="calendar-actions">
+            <BotonIntroduccion pasos={PASOS_INICIO} />
             <button 
               className="agendar-cita-btn"
               onClick={handleAgendarCitaClick}
@@ -948,11 +951,6 @@ const PatientRegistration = () => {
                     />
                     Se atiende ahora
                   </label>
-                  <small className="patient-form-ayuda">
-                    {atiendeAhora
-                      ? 'La consulta queda registrada como cita de hoy.'
-                      : 'Se agenda una cita para la fecha y hora elegidas.'}
-                  </small>
                 </div>
                 {!atiendeAhora && (
                   <>

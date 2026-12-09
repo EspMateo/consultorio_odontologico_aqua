@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { buildApiUrl, guardarSesion, rutaInicio } from '../../config';
+import { reiniciarVistasCargadas } from '../Skeleton/vistasCargadas';
 import '../styles/Login.css';
 import Loader from '../Loader';
 import logoAqua from '../../assets/logo-aqua.png';
@@ -57,6 +58,7 @@ export default function Login() {
       if (res.data && res.data.token) {
         // Guardar el token, el refresh token y los datos del usuario
         guardarSesion(res.data);
+        reiniciarVistasCargadas(); // cada ingreso arranca con la carga inicial
 
         setPasswordError(''); // Limpiar cualquier error previo
         // ADMIN -> /admin, usuario normal -> /dashboard (o cambio de contraseña si es temporal)

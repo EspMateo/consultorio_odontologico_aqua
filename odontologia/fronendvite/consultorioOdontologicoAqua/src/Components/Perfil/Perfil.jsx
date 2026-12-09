@@ -4,6 +4,8 @@ import axios from 'axios';
 import { buildApiUrl } from '../../config';
 import Loader from '../Loader';
 import './Perfil.css';
+import BotonIntroduccion from '../Introduccion/Introduccion';
+import { PASOS_PERFIL } from '../Introduccion/pasos';
 
 const formatearFecha = (valor) => {
   if (!valor) return '—';
@@ -66,8 +68,10 @@ export default function Perfil() {
   return (
     <div className="perfil">
       <div className="perfil-encabezado">
-        <h1>Mi perfil</h1>
-        <p>Datos de tu cuenta en el consultorio.</p>
+        <div className="titulo-con-intro">
+          <h1>Mi perfil</h1>
+          <BotonIntroduccion pasos={PASOS_PERFIL} />
+        </div>
       </div>
 
       {perfil && (
@@ -83,7 +87,6 @@ export default function Perfil() {
               <label className="perfil-campo">
                 <span>Correo electrónico</span>
                 <input type="email" value={perfil.email} disabled />
-                <small>Es tu usuario para ingresar; no se puede cambiar desde acá.</small>
               </label>
               <div className="perfil-datos">
                 <div><span>Rol</span><strong>{perfil.rol === 'ADMIN' ? 'Administrador' : 'Odontólogo'}</strong></div>

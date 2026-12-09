@@ -6,6 +6,8 @@ import './styles/HistoriaClinica.css';
 import PlanTratamiento from './PlanTratamiento';
 import DiagnosticoPronostico from './DiagnosticoPronostico';
 import AnexosHistoria from './Anexos/AnexosHistoria';
+import BotonIntroduccion from './Introduccion/Introduccion';
+import { PASOS_HISTORIA_CLINICA } from './Introduccion/pasos';
 
 
 // Secciones del formulario, en orden, para la barra de navegación
@@ -629,7 +631,10 @@ const HistoriaClinica = () => {
   return (
     <div className="historia-clinica-container">
       <div className="historia-clinica-header">
-        <h1>Historia Clínica{pacienteSeleccionado ? ` — ${pacienteSeleccionado.name} ${pacienteSeleccionado.lastname}` : ''}</h1>
+        <div className="titulo-con-intro">
+          <h1>Historia Clínica{pacienteSeleccionado ? ` — ${pacienteSeleccionado.name} ${pacienteSeleccionado.lastname}` : ''}</h1>
+          <BotonIntroduccion pasos={PASOS_HISTORIA_CLINICA} />
+        </div>
       </div>
       
       {message && (

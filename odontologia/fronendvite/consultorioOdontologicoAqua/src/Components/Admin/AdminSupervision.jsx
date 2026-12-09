@@ -2,6 +2,8 @@ import React, { useCallback, useEffect, useState } from 'react';
 import axios from 'axios';
 import { buildApiUrl } from '../../config';
 import { formatearFecha, mensajeDeError, textoValor } from './adminUtils';
+import BotonIntroduccion from '../Introduccion/Introduccion';
+import { PASOS_ADMIN_SUPERVISION } from '../Introduccion/pasos';
 
 /**
  * Supervisión: vista global de SOLO LECTURA de los datos de todos los usuarios.
@@ -391,13 +393,12 @@ export default function AdminSupervision() {
   return (
     <section className="admin-solo-lectura">
       <div className="admin-titulo">
-        <h1>Supervisión</h1>
+        <div className="titulo-con-intro">
+          <h1>Supervisión</h1>
+          <BotonIntroduccion pasos={PASOS_ADMIN_SUPERVISION} />
+        </div>
         <span className="admin-etiqueta-lectura" role="note">Solo lectura</span>
       </div>
-      <p className="admin-nota">
-        Vista global de todos los usuarios para controlar o resolver inconvenientes. No se puede modificar nada.
-        Abrir el detalle de un paciente o de una historia clínica queda registrado en la auditoría.
-      </p>
       <Resumen />
       <div className="admin-pestanas" role="tablist">
         {PESTANAS.map((p) => (

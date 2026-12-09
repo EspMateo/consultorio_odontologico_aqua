@@ -3,6 +3,8 @@ import axios from 'axios';
 import { buildApiUrl } from '../../config';
 import Loader from '../Loader';
 import './HorariosAtencion.css';
+import BotonIntroduccion from '../Introduccion/Introduccion';
+import { PASOS_HORARIOS } from '../Introduccion/pasos';
 
 const DIAS = [
   { valor: 'MONDAY', nombre: 'Lunes' },
@@ -110,11 +112,10 @@ export default function HorariosAtencion() {
   return (
     <div className="horarios-container">
       <div className="horarios-header">
-        <h2>Horarios de atención</h2>
-        <p>
-          Los turnos que ofrece el bot de WhatsApp salen de estos horarios, descontando las citas que ya
-          tenés agendadas.
-        </p>
+        <div className="titulo-con-intro">
+          <h2>Horarios de atención</h2>
+          <BotonIntroduccion pasos={PASOS_HORARIOS} />
+        </div>
       </div>
 
       {error && <div className="horarios-error">{error}</div>}

@@ -4,6 +4,8 @@ import '../styles/Dashboard.css';
 import axios from 'axios';
 import Loader from '../Loader';
 import { buildApiUrl, borrarSesionLocal } from '../../config';
+import CargaConSkeleton from '../Skeleton/CargaConSkeleton';
+import { SkeletonInicio, SkeletonPacientes, SkeletonFinanzas, SkeletonHorarios, SkeletonPerfil } from '../Skeleton/SkeletonsVistas';
 
 const ToothIcon = () => (
   <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -41,6 +43,15 @@ const menuItems = [
   { id: 'control-financiero', label: 'Control Financiero', corto: 'Finanzas', path: 'control-financiero', icon: <FinanceIcon /> },
   { id: 'horarios',           label: 'Horarios',           path: 'horarios',           icon: <ClockIcon /> },
 ];
+
+// Pestañas que muestran su skeleton la primera vez que se abren en la sesión
+const VISTAS = {
+  '/dashboard': { vista: 'inicio', skeleton: <SkeletonInicio /> },
+  '/dashboard/pacientes': { vista: 'pacientes', skeleton: <SkeletonPacientes /> },
+  '/dashboard/control-financiero': { vista: 'control-financiero', skeleton: <SkeletonFinanzas /> },
+  '/dashboard/horarios': { vista: 'horarios', skeleton: <SkeletonHorarios /> },
+  '/dashboard/perfil': { vista: 'perfil', skeleton: <SkeletonPerfil /> },
+};
 
 const Dashboard = () => {
   const navigate = useNavigate();
@@ -89,6 +100,8 @@ const Dashboard = () => {
       setActiveTab('inicio');
     }
   }, [location.pathname]);
+
+  const vistaActual = VISTAS[location.pathname.replace(/\/+$/, '')];
 
   if (loading) {
     return (
@@ -145,7 +158,9 @@ const Dashboard = () => {
       </nav>
 
       <main className="dashboard-content">
-        <Outlet />
+        <CargaConSkeleton key={location.pathname} vista={vistaActual?.vista} skeleton={vistaActual?.skeleton}>
+          <Outlet />
+        </CargaConSkeleton>
       </main>
     </div>
   );

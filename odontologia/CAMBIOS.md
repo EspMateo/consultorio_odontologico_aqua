@@ -4,6 +4,21 @@ Qué se subió en cada entrega. Lo más nuevo arriba.
 
 ---
 
+## 2026-12-09 — carga con skeleton, introducción en cada pantalla y menos texto
+
+### Carga con skeleton
+- La primera vez que se abre cada pestaña en la sesión se ve un esqueleto de la pantalla (0,8 a 1,2 s) mientras se cargan los datos. Las visitas siguientes son instantáneas. Se reinicia al iniciar o cerrar sesión.
+- Pestañas: Inicio, Pacientes, Control Financiero, Horarios, Mi perfil y, para el admin, Usuarios y Supervisión.
+
+### Introducción
+- Botón "i" al lado del título de cada pantalla (Inicio, Pacientes, Historia clínica, Periodoncia, Presupuesto, Editar paciente, Control Financiero, Horarios, Mi perfil, Usuarios y Supervisión): recorre la pantalla resaltando cada parte y explicando qué hace, como el del odontograma.
+
+### Menos texto
+- Se quitaron los subtítulos descriptivos (Horarios, Control Financiero, Mi perfil, Editar paciente, Supervisión) y la ayuda de "Se atiende ahora"; lo que explicaban quedó en la introducción.
+- Odontograma y periodontograma: el título dice solo "Odontograma", sin el subtítulo de idioma/numeración, sin el selector de idioma y sin el botón de modo oscuro.
+
+---
+
 ## 2026-12-09 — sin emojis ni mensajes de éxito
 
 - Se quitaron los emojis de toda la app y del bot de WhatsApp. En el resumen del turno del bot ahora dice "Fecha:", "Hora:", "Profesional:" y "Motivo:".
