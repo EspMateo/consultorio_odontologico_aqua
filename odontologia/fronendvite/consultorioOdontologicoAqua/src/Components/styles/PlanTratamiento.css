@@ -754,3 +754,64 @@
     font-size: 1.1rem;
   }
 } 
+/* Tipo de tratamiento: opciones clickeables, "Otro" habilita escribir */
+.tipo-tratamiento {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.tipo-tratamiento-opciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tipo-tratamiento-opcion {
+  padding: 6px 14px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 999px;
+  background: white;
+  color: #334155;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.tipo-tratamiento-opcion:hover {
+  border-color: #0891b2;
+  color: #0e7490;
+}
+.tipo-tratamiento-opcion.seleccionada {
+  background: #0891b2;
+  border-color: #0891b2;
+  color: white;
+}
+.tipo-tratamiento-opcion:focus-visible {
+  outline: 2px solid #0891b2;
+  outline-offset: 2px;
+}
+
+/* Nuevo tratamiento: formulario directo dentro del plan */
+.plan-nuevo-section {
+  margin-bottom: 2rem;
+}
+.plan-nuevo-section h3 {
+  color: #0891b2;
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 3px solid #06b6d4;
+  display: inline-block;
+  text-transform: uppercase;
+}
+.plan-nuevo-section .form-actions {
+  justify-content: flex-end;
+}
+.plan-tratamiento-modal .plan-nuevo-section .form-section {
+  padding: 0;
+  max-height: none;
+  overflow: visible;
+}
+.plan-nuevo-section .form-actions {
+  margin-top: 1rem;
+}

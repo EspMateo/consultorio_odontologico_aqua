@@ -50,6 +50,11 @@ code {
   display: none;
 }
 
+/* Sin el logo de la librería al lado del título */
+.odontogram-root .topbar .brand-logo {
+  display: none;
+}
+
 /* Título de la librería ("React Advanced Odontogram") reemplazado por "Odontograma" */
 .odontogram-root .topbar .title {
   font-size: 0;

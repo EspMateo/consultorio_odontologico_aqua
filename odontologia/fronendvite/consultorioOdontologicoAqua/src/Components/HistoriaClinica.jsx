@@ -120,7 +120,8 @@ const HistoriaClinica = () => {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState(null);
   const [messageType, setMessageType] = useState('info'); // 'success', 'error', 'info'
-  const [showPlanTratamiento, setShowPlanTratamiento] = useState(false);
+  // Desde la tabla de pacientes se puede llegar con el plan de tratamiento ya abierto
+  const [showPlanTratamiento, setShowPlanTratamiento] = useState(Boolean(location.state?.abrirPlan));
   const [showDiagnosticoPronostico, setShowDiagnosticoPronostico] = useState(false);
 
   // Función para mostrar mensajes

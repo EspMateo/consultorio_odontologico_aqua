@@ -267,3 +267,130 @@
     justify-content: flex-end;
   }
 }
+
+/* Visor de anexos (imágenes y PDF dentro de la página) */
+.anexos-visor-fondo {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(15, 23, 42, 0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.anexos-visor {
+  background: white;
+  border-radius: 4px;
+  width: min(1100px, 100%);
+  height: min(90vh, 900px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+}
+
+.anexos-visor-barra {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.anexos-visor-titulo {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.anexos-visor-titulo strong,
+.anexos-visor-titulo span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.anexos-visor-titulo strong {
+  color: #0f172a;
+}
+
+.anexos-visor-titulo span {
+  font-size: 0.85rem;
+  color: #64748b;
+}
+
+.anexos-visor-contador {
+  font-size: 0.85rem;
+  color: #64748b;
+  white-space: nowrap;
+}
+
+.anexos-visor-contenido {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f1f5f9;
+}
+
+.anexos-visor-contenido img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.anexos-visor-contenido iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: white;
+}
+
+.anexos-visor-aviso {
+  text-align: center;
+  color: #334155;
+}
+
+.anexos-visor-flecha {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 1;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(15, 23, 42, 0.55);
+  color: white;
+  font-size: 1.8rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.anexos-visor-flecha:hover {
+  background: rgba(15, 23, 42, 0.8);
+}
+
+.anexos-visor-anterior {
+  left: 12px;
+}
+
+.anexos-visor-siguiente {
+  right: 12px;
+}
+
+@media (max-width: 640px) {
+  .anexos-visor-fondo {
+    padding: 0;
+  }
+
+  .anexos-visor {
+    height: 100vh;
+    border-radius: 0;
+  }
+}

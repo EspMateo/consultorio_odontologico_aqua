@@ -90,9 +90,13 @@
   background: white;
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
   border-radius: 4px;
-  overflow: hidden;
+  /* sin overflow: hidden, que recortaba el menú de fichas de las últimas filas */
   border: 1px solid #e2e8f0;
 }
+.tabla-pacientes thead tr:first-child th:first-child { border-top-left-radius: 4px; }
+.tabla-pacientes thead tr:first-child th:last-child { border-top-right-radius: 4px; }
+.tabla-pacientes tbody tr:last-child td:first-child { border-bottom-left-radius: 4px; }
+.tabla-pacientes tbody tr:last-child td:last-child { border-bottom-right-radius: 4px; }
 
 .tabla-pacientes th,
 .tabla-pacientes td {
@@ -245,6 +249,99 @@
   cursor: not-allowed;
 }
 
+/* Fichas: botón "Odontograma" + flecha con las demás fichas (mismo estilo que Editar) */
+.fichas {
+  position: relative;
+  display: inline-flex;
+}
+.btn-ficha {
+  padding: 0.28rem 0.65rem;
+  border-radius: 4px 0 0 4px;
+  cursor: pointer;
+  font-size: 0.68rem;
+  font-weight: 700;
+  transition: all 0.18s;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+  background: white;
+  border: 1.5px solid #94a3b8;
+  color: #1e3a5f;
+}
+.btn-ficha-flecha {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.28rem 0.45rem;
+  border-radius: 0 4px 4px 0;
+  border-left: none;
+}
+.btn-ficha:hover,
+.btn-ficha-flecha[aria-expanded="true"] {
+  background: #0f172a;
+  border-color: #0f172a;
+  color: white;
+}
+.fichas-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 20;
+  min-width: 100%;
+  margin: 0;
+  padding: 4px 0;
+  list-style: none;
+  background: white;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
+}
+/* Sin lugar abajo (última fila al fondo de la pantalla): se abre hacia arriba */
+.fichas-menu-arriba {
+  top: auto;
+  bottom: calc(100% + 4px);
+}
+.fichas-menu button {
+  display: block;
+  width: 100%;
+  padding: 0.45rem 0.75rem;
+  border: none;
+  background: none;
+  text-align: left;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: #1e3a5f;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.fichas-menu button:hover,
+.fichas-menu button:focus-visible {
+  background: #f1f5f9;
+}
+
+/* DiagnosticoPronostico.css define un .btn-eliminar global (rojo relleno) que
+   se filtra a esta tabla: acá Eliminar va con el mismo estilo que los demás. */
+.acciones-cell .btn-eliminar {
+  margin: 0;
+  padding: 0.28rem 0.65rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  border: 1.5px solid #fca5a5;
+  background: white;
+  color: #dc2626;
+}
+.acciones-cell .btn-eliminar:hover:not(:disabled) {
+  background: #dc2626;
+  border-color: #dc2626;
+  color: white;
+}
+.acciones-cell .btn-eliminar:disabled {
+  opacity: 1;
+  color: #cbd5e1;
+  border-color: #e2e8f0;
+}
+
 /* ── Message display ─────────────────────── */
 .tabla-container .message-display {
   margin-bottom: 0.75rem;
@@ -374,6 +471,24 @@
     border-top: 1px solid #f1f5f9 !important;
   }
 
+  .tabla-pacientes td.acciones-cell .fichas {
+    grid-column: 1 / -1;
+    display: flex;
+  }
+
+  .tabla-pacientes td.acciones-cell .fichas .btn-ficha:first-child {
+    flex: 1;
+  }
+
+  .tabla-pacientes td.acciones-cell .fichas .btn-ficha-flecha {
+    width: 48px;
+    flex: none;
+  }
+
+  .tabla-pacientes td.acciones-cell .fichas-menu button {
+    min-height: 40px;
+  }
+
   .tabla-pacientes td.acciones-cell button {
     width: 100%;
     display: flex;
@@ -387,4 +502,15 @@
     grid-column: 1 / -1;
     text-align: center;
   }
+}
+
+.fichas-menu-separador {
+  margin-top: 4px;
+  padding: 0.4rem 0.75rem 0.2rem;
+  border-top: 1px solid #e2e8f0;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: #94a3b8;
 }

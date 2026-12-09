@@ -1,11 +1,13 @@
 package com.consultorio.odontologia.service.util;
 
 import com.consultorio.odontologia.dto.CitaDTO;
+import com.consultorio.odontologia.dto.FichaEndodonciaDTO;
 import com.consultorio.odontologia.dto.GastoDTO;
 import com.consultorio.odontologia.dto.HorarioAtencionDTO;
 import com.consultorio.odontologia.dto.PresupuestoDTO;
 import com.consultorio.odontologia.dto.TratamientoPresupuestoDTO;
 import com.consultorio.odontologia.entity.Cita;
+import com.consultorio.odontologia.entity.FichaEndodoncia;
 import com.consultorio.odontologia.entity.Gasto;
 import com.consultorio.odontologia.entity.HorarioAtencion;
 import com.consultorio.odontologia.entity.OrigenCita;
@@ -13,6 +15,9 @@ import com.consultorio.odontologia.entity.Paciente;
 import com.consultorio.odontologia.entity.Presupuesto;
 import com.consultorio.odontologia.entity.TratamientoPresupuesto;
 import org.springframework.stereotype.Component;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import com.consultorio.odontologia.dto.admin.AuditoriaDTO;
 import com.consultorio.odontologia.dto.admin.CitaSupervisionDTO;
@@ -25,6 +30,8 @@ import com.consultorio.odontologia.entity.RegistroPendiente;
 import com.consultorio.odontologia.entity.Usuario;
 
 import java.time.LocalDate;
+import java.util.Arrays;
+import java.util.List;
 import java.time.temporal.Temporal;
 import java.util.stream.Collectors;
 
@@ -187,6 +194,70 @@ public class DTOConverter {
     public static AuditoriaDTO convertirAuditoriaADTO(AuditoriaAdmin auditoria) {
         return new AuditoriaDTO(auditoria.getId(), auditoria.getAdminId(), auditoria.getAdminEmail(),
                 texto(auditoria.getFechaHora()), auditoria.getTipoDato(), auditoria.getRecursoId());
+    }
+
+    public static FichaEndodonciaDTO convertirFichaEndodonciaADTO(FichaEndodoncia ficha) {
+        FichaEndodonciaDTO dto = new FichaEndodonciaDTO();
+        dto.setId(ficha.getId());
+        dto.setPacienteId(ficha.getPaciente().getId());
+        dto.setDiente(ficha.getDiente());
+        dto.setMotivos(lista(ficha.getMotivos()));
+        dto.setMotivoOtro(ficha.getMotivoOtro());
+        dto.setDolorTipo(ficha.getDolorTipo());
+        dto.setDolorZona(ficha.getDolorZona());
+        dto.setDolorProvocado(ficha.getDolorProvocado());
+        dto.setDolorEspontaneo(ficha.getDolorEspontaneo());
+        dto.setSensibilidad(lista(ficha.getSensibilidad()));
+        dto.setTumefaccion(lista(ficha.getTumefaccion()));
+        dto.setExamenClinico(lista(ficha.getExamenClinico()));
+        dto.setExamenClinicoOtro(ficha.getExamenClinicoOtro());
+        dto.setMovilidad(ficha.getMovilidad());
+        dto.setMovilidadGrado(ficha.getMovilidadGrado());
+        dto.setPalpacionBolsa(lista(ficha.getPalpacionBolsa()));
+        dto.setPercusion(lista(ficha.getPercusion()));
+        dto.setTestFrio(ficha.getTestFrio());
+        dto.setTestCalor(ficha.getTestCalor());
+        dto.setTestsPulpares(lista(ficha.getTestsPulpares()));
+        dto.setCamaraPulpar(lista(ficha.getCamaraPulpar()));
+        dto.setRadiograficoItems(itemsRadiograficos(ficha.getRadiograficoItems()));
+        dto.setTejidosPerirradiculares(lista(ficha.getTejidosPerirradiculares()));
+        dto.setTejidosPerirradicularesOtro(ficha.getTejidosPerirradicularesOtro());
+        dto.setFechaCreacion(ficha.getFechaCreacion());
+        dto.setFechaActualizacion(ficha.getFechaActualizacion());
+        dto.setCargadoPor(ficha.getUsuario() == null ? null : ficha.getUsuario().getName());
+        return dto;
+    }
+
+    private static final ObjectMapper JSON = new ObjectMapper();
+
+    public static List<FichaEndodonciaDTO.ItemRadiografico> itemsRadiograficos(String json) {
+        if (json == null || json.isBlank()) {
+            return List.of();
+        }
+        try {
+            return JSON.readValue(json, new TypeReference<List<FichaEndodonciaDTO.ItemRadiografico>>() { });
+        } catch (JsonProcessingException e) {
+            return List.of();
+        }
+    }
+
+    public static String itemsRadiograficosAJson(List<FichaEndodonciaDTO.ItemRadiografico> items) {
+        if (items == null || items.isEmpty()) {
+            return null;
+        }
+        try {
+            return JSON.writeValueAsString(items);
+        } catch (JsonProcessingException e) {
+            throw new IllegalStateException("No se pudo guardar el examen radiográfico", e);
+        }
+    }
+
+    // "A,B" -> [A, B]; vacío o null -> []
+    private static List<String> lista(String csv) {
+        if (csv == null || csv.isBlank()) {
+            return List.of();
+        }
+        return Arrays.stream(csv.split(",")).map(String::trim).filter(v -> !v.isEmpty()).toList();
     }
 
     private static String nombreCompleto(Paciente paciente) {

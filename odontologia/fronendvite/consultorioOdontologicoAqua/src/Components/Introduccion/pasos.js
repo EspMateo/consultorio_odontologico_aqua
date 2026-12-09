@@ -42,10 +42,7 @@ export const PASOS_INICIO = [
 export const PASOS_PACIENTES = [
   { selector: '.search-container', titulo: 'Buscar', texto: 'Buscá un paciente por nombre, apellido o cédula.' },
   { selector: '.tabla-pacientes', titulo: 'Pacientes', texto: 'Todos los pacientes del consultorio, con la fecha y el motivo de la consulta.' },
-  { selector: '.tabla-pacientes .btn-historia', titulo: 'Historia clínica', texto: 'La ficha de cada consulta: antecedentes, exámenes, plan de tratamiento, diagnóstico y anexos.' },
-  { selector: '.tabla-pacientes .btn-odontograma', titulo: 'Odontograma', texto: 'El estado de cada diente del paciente.' },
-  { selector: '.tabla-pacientes .btn-periodoncia', titulo: 'Periodoncia', texto: 'Fichas de índice de placa y de sarro.' },
-  { selector: '.tabla-pacientes .btn-presupuesto', titulo: 'Presupuesto', texto: 'Tratamientos, precios y pagos del paciente.' },
+  { selector: '.tabla-pacientes .fichas', titulo: 'Fichas', texto: 'El botón abre la historia clínica (consultas, exámenes, diagnóstico y anexos). La flecha despliega odontograma, presupuesto y los tratamientos activos del paciente (los que se cargan en el plan de tratamiento).' },
   { selector: '.tabla-pacientes .btn-editar', titulo: 'Editar', texto: 'Cambiar los datos personales y de contacto.' },
   { selector: '.tabla-pacientes .btn-eliminar', titulo: 'Eliminar', texto: 'Borra al paciente. Pide confirmación y no se puede deshacer.' },
   { selector: '.tabla-pacientes .btn-pdf', titulo: 'Expediente', texto: 'Descarga un PDF con la información del paciente.' },
@@ -202,4 +199,19 @@ export const PASOS_ADMIN_SUPERVISION = [
     titulo: 'Detalle',
     texto: 'Hacé clic en una fila para ver el detalle. Abrir un paciente o una historia clínica queda registrado en Auditoría.',
   },
+];
+
+export const PASOS_ENDODONCIA = [
+  { selector: '.endo-fichas', titulo: 'Fichas', texto: 'Las fichas guardadas del paciente, una por diente. Tocá una para verla o modificarla, o "Nueva ficha" para empezar otra.' },
+  { selector: '.endo-seccion-diente', titulo: 'Diente', texto: 'El diente a tratar, con numeración FDI (permanentes y temporales).' },
+  { selector: '.endo-seccion-motivo', titulo: 'Motivo de consulta', texto: 'Se pueden marcar varios. Si marcás Dolor aparecen sus características; con Otros podés escribir el motivo.' },
+  { selector: '.endo-seccion-dolor', titulo: 'Dolor', texto: 'Si es localizado o difuso, la zona, y cómo se comporta cuando es provocado o espontáneo.' },
+  { selector: '.endo-seccion-sensibilidad', titulo: 'Sensibilidad', texto: 'Al frío, al calor o a la masticación.' },
+  { selector: '.endo-seccion-tumefaccion', titulo: 'Tumefacción', texto: 'Facial, intraoral o fístula. "No presenta" desmarca las demás.' },
+  { selector: '.endo-seccion-clinico', titulo: 'Examen clínico', texto: 'Se pueden marcar varios hallazgos. "Aspecto normal" desmarca los demás; con Otro podés escribirlo.' },
+  { selector: '.endo-seccion-perirradicular', titulo: 'Examen perirradicular y periodontal', texto: 'Movilidad (si hay, elegí el grado del 1 al 3), palpación y bolsa, y percusión vertical u horizontal.' },
+  { selector: '.endo-seccion-pulpar', titulo: 'Sensibilidad pulpar', texto: 'Respuesta al frío y al calor (cesa, persiste o alivia) y los demás tests que se hicieron.' },
+  { selector: '.endo-seccion-radiografico', titulo: 'Examen radiográfico', texto: 'Cómo se ve la cámara pulpar en la radiografía, y el nombre de cada conducto con su descripción. "Agregar fila" suma más si hacen falta; las filas vacías no se guardan.' },
+  { selector: '.endo-seccion-tejidos', titulo: 'Tejidos perirradiculares', texto: 'Normal, ensanche de ligamento u otros (con texto).' },
+  { selector: '.endo-acciones', titulo: 'Guardar', texto: 'Guarda la ficha. Eliminar aparece cuando estás viendo una ficha guardada.' },
 ];

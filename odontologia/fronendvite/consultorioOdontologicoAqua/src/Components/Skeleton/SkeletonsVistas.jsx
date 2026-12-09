@@ -148,10 +148,7 @@ export function SkeletonInicio() {
 
 /* ── Pacientes: buscador + tabla ── */
 const COLUMNAS_PACIENTES = ['Nombre', 'Apellido', 'Cédula', 'Fecha', 'Consulta'];
-const ACCIONES_PACIENTE = [
-  ['btn-historia', 'Historia Clínica'], ['btn-odontograma', 'Odontograma'], ['btn-periodoncia', 'Periodoncia'],
-  ['btn-presupuesto', 'Presupuesto'], ['btn-editar', 'Editar'], ['btn-eliminar', 'Eliminar'], ['btn-pdf', 'Expediente'],
-];
+const ACCIONES_PACIENTE = [['btn-editar', 'Editar'], ['btn-pdf', 'Expediente'], ['btn-eliminar', 'Eliminar']];
 
 export function SkeletonPacientes() {
   return (
@@ -177,6 +174,10 @@ export function SkeletonPacientes() {
                 </td>
               ))}
               <td className="acciones-cell">
+                <span className="fichas">
+                  <Boton className="btn-ficha">Historia clínica</Boton>
+                  <Boton className="btn-ficha btn-ficha-flecha"><svg width="10" height="6" /></Boton>
+                </span>
                 {ACCIONES_PACIENTE.map(([clase, texto]) => <Boton key={clase} className={clase}>{texto}</Boton>)}
               </td>
             </tr>

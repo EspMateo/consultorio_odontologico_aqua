@@ -1,0 +1,424 @@
+/* Ficha de endodoncia: mismo estilo que Presupuesto/Periodoncia */
+.endo-container {
+  max-width: 1800px;
+  margin: 0 auto;
+  padding: 1.25rem 1.5rem;
+  background: #f1f5f9;
+  min-height: 100%;
+  box-sizing: border-box;
+}
+
+.endo-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 1rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 2px solid #e0f2fe;
+}
+
+.endo-header h1 {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.endo-cuerpo {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 1rem;
+  align-items: start;
+}
+
+/* ── Fichas guardadas ── */
+.endo-fichas {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+  padding: 0.75rem;
+}
+
+.endo-fichas ul {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.endo-btn-nueva {
+  width: 100%;
+  padding: 0.55rem;
+  border: 1.5px solid #0891b2;
+  border-radius: 4px;
+  background: white;
+  color: #0e7490;
+  font-weight: 700;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  cursor: pointer;
+}
+
+.endo-btn-nueva:hover {
+  background: #ecfeff;
+}
+
+.endo-ficha-item {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  color: #1e293b;
+  font-size: 0.85rem;
+}
+
+.endo-ficha-item span {
+  color: #64748b;
+  font-size: 0.78rem;
+}
+
+.endo-ficha-item:hover {
+  background: #f1f5f9;
+}
+
+.endo-ficha-item.activa {
+  background: #ecfeff;
+  border-color: #a5f3fc;
+}
+
+.endo-vacio {
+  margin: 0.75rem 0 0;
+  color: #64748b;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+/* ── Formulario ── */
+.endo-form {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+  padding: 1.25rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.endo-error {
+  padding: 0.6rem 0.8rem;
+  border: 1px solid #fecaca;
+  border-radius: 4px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 0.9rem;
+}
+
+.endo-seccion {
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  padding: 0.9rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.endo-seccion h3,
+.endo-seccion > label {
+  margin: 0;
+  color: #0891b2;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.endo-seccion-dolor {
+  background: #f8fafc;
+}
+
+.endo-fila {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.endo-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.endo-etiqueta {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #475569;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.endo-select,
+.endo-input {
+  padding: 0.55rem 0.7rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  font-size: 0.9rem;
+  color: #0f172a;
+  background: white;
+  box-sizing: border-box;
+}
+
+.endo-select {
+  max-width: 260px;
+}
+
+.endo-select:focus,
+.endo-input:focus {
+  outline: none;
+  border-color: #0891b2;
+  box-shadow: 0 0 0 3px rgba(8, 145, 178, 0.15);
+}
+
+/* Opciones clickeables */
+.endo-opciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.endo-opcion {
+  padding: 6px 14px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 999px;
+  background: white;
+  color: #334155;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.endo-opcion:hover {
+  border-color: #0891b2;
+  color: #0e7490;
+}
+
+.endo-opcion.seleccionada {
+  background: #0891b2;
+  border-color: #0891b2;
+  color: white;
+}
+
+.endo-opcion:focus-visible {
+  outline: 2px solid #0891b2;
+  outline-offset: 2px;
+}
+
+/* ── Botones ── */
+.endo-acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  padding-top: 1rem;
+  border-top: 1px solid #e5e7eb;
+}
+
+.endo-btn-guardar,
+.endo-btn-secundario,
+.endo-btn-eliminar,
+.endo-btn-confirmar {
+  padding: 0.6rem 1.2rem;
+  border-radius: 4px;
+  font-weight: 700;
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  cursor: pointer;
+}
+
+.endo-btn-guardar {
+  background: #0891b2;
+  border: 1.5px solid #0891b2;
+  color: white;
+}
+
+.endo-btn-guardar:hover:not(:disabled) {
+  background: #0e7490;
+}
+
+.endo-btn-secundario {
+  background: white;
+  border: 1.5px solid #94a3b8;
+  color: #1e3a5f;
+}
+
+.endo-btn-eliminar {
+  background: white;
+  border: 1.5px solid #fca5a5;
+  color: #dc2626;
+}
+
+.endo-btn-eliminar:hover:not(:disabled),
+.endo-btn-confirmar {
+  background: #dc2626;
+  border: 1.5px solid #dc2626;
+  color: white;
+}
+
+.endo-acciones button:disabled,
+.endo-modal-botones button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ── Confirmación de borrado ── */
+.endo-modal-fondo {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(15, 23, 42, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.endo-modal {
+  background: white;
+  border-radius: 4px;
+  padding: 24px;
+  width: min(420px, 100%);
+  text-align: center;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+}
+
+.endo-modal h4 {
+  margin: 0 0 8px;
+  font-size: 1.15rem;
+  color: #0f172a;
+}
+
+.endo-modal p {
+  margin: 0 0 6px;
+  color: #334155;
+}
+
+.endo-modal-aviso {
+  font-size: 0.85rem;
+  color: #b91c1c !important;
+}
+
+.endo-modal-botones {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+/* ── Móvil ── */
+@media (max-width: 768px) {
+  .endo-container {
+    padding: 0.75rem;
+  }
+
+  .endo-cuerpo,
+  .endo-fila {
+    grid-template-columns: 1fr;
+  }
+
+  .endo-form {
+    padding: 1rem;
+  }
+
+  .endo-select {
+    max-width: none;
+  }
+
+  .endo-acciones {
+    flex-wrap: wrap;
+  }
+
+  .endo-acciones button {
+    flex: 1;
+    min-height: 44px;
+  }
+
+  .endo-opcion {
+    min-height: 40px;
+  }
+}
+
+.endo-fila-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+@media (max-width: 1000px) {
+  .endo-fila-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Examen radiográfico: filas de ítem + descripción */
+.endo-filas-radio {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.endo-fila-radio {
+  display: grid;
+  grid-template-columns: minmax(140px, 1fr) 2fr 70px;
+  gap: 6px;
+  align-items: center;
+}
+
+.endo-btn-agregar,
+.endo-btn-quitar {
+  border-radius: 4px;
+  font-weight: 700;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  cursor: pointer;
+  background: white;
+}
+
+.endo-btn-agregar {
+  align-self: flex-start;
+  padding: 0.45rem 0.9rem;
+  border: 1.5px dashed #0891b2;
+  color: #0e7490;
+}
+
+.endo-btn-agregar:hover {
+  background: #ecfeff;
+}
+
+.endo-btn-quitar {
+  padding: 0.45rem 0.4rem;
+  border: 1.5px solid #fca5a5;
+  color: #dc2626;
+}
+
+.endo-btn-quitar:hover {
+  background: #dc2626;
+  color: white;
+}
+
+@media (max-width: 768px) {
+  .endo-fila-radio {
+    grid-template-columns: 1fr;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #f1f5f9;
+  }
+}

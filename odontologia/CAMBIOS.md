@@ -4,6 +4,32 @@ Qué se subió en cada entrega. Lo más nuevo arriba.
 
 ---
 
+## 2026-12-09 — ficha de endodoncia, plan de tratamiento y tabla de pacientes
+
+### Endodoncia (nuevo)
+- Pantalla `/dashboard/pacientes/endodoncia/:id`: una ficha por diente (numeración FDI, permanentes y temporales) con motivo de consulta (dolor, caries, traumatismo, estética, otros), descripción del dolor (localizado/difuso, zona, provocado, espontáneo), sensibilidad (frío, calor, masticación), tumefacción (facial, intraoral, fístula, no presenta), examen clínico (aspecto normal, caries, fracturado, cambio de color, restaurado, comunicación bucocameral, sangrado, otro), examen perirradicular y periodontal (movilidad con grado 1 a 3, palpación, bolsa, percusión vertical u horizontal), test de sensibilidad pulpar (frío y calor: cesa, persiste o alivia; tests de fresado, mordida, eléctrico y anestesia) examen radiográfico (cámara pulpar: normal, amplia, atrésica, calcificada, cálculos, obturada; más 4 filas de nombre de conducto con su descripción, ampliables con "Agregar fila") y tejidos perirradiculares (normal, ensanche de ligamento, otros). Lista de fichas guardadas para verlas, modificarlas o eliminarlas.
+- Se abre desde la tabla de pacientes cuando el paciente tiene un tratamiento activo "Endodoncia".
+- API nueva `/api/endodoncia` (listar por paciente, crear, modificar, eliminar).
+- **Base de datos:** tabla nueva `fichas_endodoncia`. En producción aplicar `migraciones/2026-12-09_fichas_endodoncia.sql` antes de deployar el backend.
+
+### Plan de tratamiento
+- El formulario está directo en la pantalla, sin el botón "Crear nuevo tratamiento". Los tratamientos se eligen tocando opciones (endodoncia, ortodoncia, periodoncia, prótesis, urgencia, implante; "Otro" deja escribir el nombre) y se pueden marcar varios: se crea uno por cada uno, con la misma descripción y datos.
+- Editar un tratamiento usa las mismas opciones.
+- Corregido: con más de un tratamiento activo, "Editar" abría los datos de otro.
+
+### Tabla de pacientes
+- Las acciones quedan: Historia clínica (con una flecha que despliega Odontograma, Presupuesto y los tratamientos activos del paciente), Editar, Expediente y Eliminar, todos con el mismo estilo.
+- Periodoncia y Endodoncia aparecen en la flecha solo si el paciente tiene ese tratamiento activo; los demás tratamientos abren el plan de tratamiento.
+- El menú ya no queda cortado en las últimas filas.
+
+### Anexos
+- "Ver" abre el anexo en un visor dentro de la misma página, no en otra pestaña. Imágenes (JPG, PNG, GIF, WEBP, BMP), PDF y TXT se ven ahí; con las flechas (o las teclas izquierda/derecha) se pasa al siguiente anexo, Escape cierra. Los tipos que el navegador no muestra (Word, DICOM, TIFF, HEIC) ofrecen Descargar.
+
+### Odontograma
+- Sin el logo de la librería al lado del título.
+
+---
+
 ## 2026-12-09 — carga con skeleton, introducción en cada pantalla y menos texto
 
 ### Carga con skeleton

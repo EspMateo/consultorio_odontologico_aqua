@@ -26,6 +26,19 @@ const icono = (tipo) => {
   return 'TXT';
 };
 
+// Cómo se muestra cada tipo dentro del visor; null = el navegador no lo puede mostrar
+const IMAGENES_VISIBLES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/bmp'];
+const tipoVista = (tipo) => {
+  if (IMAGENES_VISIBLES.includes(tipo)) return 'imagen';
+  if (tipo === 'application/pdf' || tipo === 'text/plain') return 'documento';
+  return null;
+};
+
+const bajarBlob = async (anexo) => {
+  const res = await axios.get(buildApiUrl(`anexos/${anexo.id}/archivo`), { responseType: 'blob' });
+  return URL.createObjectURL(new Blob([res.data], { type: anexo.tipoContenido }));
+};
+
 const mensajeDeError = (err, porDefecto) => {
   const data = err.response?.data;
   if (typeof data === 'string' && data) return data;
@@ -48,6 +61,8 @@ export default function AnexosHistoria({ paciente }) {
   // Anexo que se está por borrar (abre el modal de confirmación)
   const [aBorrar, setABorrar] = useState(null);
   const [borrando, setBorrando] = useState(false);
+  // Anexo abierto en el visor: { anexo, url, error }
+  const [visor, setVisor] = useState(null);
   const inputRef = useRef(null);
 
   const cargar = useCallback(async () => {
@@ -101,24 +116,52 @@ export default function AnexosHistoria({ paciente }) {
     cargar();
   };
 
-  const bajarBlob = async (anexo) => {
-    const res = await axios.get(buildApiUrl(`anexos/${anexo.id}/archivo`), { responseType: 'blob' });
-    return URL.createObjectURL(new Blob([res.data], { type: anexo.tipoContenido }));
+  // Abre el visor dentro de la página (modal), no en otra pestaña
+  const ver = (anexo) => setVisor({ anexo, url: null, error: '' });
+
+  // Baja el archivo del anexo abierto en el visor y libera el anterior
+  const anexoVisor = visor?.anexo;
+  useEffect(() => {
+    if (!anexoVisor) return undefined;
+    let cancelado = false;
+    let url = null;
+    if (tipoVista(anexoVisor.tipoContenido)) {
+      bajarBlob(anexoVisor)
+        .then((u) => {
+          url = u;
+          if (cancelado) URL.revokeObjectURL(u);
+          else setVisor((v) => (v?.anexo === anexoVisor ? { ...v, url: u } : v));
+        })
+        .catch((err) => {
+          if (!cancelado) {
+            setVisor((v) => (v?.anexo === anexoVisor
+              ? { ...v, error: mensajeDeError(err, 'No se pudo abrir el archivo.') } : v));
+          }
+        });
+    }
+    return () => {
+      cancelado = true;
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [anexoVisor]);
+
+  const indiceVisor = anexoVisor ? anexos.findIndex((a) => a.id === anexoVisor.id) : -1;
+  const moverVisor = (paso) => {
+    if (indiceVisor < 0 || anexos.length < 2) return;
+    ver(anexos[(indiceVisor + paso + anexos.length) % anexos.length]);
   };
 
-  // Abre en otra pestaña (PDF e imágenes se ven en el navegador)
-  const ver = async (anexo) => {
-    const ventana = window.open('', '_blank');
-    try {
-      const url = await bajarBlob(anexo);
-      if (ventana) ventana.location.href = url;
-      else window.location.href = url;
-      setTimeout(() => URL.revokeObjectURL(url), 60000);
-    } catch (err) {
-      ventana?.close();
-      setError(mensajeDeError(err, 'No se pudo abrir el archivo.'));
-    }
-  };
+  // Teclado del visor: Escape cierra, flechas pasan de anexo
+  useEffect(() => {
+    if (!anexoVisor) return undefined;
+    const alTeclear = (e) => {
+      if (e.key === 'Escape') setVisor(null);
+      else if (e.key === 'ArrowRight') moverVisor(1);
+      else if (e.key === 'ArrowLeft') moverVisor(-1);
+    };
+    window.addEventListener('keydown', alTeclear);
+    return () => window.removeEventListener('keydown', alTeclear);
+  });
 
   const descargar = async (anexo) => {
     try {
@@ -251,6 +294,75 @@ export default function AnexosHistoria({ paciente }) {
             </li>
           ))}
         </ul>
+      )}
+
+      {visor && (
+        <div className="anexos-visor-fondo" onClick={() => setVisor(null)}>
+          <div
+            className="anexos-visor"
+            role="dialog"
+            aria-modal="true"
+            aria-label={visor.anexo.nombreArchivo}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="anexos-visor-barra">
+              <div className="anexos-visor-titulo">
+                <strong>{visor.anexo.nombreArchivo}</strong>
+                {visor.anexo.descripcion && <span>{visor.anexo.descripcion}</span>}
+              </div>
+              {anexos.length > 1 && (
+                <span className="anexos-visor-contador">{indiceVisor + 1} / {anexos.length}</span>
+              )}
+              <button type="button" className="anexos-btn" onClick={() => descargar(visor.anexo)}>
+                Descargar
+              </button>
+              <button type="button" className="anexos-btn" onClick={() => setVisor(null)} autoFocus>
+                Cerrar
+              </button>
+            </div>
+
+            <div className="anexos-visor-contenido">
+              {anexos.length > 1 && (
+                <button
+                  type="button"
+                  className="anexos-visor-flecha anexos-visor-anterior"
+                  onClick={() => moverVisor(-1)}
+                  aria-label="Anterior"
+                >
+                  ‹
+                </button>
+              )}
+
+              {!tipoVista(visor.anexo.tipoContenido) ? (
+                <div className="anexos-visor-aviso">
+                  <p>Este tipo de archivo no se puede ver en el navegador.</p>
+                  <button type="button" className="anexos-btn-subir" onClick={() => descargar(visor.anexo)}>
+                    Descargar
+                  </button>
+                </div>
+              ) : visor.error ? (
+                <div className="anexos-visor-aviso"><p>{visor.error}</p></div>
+              ) : !visor.url ? (
+                <div className="anexos-visor-aviso"><p>Cargando...</p></div>
+              ) : tipoVista(visor.anexo.tipoContenido) === 'imagen' ? (
+                <img src={visor.url} alt={visor.anexo.descripcion || visor.anexo.nombreArchivo} />
+              ) : (
+                <iframe src={visor.url} title={visor.anexo.nombreArchivo} />
+              )}
+
+              {anexos.length > 1 && (
+                <button
+                  type="button"
+                  className="anexos-visor-flecha anexos-visor-siguiente"
+                  onClick={() => moverVisor(1)}
+                  aria-label="Siguiente"
+                >
+                  ›
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
       )}
 
       {aBorrar && (

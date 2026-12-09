@@ -34,6 +34,7 @@ npm run lint             # ESLint
 - `HistoriaClinica` → clinical history form
 - `Odontograma` → tooth-by-tooth chart
 - `Periodontograma` / `Periodoncia` → periodontal data
+- `FichaEndodoncia` → endodontic record per tooth (FDI number); multi-choice fields stored as comma-separated codes validated in `FichaEndodonciaService`
 - `Diagnostico` → diagnoses
 - `Tratamiento` → treatments
 - `Presupuesto` → budget (links `Tratamiento` via `TratamientoPresupuesto` join entity)

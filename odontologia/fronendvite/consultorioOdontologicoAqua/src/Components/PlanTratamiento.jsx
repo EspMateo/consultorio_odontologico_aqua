@@ -3,8 +3,113 @@ import axios from 'axios';
 import { buildApiUrl } from '../config';
 import './styles/PlanTratamiento.css';
 
+// Tipos de tratamiento clickeables; "Otro" habilita escribir el nombre
+const TIPOS_TRATAMIENTO = ['Endodoncia', 'Ortodoncia', 'Periodoncia', 'Prótesis', 'Urgencia', 'Implante'];
+
+const TipoTratamiento = ({ valor, onCambiar }) => {
+  // Si el tratamiento guardado no es de la lista, es "Otro" con su nombre escrito
+  const [otro, setOtro] = useState(Boolean(valor) && !TIPOS_TRATAMIENTO.includes(valor));
+
+  return (
+    <div className="tipo-tratamiento">
+      <div className="tipo-tratamiento-opciones" role="radiogroup" aria-label="Tipo de tratamiento">
+        {TIPOS_TRATAMIENTO.map((tipo) => (
+          <button
+            key={tipo}
+            type="button"
+            role="radio"
+            aria-checked={!otro && valor === tipo}
+            className={`tipo-tratamiento-opcion${!otro && valor === tipo ? ' seleccionada' : ''}`}
+            onClick={() => { setOtro(false); onCambiar(tipo); }}
+          >
+            {tipo}
+          </button>
+        ))}
+        <button
+          type="button"
+          role="radio"
+          aria-checked={otro}
+          className={`tipo-tratamiento-opcion${otro ? ' seleccionada' : ''}`}
+          onClick={() => { if (!otro) { setOtro(true); onCambiar(''); } }}
+        >
+          Otro
+        </button>
+      </div>
+      {otro && (
+        <input
+          type="text"
+          value={valor}
+          onChange={(e) => onCambiar(e.target.value)}
+          placeholder="Nombre del tratamiento"
+          className="form-input"
+          maxLength={100}
+          autoFocus
+        />
+      )}
+    </div>
+  );
+};
+
+// Selección de varios tipos a la vez para el plan; "Otro" habilita escribir un nombre
+const TiposTratamientoMultiples = ({ tipos, otro, otroNombre, onCambiar }) => {
+  const alternarTipo = (tipo) => {
+    onCambiar((prev) => ({
+      tipos: prev.tipos.includes(tipo) ? prev.tipos.filter((t) => t !== tipo) : [...prev.tipos, tipo]
+    }));
+  };
+
+  return (
+    <div className="tipo-tratamiento">
+      <div className="tipo-tratamiento-opciones" role="group" aria-label="Tratamientos">
+        {TIPOS_TRATAMIENTO.map((tipo) => (
+          <button
+            key={tipo}
+            type="button"
+            aria-pressed={tipos.includes(tipo)}
+            className={`tipo-tratamiento-opcion${tipos.includes(tipo) ? ' seleccionada' : ''}`}
+            onClick={() => alternarTipo(tipo)}
+          >
+            {tipo}
+          </button>
+        ))}
+        <button
+          type="button"
+          aria-pressed={otro}
+          className={`tipo-tratamiento-opcion${otro ? ' seleccionada' : ''}`}
+          onClick={() => onCambiar({ otro: !otro })}
+        >
+          Otro
+        </button>
+      </div>
+      {otro && (
+        <input
+          type="text"
+          value={otroNombre}
+          onChange={(e) => onCambiar({ otroNombre: e.target.value })}
+          placeholder="Nombre del tratamiento"
+          className="form-input"
+          maxLength={100}
+          autoFocus
+        />
+      )}
+    </div>
+  );
+};
+
+const PLAN_VACIO = {
+  tipos: [],
+  otro: false,
+  otroNombre: '',
+  descripcion: '',
+  duracion: '',
+  seguimiento: '',
+  fechaInicio: '',
+  fechaFin: ''
+};
+
 const PlanTratamiento = ({ paciente, onClose }) => {
-  const [showNuevoTratamiento, setShowNuevoTratamiento] = useState(false);
+  // Formulario del plan (siempre visible): varios tratamientos con datos en común
+  const [plan, setPlan] = useState(PLAN_VACIO);
   const [showEditarTratamiento, setShowEditarTratamiento] = useState(false);
   const [showDetallesTratamiento, setShowDetallesTratamiento] = useState(false);
   const [tratamientoSeleccionado, setTratamientoSeleccionado] = useState(null);
@@ -83,27 +188,16 @@ const PlanTratamiento = ({ paciente, onClose }) => {
     }
   };
 
-  const handleNuevoTratamiento = () => {
-    setShowNuevoTratamiento(true);
-    setNuevoTratamiento({
-      nombre: '',
-      descripcion: '',
-      fechaInicio: '',
-      fechaFin: '',
-      seguimiento: '',
-      duracion: ''
-    });
-  };
-
-  const handleEditarTratamiento = () => {
-    if (tratamientoActual) {
+  const handleEditarTratamiento = (tratamiento) => {
+    if (tratamiento) {
+      setTratamientoActual(tratamiento);
       setNuevoTratamiento({
-        nombre: tratamientoActual.nombre || '',
-        descripcion: tratamientoActual.descripcion || '',
-        fechaInicio: tratamientoActual.fechaInicio || '',
-        fechaFin: tratamientoActual.fechaFin || '',
-        seguimiento: tratamientoActual.seguimiento || '',
-        duracion: tratamientoActual.duracion || ''
+        nombre: tratamiento.nombre || '',
+        descripcion: tratamiento.descripcion || '',
+        fechaInicio: tratamiento.fechaInicio || '',
+        fechaFin: tratamiento.fechaFin || '',
+        seguimiento: tratamiento.seguimiento || '',
+        duracion: tratamiento.duracion || ''
       });
       setShowEditarTratamiento(true);
     }
@@ -116,33 +210,54 @@ const PlanTratamiento = ({ paciente, onClose }) => {
     }));
   };
 
-  const handleGuardarTratamiento = async () => {
-    if (!nuevoTratamiento.nombre || !nuevoTratamiento.descripcion) {
-      showMessage('Por favor complete los campos obligatorios', 'error');
+  // Acepta un objeto o una función del estado anterior
+  const cambiarPlan = (cambios) => setPlan((prev) => ({
+    ...prev,
+    ...(typeof cambios === 'function' ? cambios(prev) : cambios)
+  }));
+
+  // Crea un tratamiento por cada tipo elegido, todos con la misma descripción y datos
+  const handleGuardarPlan = async () => {
+    const nombres = [...plan.tipos];
+    if (plan.otro && plan.otroNombre.trim()) nombres.push(plan.otroNombre.trim());
+    if (!nombres.length) {
+      showMessage('Elegí al menos un tratamiento', 'error');
+      return;
+    }
+    if (plan.otro && !plan.otroNombre.trim()) {
+      showMessage('Escribí el nombre del tratamiento en "Otro"', 'error');
+      return;
+    }
+    if (!plan.descripcion.trim()) {
+      showMessage('Completá la descripción', 'error');
       return;
     }
 
-    try {
-      setLoading(true);
-      const tratamientoData = {
-        ...nuevoTratamiento,
-        pacienteId: paciente.id,
-        activo: true
-      };
-
-      const response = await axios.post(buildApiUrl('tratamientos'), tratamientoData);
-      
+    setLoading(true);
+    const fallidos = [];
+    for (const nombre of nombres) {
+      try {
+        await axios.post(buildApiUrl('tratamientos'), {
+          nombre,
+          descripcion: plan.descripcion.trim(),
+          duracion: plan.duracion,
+          seguimiento: plan.seguimiento,
+          fechaInicio: plan.fechaInicio,
+          fechaFin: plan.fechaFin,
+          pacienteId: paciente.id,
+          activo: true
+        });
+      } catch (error) {
+        fallidos.push(`${nombre}: ${error.response?.data?.error || 'no se pudo guardar'}`);
+      }
+    }
+    await cargarTratamientos();
+    setLoading(false);
+    if (fallidos.length) {
+      showMessage(fallidos.join(' · '), 'error', 0);
+    } else {
       setMessage(null);
-      setShowNuevoTratamiento(false);
-      
-      // Recargar tratamientos
-      await cargarTratamientos();
-      
-    } catch (error) {
-      const errorMsg = error.response?.data?.error || error.message || 'Error al crear tratamiento';
-      showMessage(errorMsg, 'error');
-    } finally {
-      setLoading(false);
+      setPlan(PLAN_VACIO);
     }
   };
 
@@ -197,7 +312,6 @@ const PlanTratamiento = ({ paciente, onClose }) => {
   };
 
   const handleCancelar = () => {
-    setShowNuevoTratamiento(false);
     setShowEditarTratamiento(false);
     setShowDetallesTratamiento(false);
     setTratamientoSeleccionado(null);
@@ -239,15 +353,81 @@ const PlanTratamiento = ({ paciente, onClose }) => {
             </div>
           )}
 
-          {/* Botón para crear nuevo tratamiento */}
-          <div className="nuevo-tratamiento-section">
-            <button 
-              className="btn-nuevo-tratamiento"
-              onClick={handleNuevoTratamiento}
-              disabled={loading}
-            >
-              + Crear Nuevo Tratamiento
-            </button>
+          {/* Nuevo plan: se eligen uno o varios tratamientos directamente */}
+          <div className="plan-nuevo-section">
+            <h3>Nuevo tratamiento</h3>
+            <div className="form-section">
+              <div className="form-group">
+                <label>Tratamientos *</label>
+                <TiposTratamientoMultiples
+                  tipos={plan.tipos}
+                  otro={plan.otro}
+                  otroNombre={plan.otroNombre}
+                  onCambiar={cambiarPlan}
+                />
+              </div>
+
+              <div className="form-group">
+                <label>Descripción *</label>
+                <textarea
+                  value={plan.descripcion}
+                  onChange={(e) => cambiarPlan({ descripcion: e.target.value })}
+                  placeholder="Describa el tratamiento a realizar"
+                  rows="3"
+                  className="form-textarea"
+                />
+              </div>
+
+              <div className="form-row">
+                <div className="form-group">
+                  <label>Duración</label>
+                  <input
+                    type="text"
+                    value={plan.duracion}
+                    onChange={(e) => cambiarPlan({ duracion: e.target.value })}
+                    placeholder="Ej: 6 meses, 1 año, etc."
+                    className="form-input"
+                  />
+                </div>
+                <div className="form-group">
+                  <label>Seguimiento</label>
+                  <input
+                    type="text"
+                    value={plan.seguimiento}
+                    onChange={(e) => cambiarPlan({ seguimiento: e.target.value })}
+                    placeholder="Ej: Mensual, Semanal, etc."
+                    className="form-input"
+                  />
+                </div>
+              </div>
+
+              <div className="form-row">
+                <div className="form-group">
+                  <label>Fecha de Inicio</label>
+                  <input
+                    type="date"
+                    value={plan.fechaInicio}
+                    onChange={(e) => cambiarPlan({ fechaInicio: e.target.value })}
+                    className="form-input"
+                  />
+                </div>
+                <div className="form-group">
+                  <label>Fecha de Fin</label>
+                  <input
+                    type="date"
+                    value={plan.fechaFin}
+                    onChange={(e) => cambiarPlan({ fechaFin: e.target.value })}
+                    className="form-input"
+                  />
+                </div>
+              </div>
+
+              <div className="form-actions">
+                <button className="btn-guardar" onClick={handleGuardarPlan} disabled={loading}>
+                  {loading ? 'Guardando...' : 'Guardar'}
+                </button>
+              </div>
+            </div>
           </div>
 
           {/* Panel de Tratamientos Activos */}
@@ -265,10 +445,7 @@ const PlanTratamiento = ({ paciente, onClose }) => {
                         </span>
                         <button 
                           className="btn-editar-tratamiento"
-                          onClick={() => {
-                            setTratamientoActual(tratamiento);
-                            handleEditarTratamiento();
-                          }}
+                          onClick={() => handleEditarTratamiento(tratamiento)}
                           disabled={loading}
                         >
                           Editar
@@ -333,105 +510,6 @@ const PlanTratamiento = ({ paciente, onClose }) => {
             </div>
           )}
 
-          {/* Modal para nuevo tratamiento */}
-          {showNuevoTratamiento && (
-            <div className="nuevo-tratamiento-modal">
-              <div className="nuevo-tratamiento-content">
-                <div className="nuevo-tratamiento-header">
-                  <h3>Crear Nuevo Tratamiento</h3>
-                  <button className="btn-cerrar" onClick={handleCancelar}>
-                    ×
-                  </button>
-                </div>
-
-                <div className="form-section">
-                  <div className="form-group">
-                    <label>Nombre del Tratamiento *</label>
-                    <input
-                      type="text"
-                      value={nuevoTratamiento.nombre}
-                      onChange={(e) => handleInputChange('nombre', e.target.value)}
-                      placeholder="Ej: Ortodoncia, Endodoncia, etc."
-                      className="form-input"
-                    />
-                  </div>
-
-                  <div className="form-group">
-                    <label>Descripción *</label>
-                    <textarea
-                      value={nuevoTratamiento.descripcion}
-                      onChange={(e) => handleInputChange('descripcion', e.target.value)}
-                      placeholder="Describa el tratamiento a realizar"
-                      rows="4"
-                      className="form-textarea"
-                    />
-                  </div>
-
-                  <div className="form-row">
-                    <div className="form-group">
-                      <label>Duración</label>
-                      <input
-                        type="text"
-                        value={nuevoTratamiento.duracion}
-                        onChange={(e) => handleInputChange('duracion', e.target.value)}
-                        placeholder="Ej: 6 meses, 1 año, etc."
-                        className="form-input"
-                      />
-                    </div>
-                    <div className="form-group">
-                      <label>Seguimiento</label>
-                      <input
-                        type="text"
-                        value={nuevoTratamiento.seguimiento}
-                        onChange={(e) => handleInputChange('seguimiento', e.target.value)}
-                        placeholder="Ej: Mensual, Semanal, etc."
-                        className="form-input"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="form-row">
-                    <div className="form-group">
-                      <label>Fecha de Inicio</label>
-                      <input
-                        type="date"
-                        value={nuevoTratamiento.fechaInicio}
-                        onChange={(e) => handleInputChange('fechaInicio', e.target.value)}
-                        className="form-input"
-                      />
-                    </div>
-                    <div className="form-group">
-                      <label>Fecha de Fin</label>
-                      <input
-                        type="date"
-                        value={nuevoTratamiento.fechaFin}
-                        onChange={(e) => handleInputChange('fechaFin', e.target.value)}
-                        className="form-input"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="form-actions">
-                    <button 
-                      className="btn-guardar"
-                      onClick={handleGuardarTratamiento}
-                      disabled={loading}
-                    >
-                      {loading ? 'Guardando...' : 'Guardar Tratamiento'}
-                    </button>
-                    <button 
-                      className="btn-cancelar"
-                      onClick={handleCancelar}
-                      disabled={loading}
-                    >
-                      Cancelar
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
           {/* Modal para editar tratamiento */}
           {showEditarTratamiento && (
             <div className="nuevo-tratamiento-modal">
@@ -445,13 +523,10 @@ const PlanTratamiento = ({ paciente, onClose }) => {
 
                 <div className="form-section">
                   <div className="form-group">
-                    <label>Nombre del Tratamiento *</label>
-                    <input
-                      type="text"
-                      value={nuevoTratamiento.nombre}
-                      onChange={(e) => handleInputChange('nombre', e.target.value)}
-                      placeholder="Ej: Ortodoncia, Endodoncia, etc."
-                      className="form-input"
+                    <label>Tipo de tratamiento *</label>
+                    <TipoTratamiento
+                      valor={nuevoTratamiento.nombre}
+                      onCambiar={(v) => handleInputChange('nombre', v)}
                     />
                   </div>
 
@@ -547,7 +622,7 @@ const PlanTratamiento = ({ paciente, onClose }) => {
                     <div className="detalle-item">
                       <h4>Información General</h4>
                       <div className="detalle-info">
-                        <p><strong>Nombre del Tratamiento:</strong> {tratamientoSeleccionado.nombre}</p>
+                        <p><strong>Tratamiento:</strong> {tratamientoSeleccionado.nombre}</p>
                         <p><strong>Estado:</strong> 
                           <span className={`estado ${tratamientoSeleccionado.activo ? 'activo' : 'inactivo'}`}>
                             {tratamientoSeleccionado.activo ? 'Activo' : 'Completado'}
