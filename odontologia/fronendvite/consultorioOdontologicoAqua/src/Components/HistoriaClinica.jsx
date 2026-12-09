@@ -126,8 +126,7 @@ const HistoriaClinica = () => {
     setMessage(msg);
     setMessageType(type);
     
-    // Para mensajes de éxito, mostrar por más tiempo
-    const displayDuration = type === 'success' ? 8000 : duration;
+    const displayDuration = duration;
     
     if (displayDuration > 0) {
       setTimeout(() => {
@@ -296,7 +295,7 @@ const HistoriaClinica = () => {
       try {
         const response = await axios.post(buildApiUrl(`historia-clinica/paciente/${pacienteSeleccionado.id}/consulta-sin-turno`));
         await cargarConsultas(claveConsulta(response.data));
-        showMessage('Se creó una cita para ahora (atención sin turno)', 'success');
+        setMessage(null);
       } catch (error) {
         const errorMsg = error.response?.data?.error || error.message || 'No se pudo crear la consulta';
         showMessage(errorMsg, 'error');
@@ -594,12 +593,11 @@ const HistoriaClinica = () => {
 
       // Cita: el backend crea la historia o actualiza la que ya tiene esa cita.
       // Historia vieja sin cita: se actualiza esa misma.
-      const response = consulta.citaId
+      await (consulta.citaId
         ? await axios.post(buildApiUrl('historia-clinica'), { ...historiaClinicaData, citaId: consulta.citaId })
-        : await axios.put(buildApiUrl(`historia-clinica/${consulta.historiaId}`), historiaClinicaData);
+        : await axios.put(buildApiUrl(`historia-clinica/${consulta.historiaId}`), historiaClinicaData));
       
-      const successMsg = response.data.message || 'Historia clínica guardada exitosamente';
-      showMessage(successMsg, 'success');
+      setMessage(null);
       
       // Recargar para que la consulta quede marcada con su historia
       await cargarConsultas(claveConsulta(consulta));
@@ -688,7 +686,7 @@ const HistoriaClinica = () => {
                 )}
                 {consultas.map((c) => (
                   <option key={claveConsulta(c)} value={claveConsulta(c)}>
-                    {formatearFecha(c.fecha)} {c.hora} · {c.motivo || 'Sin motivo'}{c.historiaId ? ' ✓' : ''}
+                    {formatearFecha(c.fecha)} {c.hora} · {c.motivo || 'Sin motivo'}{c.historiaId ? ' (con historia)' : ''}
                   </option>
                 ))}
                 <option value="sin-turno">+ Atención sin turno (ahora)</option>

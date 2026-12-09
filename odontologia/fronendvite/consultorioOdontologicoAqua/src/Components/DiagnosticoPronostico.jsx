@@ -176,7 +176,7 @@ const DiagnosticoPronostico = ({ paciente, onClose }) => {
       if (isEditing && diagnosticoActual && diagnosticoActual.id) {
         // Actualizar diagnóstico existente
         const response = await axios.put(buildApiUrl(`diagnosticos/${diagnosticoActual.id}`), diagnosticoData);
-        showMessage('Diagnóstico y pronóstico actualizados exitosamente', 'success');
+        setMessage(null);
         
         // Actualizar el diagnóstico actual con los nuevos datos
         const diagnosticoActualizado = {
@@ -195,7 +195,7 @@ const DiagnosticoPronostico = ({ paciente, onClose }) => {
       } else {
         // Crear nuevo diagnóstico
         await axios.post(buildApiUrl('diagnosticos'), diagnosticoData);
-        showMessage('Diagnóstico y pronóstico guardados exitosamente', 'success');
+        setMessage(null);
       }
       
       // Recargar datos
@@ -255,7 +255,7 @@ const DiagnosticoPronostico = ({ paciente, onClose }) => {
     try {
       setLoading(true);
       await axios.delete(buildApiUrl(`diagnosticos/${diagnosticoAEliminar}`));
-      showMessage('Diagnóstico eliminado exitosamente', 'success');
+      setMessage(null);
       
       // Recargar datos
       await cargarDiagnostico();

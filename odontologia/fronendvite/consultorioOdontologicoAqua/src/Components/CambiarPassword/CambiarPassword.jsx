@@ -18,7 +18,6 @@ export default function CambiarPassword() {
   const [repetida, setRepetida] = useState('');
   const [error, setError] = useState('');
   const [guardando, setGuardando] = useState(false);
-  const [listo, setListo] = useState(false);
 
   const guardar = async (e) => {
     e.preventDefault();
@@ -35,12 +34,7 @@ export default function CambiarPassword() {
     try {
       const res = await axios.post(buildApiUrl('auth/cambiar-password'), { actual, nueva });
       guardarSesion(res.data);
-      if (obligatorio) {
-        navigate(rutaInicio(), { replace: true });
-      } else {
-        setListo(true);
-        setTimeout(() => navigate(rutaInicio(), { replace: true }), 1500);
-      }
+      navigate(rutaInicio(), { replace: true });
     } catch (err) {
       setError(typeof err.response?.data === 'string' ? err.response.data : 'No se pudo cambiar la contraseña.');
     } finally {
@@ -76,9 +70,8 @@ export default function CambiarPassword() {
             <PasswordInput className="login-input" autoComplete="new-password" placeholder="Repetir contraseña nueva"
               value={repetida} onChange={(e) => setRepetida(e.target.value)} required />
             {error && <div className="password-error">{error}</div>}
-            {listo && <div className="mensaje-exito">Contraseña cambiada.</div>}
           </div>
-          <button className="login-btn" type="submit" disabled={guardando || listo}>
+          <button className="login-btn" type="submit" disabled={guardando}>
             {guardando ? 'Guardando...' : 'Guardar'}
           </button>
           <div className="register-link">

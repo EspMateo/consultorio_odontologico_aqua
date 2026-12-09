@@ -58,13 +58,9 @@ export default function Login() {
         // Guardar el token, el refresh token y los datos del usuario
         guardarSesion(res.data);
 
-        setButtonMessage('¡Inicio exitoso!');
         setPasswordError(''); // Limpiar cualquier error previo
-
-        setTimeout(() => {
-          // ADMIN -> /admin, usuario normal -> /dashboard (o cambio de contraseña si es temporal)
-          navigate(rutaInicio());
-        }, 1500);
+        // ADMIN -> /admin, usuario normal -> /dashboard (o cambio de contraseña si es temporal)
+        navigate(rutaInicio());
       } else {
         setLoading(false);
         setButtonMessage('Ingresar');

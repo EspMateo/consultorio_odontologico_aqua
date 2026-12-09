@@ -4,6 +4,15 @@ Qué se subió en cada entrega. Lo más nuevo arriba.
 
 ---
 
+## 2026-12-09 — sin emojis ni mensajes de éxito
+
+- Se quitaron los emojis de toda la app y del bot de WhatsApp. En el resumen del turno del bot ahora dice "Fecha:", "Hora:", "Profesional:" y "Motivo:".
+- Al guardar, editar o eliminar ya no aparece "... exitosamente": se cierra el modal o se vuelve a la pantalla anterior. Los errores se siguen mostrando.
+- Login, editar paciente y cambiar contraseña pasan a la siguiente pantalla enseguida, sin esperar 1,5 s.
+- Sin cambios de base ni de API.
+
+---
+
 ## 2026-12-05 — estilo más sobrio, calendario y Mi perfil
 
 ### Estilo

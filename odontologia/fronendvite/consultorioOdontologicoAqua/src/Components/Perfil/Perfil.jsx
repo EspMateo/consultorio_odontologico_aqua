@@ -52,7 +52,6 @@ export default function Perfil() {
       setNombre(res.data.name || '');
       localStorage.setItem('userName', res.data.name || '');
       window.dispatchEvent(new Event('perfil-actualizado'));
-      setExito('Cambios guardados.');
     } catch (err) {
       setError(typeof err.response?.data === 'string' ? err.response.data : 'No se pudieron guardar los cambios.');
     } finally {

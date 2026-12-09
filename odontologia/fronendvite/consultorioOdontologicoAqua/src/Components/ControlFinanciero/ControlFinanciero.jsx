@@ -160,7 +160,7 @@ const ControlFinanciero = () => {
       });
       
       setShowGastoForm(false);
-      setMessage('Gasto registrado exitosamente');
+      setMessage(null);
       
       // Recargar datos
       await cargarDatos();
@@ -176,7 +176,7 @@ const ControlFinanciero = () => {
       try {
         setLoading(true);
         await axios.delete(buildApiUrl(`gastos/${id}`));
-        setMessage('Gasto eliminado exitosamente');
+        setMessage(null);
         await cargarDatos();
       } catch (error) {
         setMessage('Error al eliminar el gasto');

@@ -213,8 +213,7 @@ const Periodontograma = () => {
         observaciones: observaciones || '',
       });
 
-      setMessage('Periodontograma guardado exitosamente');
-      setTimeout(() => setMessage(null), 3000);
+      setMessage(null);
     } catch (error) {
       setMessage('Error al guardar el periodontograma: ' + (error.response?.data?.error || error.message));
     } finally {
@@ -232,8 +231,7 @@ const Periodontograma = () => {
     try {
       await cargarPeriodontogramaMasReciente(paciente.id);
       hydratedRef.current = false;
-      setMessage('Periodontograma recargado exitosamente');
-      setTimeout(() => setMessage(null), 3000);
+      setMessage(null);
     } catch (error) {
       setMessage('Error al recargar el periodontograma');
     } finally {

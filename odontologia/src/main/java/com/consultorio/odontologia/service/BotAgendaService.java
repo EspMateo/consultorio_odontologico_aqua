@@ -110,9 +110,9 @@ public class BotAgendaService {
     private void enviarMenu(ConversacionWhatsapp conv, String nombrePerfil) {
         String saludo = nombrePerfil == null || nombrePerfil.isBlank() ? "¡Hola!" : "¡Hola, " + nombrePerfil + "!";
         whatsapp.enviarBotones(conv.getTelefono(),
-                saludo + " 👋 Bienvenido/a a *" + nombreConsultorio + "*.\n¿Qué querés hacer?",
-                List.of(new Opcion("AGENDAR", "📅 Agendar turno"),
-                        new Opcion("MIS_TURNOS", "🗓️ Mis turnos"),
+                saludo + ". Bienvenido/a a *" + nombreConsultorio + "*.\n¿Qué querés hacer?",
+                List.of(new Opcion("AGENDAR", "Agendar turno"),
+                        new Opcion("MIS_TURNOS", "Mis turnos"),
                         new Opcion("CONTACTO", "Hablar con alguien")));
     }
 
@@ -143,7 +143,7 @@ public class BotAgendaService {
         }
         StringBuilder sb = new StringBuilder("Tus próximos turnos:\n");
         for (Cita cita : citas) {
-            sb.append("\n📅 ").append(fechaLarga(cita.getFecha()))
+            sb.append("\n").append(fechaLarga(cita.getFecha()))
                     .append(" a las ").append(cita.getHora().format(HH_MM))
                     .append(" con ").append(cita.getUsuario().getName());
         }
@@ -199,7 +199,7 @@ public class BotAgendaService {
                             libres + (libres == 1 ? " turno libre" : " turnos libres"));
                 })
                 .toList();
-        whatsapp.enviarLista(conv.getTelefono(), "Elegí el día del turno 📅" + PIE, "Ver días", filas);
+        whatsapp.enviarLista(conv.getTelefono(), "Elegí el día del turno" + PIE, "Ver días", filas);
         conv.setEstado(EstadoConversacion.ELIGIENDO_FECHA);
     }
 
@@ -223,7 +223,7 @@ public class BotAgendaService {
     private void mostrarHoras(ConversacionWhatsapp conv) {
         List<LocalTime> libres = disponibilidad.turnosLibres(conv.getDoctorId(), conv.getFecha());
         if (libres.isEmpty()) {
-            whatsapp.enviarTexto(conv.getTelefono(), "Ese día ya no tiene turnos libres. Elegí otro 👇");
+            whatsapp.enviarTexto(conv.getTelefono(), "Ese día ya no tiene turnos libres. Elegí otro");
             mostrarFechas(conv);
             return;
         }
@@ -237,10 +237,10 @@ public class BotAgendaService {
             filas.add(new Opcion("HORA_" + hora.format(HH_MM), hora.format(HH_MM)));
         }
         if (hayMas) {
-            filas.add(new Opcion("MAS_HORAS", "Ver más horarios ➡️"));
+            filas.add(new Opcion("MAS_HORAS", "Ver más horarios"));
         }
         whatsapp.enviarLista(conv.getTelefono(),
-                "Horarios libres para el *" + fechaLarga(conv.getFecha()) + "* 🕐" + PIE, "Ver horarios", filas);
+                "Horarios libres para el *" + fechaLarga(conv.getFecha()) + "*" + PIE, "Ver horarios", filas);
         conv.setEstado(EstadoConversacion.ELIGIENDO_HORA);
     }
 
@@ -261,7 +261,7 @@ public class BotAgendaService {
             return;
         }
         if (!disponibilidad.estaLibre(conv.getDoctorId(), conv.getFecha(), hora)) {
-            whatsapp.enviarTexto(conv.getTelefono(), "Ese horario se acaba de ocupar 😕 Elegí otro 👇");
+            whatsapp.enviarTexto(conv.getTelefono(), "Ese horario se acaba de ocupar. Elegí otro");
             conv.setOffsetHoras(0);
             mostrarHoras(conv);
             return;
@@ -281,7 +281,7 @@ public class BotAgendaService {
             return;
         }
         whatsapp.enviarTexto(conv.getTelefono(),
-                "Para agendarte necesito unos datos ✍️\n\nEscribí tu *nombre y apellido*:");
+                "Para agendarte necesito unos datos\n\nEscribí tu *nombre y apellido*:");
         conv.setEstado(EstadoConversacion.PIDIENDO_NOMBRE);
     }
 
@@ -334,11 +334,11 @@ public class BotAgendaService {
         String doctor = usuarioRepository.findById(conv.getDoctorId()).map(Usuario::getName).orElse("");
         whatsapp.enviarBotones(conv.getTelefono(),
                 "Revisá los datos del turno:\n\n"
-                        + "📅 " + fechaLarga(conv.getFecha()) + "\n"
-                        + "🕐 " + conv.getHora().format(HH_MM) + "\n"
-                        + "👩‍⚕️ " + doctor + "\n"
-                        + "📝 " + conv.getMotivo() + "\n\n¿Confirmamos?",
-                List.of(new Opcion("CONFIRMAR", "✅ Confirmar"), new Opcion("CANCELAR", "❌ Cancelar")));
+                        + "Fecha: " + fechaLarga(conv.getFecha()) + "\n"
+                        + "Hora: " + conv.getHora().format(HH_MM) + "\n"
+                        + "Profesional: " + doctor + "\n"
+                        + "Motivo: " + conv.getMotivo() + "\n\n¿Confirmamos?",
+                List.of(new Opcion("CONFIRMAR", "Confirmar"), new Opcion("CANCELAR", "Cancelar")));
         conv.setEstado(EstadoConversacion.CONFIRMANDO);
     }
 
@@ -353,7 +353,7 @@ public class BotAgendaService {
             return;
         }
         if (!disponibilidad.estaLibre(conv.getDoctorId(), conv.getFecha(), conv.getHora())) {
-            whatsapp.enviarTexto(conv.getTelefono(), "Ese horario se acaba de ocupar 😕 Elegí otro 👇");
+            whatsapp.enviarTexto(conv.getTelefono(), "Ese horario se acaba de ocupar. Elegí otro");
             conv.setOffsetHoras(0);
             mostrarHoras(conv);
             return;
@@ -375,10 +375,10 @@ public class BotAgendaService {
         citaRepository.save(cita);
 
         whatsapp.enviarTexto(conv.getTelefono(),
-                "✅ ¡Listo" + (conv.getNombre() != null ? ", " + conv.getNombre() : "") + "! Tu turno quedó agendado:\n\n"
-                        + "📅 " + fechaLarga(conv.getFecha()) + "\n"
-                        + "🕐 " + conv.getHora().format(HH_MM) + "\n"
-                        + "👩‍⚕️ " + doctor.getName() + "\n\n"
+                "Listo" + (conv.getNombre() != null ? ", " + conv.getNombre() : "") + ". Tu turno quedó agendado:\n\n"
+                        + "Fecha: " + fechaLarga(conv.getFecha()) + "\n"
+                        + "Hora: " + conv.getHora().format(HH_MM) + "\n"
+                        + "Profesional: " + doctor.getName() + "\n\n"
                         + "Si necesitás cancelar o cambiarlo, escribinos. ¡Te esperamos!");
         reiniciar(conv);
     }

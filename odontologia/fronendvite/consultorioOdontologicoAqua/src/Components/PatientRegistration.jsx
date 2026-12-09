@@ -201,7 +201,7 @@ const PatientRegistration = () => {
       const response = await axios.get(buildApiUrl('citas'));
       const formattedEvents = response.data.map(cita => ({
         id: cita.id,
-        title: `${cita.origen === 'WHATSAPP' ? '📱 ' : ''}${cita.paciente.name} ${cita.paciente.lastname} - CI: ${cita.paciente.ci}`,
+        title: `${cita.origen === 'WHATSAPP' ? '(WhatsApp) ' : ''}${cita.paciente.name} ${cita.paciente.lastname} - CI: ${cita.paciente.ci}`,
         start: `${cita.fecha}T${cita.hora}`,
         description: cita.motivo,
         usuarioId: cita.usuarioId,
@@ -429,7 +429,11 @@ const PatientRegistration = () => {
         // Limpiar estados de validación
         setCedulaDuplicada(false);
         setPacienteExistente(null);
-        showMessage(`Paciente registrado${avisoCita}`, avisoCita.includes('no se pudo') ? 'error' : 'success');
+        if (avisoCita.includes('no se pudo')) {
+          showMessage(`Paciente registrado${avisoCita}`, 'error');
+        } else {
+          setMessage(null);
+        }
         
         // Actualizar la lista de pacientes inmediatamente
         await fetchPacientes();
@@ -499,9 +503,8 @@ const PatientRegistration = () => {
         motivo: ''
       });
       
-      // Mostrar mensaje de éxito dentro del modal
-      setModalMessage('Cita agendada exitosamente');
-      setModalMessageType('success');
+      setModalMessage(null);
+      setShowModal(false);
       
          } catch (error) {
        // Mostrar mensaje de error dentro del modal
@@ -572,9 +575,9 @@ const PatientRegistration = () => {
         motivo: ''
       });
       
-      // Mostrar mensaje de éxito dentro del modal
-      setModalMessage('Cita actualizada exitosamente');
-      setModalMessageType('success');
+      setModalMessage(null);
+      setShowEditModal(false);
+      setCitaToEdit(null);
       
          } catch (error) {
        // Mostrar mensaje de error dentro del modal
@@ -656,7 +659,7 @@ const PatientRegistration = () => {
       setShowCitasModal(false);
       setCitaToDelete(null);
       
-      showMessage('Cita eliminada exitosamente');
+      setMessage(null);
          } catch (error) {
        showMessage('Error al eliminar la cita. Por favor, intente nuevamente.', 'error');
      }

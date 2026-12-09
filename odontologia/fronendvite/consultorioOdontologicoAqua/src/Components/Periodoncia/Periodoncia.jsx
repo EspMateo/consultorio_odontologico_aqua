@@ -228,10 +228,9 @@ const Periodoncia = () => {
         observaciones: observaciones
       };
 
-      const response = await axios.post(buildApiUrl('periodoncia'), periodonciaData);
+      await axios.post(buildApiUrl('periodoncia'), periodonciaData);
       
-      setMessage(response.data.message);
-      setTimeout(() => setMessage(null), 3000);
+      setMessage(null);
       
       // Recargar fechas disponibles
       await cargarFechasDisponibles();
@@ -263,10 +262,9 @@ const Periodoncia = () => {
         observaciones: observaciones
       };
 
-      const response = await axios.put(buildApiUrl(`periodoncia/${periodonciaActual.id}`), periodonciaData);
+      await axios.put(buildApiUrl(`periodoncia/${periodonciaActual.id}`), periodonciaData);
       
-      setMessage(response.data.message);
-      setTimeout(() => setMessage(null), 3000);
+      setMessage(null);
       
       // Recargar fechas disponibles después de modificar
       await cargarFechasDisponibles();

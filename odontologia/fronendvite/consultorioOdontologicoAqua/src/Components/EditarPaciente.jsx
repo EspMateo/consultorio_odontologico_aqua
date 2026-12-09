@@ -156,11 +156,7 @@ const EditarPaciente = () => {
     
     try {
       await axios.put(buildApiUrl(`pacientes/${id}`), formData);
-      setDisplayMessage('Paciente actualizado exitosamente.');
-      setMessageType('success');
-      setTimeout(() => {
-        navigate('/dashboard/pacientes');
-      }, 1500);
+      navigate('/dashboard/pacientes');
     } catch (error) {
       setError(error.response?.data?.message || 'Error al actualizar el paciente');
       setDisplayMessage(error.response?.data?.message || 'Error al actualizar el paciente.');

@@ -205,7 +205,6 @@
   border-left-color: #10b981;
 }
 
-.message.success::before { content: '✔'; color: #10b981; }
 
 .message.error {
   background: #fef2f2;

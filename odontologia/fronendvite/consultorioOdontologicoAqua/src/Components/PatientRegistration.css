@@ -798,8 +798,7 @@
 .modal-message.error   { background:#fef2f2; color:#991b1b; border-left-color:#ef4444; }
 
 .modal-message-icon { font-size: 1rem; }
-.modal-message-icon.success::before { content: '✓'; }
-.modal-message-icon.error::before   { content: '✕'; }
+.modal-message-icon.error::before   { content: '!'; }
 
 /* ── Buttons ─────────────────────────────── */
 .btn-primary {

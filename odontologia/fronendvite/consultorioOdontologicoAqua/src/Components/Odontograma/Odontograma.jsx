@@ -149,8 +149,7 @@ const Odontograma = () => {
         observaciones: observaciones || 'Odontograma actualizado',
       });
 
-      setMessage('Odontograma guardado exitosamente');
-      setTimeout(() => setMessage(null), 3000);
+      setMessage(null);
     } catch (error) {
       setMessage('Error al guardar el odontograma: ' + (error.response?.data || error.message));
     } finally {
@@ -168,8 +167,7 @@ const Odontograma = () => {
     try {
       await cargarOdontogramaMasReciente(paciente.id);
       hydratedRef.current = false;
-      setMessage('Odontograma recargado exitosamente');
-      setTimeout(() => setMessage(null), 3000);
+      setMessage(null);
     } catch (error) {
       setMessage('Error al recargar el odontograma');
     } finally {

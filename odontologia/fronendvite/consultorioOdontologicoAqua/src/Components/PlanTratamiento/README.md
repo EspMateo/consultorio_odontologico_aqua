@@ -7,7 +7,7 @@ El componente Plan de Tratamiento permite gestionar los tratamientos odontológi
 
 ### 1. Acceso al Plan de Tratamiento
 - Se accede desde la Historia Clínica
-- Aparece un botón "📋 Plan de Tratamiento" debajo de la selección de fecha
+- Aparece un botón "Plan de Tratamiento" debajo de la selección de fecha
 - Solo visible cuando hay un paciente seleccionado
 
 ### 2. Panel de Tratamiento Actual

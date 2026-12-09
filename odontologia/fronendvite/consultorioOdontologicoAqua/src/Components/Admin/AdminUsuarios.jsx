@@ -55,7 +55,7 @@ export default function AdminUsuarios() {
         ? `admin/registros/${fila.id}/${accion}`
         : `admin/usuarios/${fila.id}/${accion}`;
       await axios.post(buildApiUrl(ruta));
-      setAviso(exito);
+      if (exito) setAviso(exito);
       await cargar();
     } catch (err) {
       setError(mensajeDeError(err, 'No se pudo completar la acción.'));
@@ -90,12 +90,12 @@ export default function AdminUsuarios() {
       return (
         <>
           <button type="button" className="admin-btn primario" disabled={ocupado}
-            onClick={() => ejecutar(fila, 'aprobar', { exito: `Cuenta de ${fila.email} aprobada.` })}>
+            onClick={() => ejecutar(fila, 'aprobar', {})}>
             Aprobar
           </button>
           <button type="button" className="admin-btn peligro" disabled={ocupado}
             onClick={() => ejecutar(fila, 'rechazar', {
-              confirmar: `¿Rechazar la solicitud de ${fila.email}?`, exito: 'Solicitud rechazada.',
+              confirmar: `¿Rechazar la solicitud de ${fila.email}?`,
             })}>
             Rechazar
           </button>
@@ -115,13 +115,12 @@ export default function AdminUsuarios() {
             onClick={() => ejecutar(fila, 'baja', {
               confirmar: `¿Dar de baja a ${fila.email}? No va a poder iniciar sesión y se cierran sus sesiones. `
                 + 'Sus citas e historias clínicas se conservan.',
-              exito: 'Usuario dado de baja.',
             })}>
             Dar de baja
           </button>
         ) : (
           <button type="button" className="admin-btn" disabled={ocupado}
-            onClick={() => ejecutar(fila, 'reactivar', { exito: 'Usuario reactivado.' })}>
+            onClick={() => ejecutar(fila, 'reactivar', {})}>
             Reactivar
           </button>
         )}

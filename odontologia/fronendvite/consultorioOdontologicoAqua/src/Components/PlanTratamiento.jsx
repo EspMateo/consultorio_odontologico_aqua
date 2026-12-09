@@ -132,7 +132,7 @@ const PlanTratamiento = ({ paciente, onClose }) => {
 
       const response = await axios.post(buildApiUrl('tratamientos'), tratamientoData);
       
-      showMessage('Tratamiento creado exitosamente', 'success');
+      setMessage(null);
       setShowNuevoTratamiento(false);
       
       // Recargar tratamientos
@@ -162,7 +162,7 @@ const PlanTratamiento = ({ paciente, onClose }) => {
 
       const response = await axios.put(buildApiUrl(`tratamientos/${tratamientoActual.id}`), tratamientoData);
       
-      showMessage('Tratamiento actualizado exitosamente', 'success');
+      setMessage(null);
       setShowEditarTratamiento(false);
       
       // Recargar tratamientos
@@ -183,7 +183,7 @@ const PlanTratamiento = ({ paciente, onClose }) => {
       setLoading(true);
       const response = await axios.put(buildApiUrl(`tratamientos/${tratamiento.id}/desactivar`));
       
-      showMessage('Tratamiento marcado como completado exitosamente', 'success');
+      setMessage(null);
       
       // Recargar tratamientos
       await cargarTratamientos();

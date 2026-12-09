@@ -170,8 +170,7 @@ const Presupuesto = () => {
         setPresupuestoActual(response.data.presupuesto);
         setTratamientos(response.data.presupuesto.tratamientos);
         
-        setMessage('Pago actualizado exitosamente');
-        setTimeout(() => setMessage(null), 3000);
+        setMessage(null);
         
       } catch (error) {
         setMessage('Error al actualizar pago: ' + (error.response?.data?.error || error.message));
@@ -251,14 +250,12 @@ const Presupuesto = () => {
       // Si hay un presupuesto actual (modo modificación)
       if (presupuestoActual) {
         response = await axios.put(buildApiUrl(`presupuesto/${presupuestoActual.id}`), presupuestoData);
-        setMessage('Presupuesto actualizado exitosamente');
       } else {
         // Si no hay presupuesto actual (modo creación)
         response = await axios.post(buildApiUrl('presupuesto'), presupuestoData);
-        setMessage('Presupuesto creado exitosamente');
       }
       
-      setTimeout(() => setMessage(null), 3000);
+      setMessage(null);
       
       // Recargar presupuestos
       await cargarPresupuestos();

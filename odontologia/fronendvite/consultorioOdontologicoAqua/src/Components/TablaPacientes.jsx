@@ -78,8 +78,7 @@ function TablaPacientes({ usuarioId }) {
           }
         });
         setPacientes(pacientes.filter(p => p.id !== id));
-        setDisplayMessage('Paciente eliminado exitosamente.');
-        setMessageType('success');
+        setDisplayMessage(null);
       } catch (error) {
         let errorMessage = 'Error al eliminar el paciente.';
         
