@@ -109,11 +109,16 @@ public class BotAgendaService {
 
     private void enviarMenu(ConversacionWhatsapp conv, String nombrePerfil) {
         String saludo = nombrePerfil == null || nombrePerfil.isBlank() ? "¡Hola!" : "¡Hola, " + nombrePerfil + "!";
+        List<Opcion> opciones = new ArrayList<>(List.of(
+                new Opcion("AGENDAR", "Agendar turno"),
+                new Opcion("MIS_TURNOS", "Mis turnos")));
+        // Nadie lee este chat: "Hablar con alguien" solo tiene sentido si hay un teléfono al que derivar
+        if (!telefonoContacto.isBlank()) {
+            opciones.add(new Opcion("CONTACTO", "Hablar con alguien"));
+        }
         whatsapp.enviarBotones(conv.getTelefono(),
                 saludo + ". Bienvenido/a a *" + nombreConsultorio + "*.\n¿Qué querés hacer?",
-                List.of(new Opcion("AGENDAR", "Agendar turno"),
-                        new Opcion("MIS_TURNOS", "Mis turnos"),
-                        new Opcion("CONTACTO", "Hablar con alguien")));
+                opciones);
     }
 
     private void manejarMenu(ConversacionWhatsapp conv, String sel, String nombrePerfil) {
@@ -121,11 +126,9 @@ public class BotAgendaService {
             iniciarAgenda(conv);
         } else if ("MIS_TURNOS".equals(sel)) {
             mostrarMisTurnos(conv);
-        } else if ("CONTACTO".equals(sel)) {
-            String contacto = telefonoContacto.isBlank()
-                    ? "En breve alguien del consultorio te va a responder por este chat."
-                    : "Podés comunicarte con el consultorio al *" + telefonoContacto + "*.";
-            whatsapp.enviarTexto(conv.getTelefono(), contacto + PIE);
+        } else if ("CONTACTO".equals(sel) && !telefonoContacto.isBlank()) {
+            whatsapp.enviarTexto(conv.getTelefono(),
+                    "Podés comunicarte con el consultorio al *" + telefonoContacto + "*." + PIE);
         } else {
             enviarMenu(conv, nombrePerfil);
         }

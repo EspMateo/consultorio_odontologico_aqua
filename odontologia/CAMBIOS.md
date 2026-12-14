@@ -9,6 +9,7 @@ Qué se subió en cada entrega. Lo más nuevo arriba.
 - Backend deployado en un proyecto nuevo de Railway (`consultorio-aqua`, con su MySQL) y frontend en Vercel apuntando a él.
 - Railway (plan Hobby) bloquea SMTP: si está `BREVO_API_KEY`, los mails salen por la API HTTPS de Brevo con remitente `MAIL_USERNAME` (verificado en Brevo). Sin esa variable siguen saliendo por Gmail, como en local.
 - Los mails de `ADMIN_EMAIL` tienen cuenta ADMIN desde el arranque: si no existe, se crea con una contraseña temporal enviada por mail. El registro público queda para los doctores.
+- Bot de WhatsApp: "Hablar con alguien" solo aparece si está `WHATSAPP_TELEFONO_CONTACTO`, y deriva a ese número. Antes prometía que alguien iba a responder por el chat, pero ese chat no lo lee nadie.
 
 ---
 
