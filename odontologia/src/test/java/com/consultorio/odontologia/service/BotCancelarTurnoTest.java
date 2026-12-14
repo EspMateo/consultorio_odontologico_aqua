@@ -89,6 +89,15 @@ class BotCancelarTurnoTest {
     }
 
     @Test
+    void noGraciasSeDespideYDespuesNoInsiste() {
+        elegir("SALIR");
+        verify(whatsapp).enviarTexto(eq(TELEFONO), any());
+        bot.procesar(new BotAgendaService.MensajeEntrante(TELEFONO, "Pepe", "gracias", null));
+        verify(whatsapp, never()).enviarBotones(any(), any(), any());
+        verify(whatsapp, never()).enviarLista(any(), any(), any(), any());
+    }
+
+    @Test
     void elegirElTurnoSoloPideConfirmacion() {
         elegir("BAJA_5");
         verify(citaService, never()).eliminarCita(anyLong());

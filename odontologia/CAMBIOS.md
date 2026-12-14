@@ -11,6 +11,7 @@ Qué se subió en cada entrega. Lo más nuevo arriba.
 - Los mails de `ADMIN_EMAIL` tienen cuenta ADMIN desde el arranque: si no existe, se crea con una contraseña temporal enviada por mail. El registro público queda para los doctores.
 - Bot de WhatsApp: "Hablar con alguien" solo aparece si está `WHATSAPP_TELEFONO_CONTACTO`, y deriva a ese número. Antes prometía que alguien iba a responder por el chat, pero ese chat no lo lee nadie.
 - Bot de WhatsApp: "Mis turnos" tiene el botón "Cancelar un turno": el paciente elige el turno, confirma y la cita se borra (la historia clínica de esa cita se conserva). Solo puede cancelar turnos próximos de su propio número. Sin cambios en la base.
+- Bot de WhatsApp: botón "No, gracias" en el menú (el bot se despide). Un texto suelto en el menú ("ok", "gracias") ya no reenvía el menú; vuelve con "menu"/"hola" o tras 30 minutos sin hablar.
 
 ---
 

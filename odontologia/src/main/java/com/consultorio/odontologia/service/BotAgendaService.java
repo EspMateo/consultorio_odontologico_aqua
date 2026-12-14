@@ -119,9 +119,14 @@ public class BotAgendaService {
         if (!telefonoContacto.isBlank()) {
             opciones.add(new Opcion("CONTACTO", "Hablar con alguien"));
         }
-        whatsapp.enviarBotones(conv.getTelefono(),
-                saludo + ". Bienvenido/a a *" + nombreConsultorio + "*.\n¿Qué querés hacer?",
-                opciones);
+        opciones.add(new Opcion("SALIR", "No, gracias"));
+        String texto = saludo + ". Bienvenido/a a *" + nombreConsultorio + "*.\n¿Qué querés hacer?";
+        // WhatsApp admite hasta 3 botones; con más opciones se manda como lista
+        if (opciones.size() > 3) {
+            whatsapp.enviarLista(conv.getTelefono(), texto, "Ver opciones", opciones);
+        } else {
+            whatsapp.enviarBotones(conv.getTelefono(), texto, opciones);
+        }
     }
 
     private void manejarMenu(ConversacionWhatsapp conv, String sel, String nombrePerfil) {
@@ -140,9 +145,14 @@ public class BotAgendaService {
         } else if ("CONTACTO".equals(sel) && !telefonoContacto.isBlank()) {
             whatsapp.enviarTexto(conv.getTelefono(),
                     "Podés comunicarte con el consultorio al *" + telefonoContacto + "*." + PIE);
-        } else {
+        } else if ("SALIR".equals(sel)) {
+            whatsapp.enviarTexto(conv.getTelefono(),
+                    "Perfecto. Cuando necesites un turno, escribí *menu*.");
+        } else if (sel != null) {
             enviarMenu(conv, nombrePerfil);
         }
+        // Texto libre en el menú (un "gracias", "ok"...): no se responde, para no insistir con el menú.
+        // Vuelve a aparecer con "menu"/"hola" o pasados MINUTOS_EXPIRACION sin hablar.
     }
 
     private List<Cita> proximosTurnos(ConversacionWhatsapp conv) {
