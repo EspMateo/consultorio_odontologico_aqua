@@ -1,2 +1,4 @@
 # Auditoría de seguridad: describe vulnerabilidades no corregidas, queda solo local
 auditoria_seguridad_aqua.md
+.vercel
+.env*
