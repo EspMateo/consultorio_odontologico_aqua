@@ -10,6 +10,7 @@ Qué se subió en cada entrega. Lo más nuevo arriba.
 - Railway (plan Hobby) bloquea SMTP: si está `BREVO_API_KEY`, los mails salen por la API HTTPS de Brevo con remitente `MAIL_USERNAME` (verificado en Brevo). Sin esa variable siguen saliendo por Gmail, como en local.
 - Los mails de `ADMIN_EMAIL` tienen cuenta ADMIN desde el arranque: si no existe, se crea con una contraseña temporal enviada por mail. El registro público queda para los doctores.
 - Bot de WhatsApp: "Hablar con alguien" solo aparece si está `WHATSAPP_TELEFONO_CONTACTO`, y deriva a ese número. Antes prometía que alguien iba a responder por el chat, pero ese chat no lo lee nadie.
+- Bot de WhatsApp: "Mis turnos" tiene el botón "Cancelar un turno": el paciente elige el turno, confirma y la cita se borra (la historia clínica de esa cita se conserva). Solo puede cancelar turnos próximos de su propio número. Sin cambios en la base.
 
 ---
 

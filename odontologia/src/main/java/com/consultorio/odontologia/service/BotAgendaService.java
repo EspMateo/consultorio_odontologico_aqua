@@ -58,6 +58,9 @@ public class BotAgendaService {
     private CitaRepository citaRepository;
 
     @Autowired
+    private CitaService citaService;
+
+    @Autowired
     private DisponibilidadService disponibilidad;
 
     @Autowired
@@ -126,6 +129,14 @@ public class BotAgendaService {
             iniciarAgenda(conv);
         } else if ("MIS_TURNOS".equals(sel)) {
             mostrarMisTurnos(conv);
+        } else if ("CANCELAR_TURNO".equals(sel)) {
+            elegirTurnoACancelar(conv);
+        } else if (idConPrefijo(sel, "BAJA_") != null) {
+            confirmarCancelacion(conv, idConPrefijo(sel, "BAJA_"));
+        } else if (idConPrefijo(sel, "SI_BAJA_") != null) {
+            cancelarTurno(conv, idConPrefijo(sel, "SI_BAJA_"));
+        } else if ("NO_BAJA".equals(sel)) {
+            whatsapp.enviarTexto(conv.getTelefono(), "Perfecto, tu turno sigue agendado." + PIE);
         } else if ("CONTACTO".equals(sel) && !telefonoContacto.isBlank()) {
             whatsapp.enviarTexto(conv.getTelefono(),
                     "Podés comunicarte con el consultorio al *" + telefonoContacto + "*." + PIE);
@@ -134,12 +145,15 @@ public class BotAgendaService {
         }
     }
 
-    private void mostrarMisTurnos(ConversacionWhatsapp conv) {
-        Optional<Paciente> paciente = pacienteRepository.findFirstByWhatsapp(conv.getTelefono());
-        List<Cita> citas = paciente
+    private List<Cita> proximosTurnos(ConversacionWhatsapp conv) {
+        return pacienteRepository.findFirstByWhatsapp(conv.getTelefono())
                 .map(p -> citaRepository.findByPacienteIdAndFechaGreaterThanEqualOrderByFechaAscHoraAsc(
                         p.getId(), disponibilidad.ahora().toLocalDate()))
                 .orElse(List.of());
+    }
+
+    private void mostrarMisTurnos(ConversacionWhatsapp conv) {
+        List<Cita> citas = proximosTurnos(conv);
         if (citas.isEmpty()) {
             whatsapp.enviarTexto(conv.getTelefono(), "No encontré turnos próximos asociados a este número." + PIE);
             return;
@@ -150,8 +164,57 @@ public class BotAgendaService {
                     .append(" a las ").append(cita.getHora().format(HH_MM))
                     .append(" con ").append(cita.getUsuario().getName());
         }
-        sb.append("\n\nSi necesitás cancelar o cambiar un turno, escribinos.");
-        whatsapp.enviarTexto(conv.getTelefono(), sb + PIE);
+        whatsapp.enviarBotones(conv.getTelefono(), sb + PIE,
+                List.of(new Opcion("CANCELAR_TURNO", "Cancelar un turno")));
+    }
+
+    // ---------- Cancelar turno ----------
+    // Sin estado nuevo: el id de la cita viaja en el id de la opción elegida, así no cambia el esquema.
+
+    private void elegirTurnoACancelar(ConversacionWhatsapp conv) {
+        List<Cita> citas = proximosTurnos(conv);
+        if (citas.isEmpty()) {
+            whatsapp.enviarTexto(conv.getTelefono(), "No encontré turnos próximos asociados a este número." + PIE);
+            return;
+        }
+        List<Opcion> filas = citas.stream().limit(FILAS_LISTA)
+                .map(c -> new Opcion("BAJA_" + c.getId(),
+                        c.getFecha().format(DD_MM) + " " + c.getHora().format(HH_MM),
+                        "con " + c.getUsuario().getName()))
+                .toList();
+        whatsapp.enviarLista(conv.getTelefono(), "¿Qué turno querés cancelar?" + PIE, "Ver turnos", filas);
+    }
+
+    private void confirmarCancelacion(ConversacionWhatsapp conv, Long citaId) {
+        Cita cita = turnoPropio(conv, citaId);
+        if (cita == null) {
+            elegirTurnoACancelar(conv);
+            return;
+        }
+        whatsapp.enviarBotones(conv.getTelefono(),
+                "¿Cancelamos tu turno del *" + fechaLarga(cita.getFecha()) + "* a las "
+                        + cita.getHora().format(HH_MM) + " con " + cita.getUsuario().getName() + "?",
+                List.of(new Opcion("SI_BAJA_" + cita.getId(), "Sí, cancelar"),
+                        new Opcion("NO_BAJA", "No, mantenerlo")));
+    }
+
+    private void cancelarTurno(ConversacionWhatsapp conv, Long citaId) {
+        Cita cita = turnoPropio(conv, citaId);
+        if (cita == null) {
+            whatsapp.enviarTexto(conv.getTelefono(), "Ese turno ya no está agendado." + PIE);
+            return;
+        }
+        citaService.eliminarCita(cita.getId());
+        whatsapp.enviarTexto(conv.getTelefono(), "Listo, tu turno del *" + fechaLarga(cita.getFecha())
+                + "* a las " + cita.getHora().format(HH_MM) + " quedó cancelado." + PIE);
+    }
+
+    /** La cita solo se puede cancelar si es un turno próximo del paciente de este número. */
+    private Cita turnoPropio(ConversacionWhatsapp conv, Long citaId) {
+        if (citaId == null) {
+            return null;
+        }
+        return proximosTurnos(conv).stream().filter(c -> c.getId().equals(citaId)).findFirst().orElse(null);
     }
 
     // ---------- Doctor ----------
@@ -382,7 +445,7 @@ public class BotAgendaService {
                         + "Fecha: " + fechaLarga(conv.getFecha()) + "\n"
                         + "Hora: " + conv.getHora().format(HH_MM) + "\n"
                         + "Profesional: " + doctor.getName() + "\n\n"
-                        + "Si necesitás cancelar o cambiarlo, escribinos. ¡Te esperamos!");
+                        + "Si necesitás cancelarlo, escribí *menu* y entrá a *Mis turnos*. ¡Te esperamos!");
         reiniciar(conv);
     }
 
